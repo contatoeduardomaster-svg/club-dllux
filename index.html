@@ -201,14 +201,14 @@
                   🔒 Sair / Trocar Conta
                 </button>
               </div>
-              <h2 id="resident-name" class="text-xl sm:text-2xl font-black text-white">Maria Aparecida Silva</h2>
-              <p id="resident-cpf" class="text-xs text-slate-400 mt-0.5">CPF: 321.654.987-00 • Vila Princesa Isabel</p>
+              <h2 id="resident-name" class="text-xl sm:text-2xl font-black text-white">Morador(a)</h2>
+              <p id="resident-cpf" class="text-xs text-slate-400 mt-0.5">Vila Princesa Isabel</p>
             </div>
 
             <div class="bg-slate-950/80 border border-amber-500/30 rounded-2xl px-5 py-3.5 text-left sm:text-right">
               <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Saldo Disponível</span>
               <div class="flex items-baseline sm:justify-end gap-1.5 mt-0.5">
-                <span id="resident-points" class="text-3xl sm:text-4xl font-black text-amber-400">42,00</span>
+                <span id="resident-points" class="text-3xl sm:text-4xl font-black text-amber-400">0,00</span>
                 <span class="text-sm font-bold text-amber-200">pts</span>
               </div>
               <span id="resident-points-brl" class="text-[11px] text-emerald-400 font-medium">Pronto para trocar por prêmios</span>
@@ -302,7 +302,7 @@
               <span class="text-[10px] font-black uppercase tracking-wider text-amber-400">Link Direto do Lojista</span>
               <button type="button" onclick="copyStoreDirectLink()" class="text-[11px] font-bold text-emerald-300 hover:underline">📋 Copiar Link</button>
             </div>
-            <p id="store-direct-link-preview" class="text-[11px] font-mono text-slate-300 break-all">https://dllux.com.br/#perfil=loja</p>
+            <p id="store-direct-link-preview" class="text-[11px] font-mono text-slate-300 break-all">https://www.dllux.com.br/#perfil=loja</p>
           </div>
           <button type="button" onclick="loginStorePortal()" class="w-full py-3.5 rounded-2xl gold-gradient text-slate-950 font-black text-sm shadow-lg">
             Entrar no Painel da Loja
@@ -344,7 +344,7 @@
               <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold border border-emerald-500/30">Loja Ativa</span>
               <span id="store-dash-code" class="text-xs font-mono text-slate-400">LOJA-VP01</span>
             </div>
-            <h2 id="store-dash-name" class="text-xl font-black text-white mt-1">Mercado Vila Princesa</h2>
+            <h2 id="store-dash-name" class="text-xl font-black text-white mt-1">Loja Credenciada</h2>
             <p id="store-dash-rules" class="text-xs text-slate-400 mt-0.5">Taxa acordada: 10% sobre as vendas pontuadas</p>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -373,18 +373,18 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="glass-card rounded-2xl p-4">
             <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Bônus Inicial Restante</span>
-            <p id="store-dash-bonus" class="text-2xl font-black text-white mt-1">R$ 24,00</p>
+            <p id="store-dash-bonus" class="text-2xl font-black text-white mt-1">R$ 0,00</p>
             <span class="text-[11px] text-slate-400">Incentivo de boas-vindas</span>
           </div>
           <div class="glass-card rounded-2xl p-4">
             <span class="text-[11px] uppercase tracking-wider text-emerald-400 font-bold">Saldo Recarregado</span>
-            <p id="store-dash-paid" class="text-2xl font-black text-white mt-1">R$ 85,00</p>
+            <p id="store-dash-paid" class="text-2xl font-black text-white mt-1">R$ 0,00</p>
             <span class="text-[11px] text-slate-400">Crédito pré-pago disponível</span>
           </div>
           <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
             <div>
               <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Lastro Total Ativo</span>
-              <p id="store-dash-total" class="text-2xl font-black text-emerald-400 mt-1">R$ 109,00</p>
+              <p id="store-dash-total" class="text-2xl font-black text-emerald-400 mt-1">R$ 0,00</p>
             </div>
             <button type="button" onclick="openModal('modal-store-recharge')" class="mt-2 w-full py-2 rounded-xl emerald-gradient text-slate-950 font-extrabold text-xs">
               + Recarregar via Pix
@@ -458,7 +458,7 @@
               <span class="text-[10px] font-black uppercase tracking-wider text-emerald-400">Link Direto do Parceiro</span>
               <button type="button" onclick="copyPartnerDirectLink()" class="text-[11px] font-bold text-amber-300 hover:underline">📋 Copiar Link</button>
             </div>
-            <p id="partner-direct-link-preview" class="text-[11px] font-mono text-slate-300 break-all">https://dllux.com.br/#perfil=parceiro</p>
+            <p id="partner-direct-link-preview" class="text-[11px] font-mono text-slate-300 break-all">https://www.dllux.com.br/#perfil=parceiro</p>
           </div>
           <button type="button" onclick="loginPartnerPortal()" class="w-full py-3.5 rounded-2xl emerald-gradient text-slate-950 font-black text-sm shadow-lg">
             Acessar Portal do Parceiro
@@ -493,8 +493,8 @@
               <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">Parceiro Oficial</span>
               <span id="partner-dash-code" class="text-xs font-mono text-slate-400">PARC-01</span>
             </div>
-            <h2 id="partner-dash-name" class="text-xl font-black text-white mt-1">Açaí do Ponto — Vila Solange</h2>
-            <p id="partner-dash-terms" class="text-xs text-slate-400 mt-0.5">Desconto acordado: 20% • Chave Pix: 11988887777</p>
+            <h2 id="partner-dash-name" class="text-xl font-black text-white mt-1">Parceiro de Prêmios</h2>
+            <p id="partner-dash-terms" class="text-xs text-slate-400 mt-0.5">Chave Pix cadastrada</p>
           </div>
           <button type="button" onclick="logoutPartnerPortal()" class="self-start sm:self-center px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-300">
             Sair
@@ -510,7 +510,7 @@
           </div>
           <div class="glass-card rounded-2xl p-4">
             <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Total Já Pago pela Dllux</span>
-            <p id="partner-dash-paid" class="text-2xl font-black text-white mt-1">R$ 48,00</p>
+            <p id="partner-dash-paid" class="text-2xl font-black text-white mt-1">R$ 0,00</p>
             <span class="text-[11px] text-slate-400">Repasses concluídos</span>
           </div>
           <div class="glass-card rounded-2xl p-4">
@@ -856,7 +856,7 @@
           </div>
           <div>
             <label class="block font-bold text-slate-300 mb-1">Crie sua Senha (4 a 6 díg.) *</label>
-            <input id="self-store-pass" type="text" maxlength="6" inputmode="numeric" placeholder="Ex: 1234" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-amber-400 font-mono" />
+            <input id="self-store-pass" type="password" maxlength="6" inputmode="numeric" placeholder="••••" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-amber-400 font-mono" />
           </div>
         </div>
         <div>
@@ -937,7 +937,7 @@
         </div>
         <div>
           <label class="block font-bold text-slate-300 mb-1">Crie seu PIN Pessoal (4 números)</label>
-          <input id="reg-res-pin" type="password" maxlength="4" inputmode="numeric" placeholder="Ex: 2580" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-amber-400 font-mono text-center tracking-widest" />
+          <input id="reg-res-pin" type="password" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-amber-400 font-mono text-center tracking-widest" />
         </div>
         <div>
           <label class="block font-bold text-slate-300 mb-1">Pergunta Secreta (para recuperar PIN)</label>
@@ -1006,7 +1006,7 @@
           <input id="scan-amount-input" type="number" step="0.01" min="1" oninput="updateScanPreview()" placeholder="Ex: 15.00" class="w-full bg-slate-950 border border-white/15 rounded-xl px-4 py-3 text-lg font-black text-amber-400" />
         </div>
         <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 font-bold leading-relaxed" id="scan-preview-text">
-          Informe o valor acima para calcular seus pontos exatos (sem arredondar).
+          Informe o valor da compra para ver quantos pontos você vai ganhar.
         </div>
         <button type="button" onclick="requestPurchaseApproval()" class="w-full py-3.5 rounded-2xl gold-gradient text-slate-950 font-black text-sm shadow-lg">
           Enviar Pedido ao Caixa da Loja
@@ -1061,7 +1061,7 @@
                 <span class="text-amber-400">GANHE AÇAÍ, LANCHE E PIZZA GRÁTIS!</span>
               </h4>
               <p class="text-xs text-slate-300">
-                Suas compras aqui na loja <strong id="plaque-store-name" class="text-white underline">Mercado Vila Princesa</strong> valem pontos para trocar por prêmios no bairro na hora!
+                Suas compras aqui na loja <strong id="plaque-store-name" class="text-white underline">Loja Credenciada</strong> valem pontos para trocar por prêmios no bairro na hora!
               </p>
               <div class="space-y-1.5 pt-1 text-[11px]">
                 <div class="flex items-center gap-2 bg-slate-900 rounded-lg px-2.5 py-1.5">
@@ -1082,7 +1082,7 @@
               <span class="text-[10px] font-black uppercase text-emerald-700 mb-1">Aponte a Câmera Aqui</span>
               <div id="plaque-qr-main" class="w-36 h-36 flex items-center justify-center"></div>
               <span id="plaque-store-code" class="mt-2 px-3 py-0.5 rounded-lg bg-amber-300 font-mono font-black text-xs">LOJA-VP01</span>
-              <span id="plaque-app-url" class="mt-1 text-[9px] font-bold text-slate-600 break-all">https://dllux.com.br/clube</span>
+              <span id="plaque-app-url" class="mt-1 text-[9px] font-bold text-slate-600 break-all">https://www.dllux.com.br</span>
             </div>
           </div>
         </div>
@@ -1172,7 +1172,7 @@
         </p>
         <div>
           <label class="block font-bold text-slate-300 mb-1">Senha de Acesso (deixe vazio p/ gerar auto)</label>
-          <input id="new-store-pass" type="text" maxlength="6" placeholder="Ex: 5839" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-white font-mono" />
+          <input id="new-store-pass" type="text" maxlength="6" placeholder="Auto" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-white font-mono" />
         </div>
         <button type="button" onclick="createNewStore()" class="w-full py-3 rounded-2xl gold-gradient text-slate-950 font-black text-sm">
           Validar CNPJ/CPF &amp; Salvar Loja
@@ -1358,8 +1358,8 @@
           <input id="cfg-dllux-pix" type="text" placeholder="CPF, Telefone, E-mail ou Chave Aleatória" class="w-full bg-slate-950 border border-emerald-500/40 rounded-xl px-3.5 py-2.5 text-emerald-300 font-mono" />
         </div>
         <div>
-          <label class="block font-bold text-amber-300 mb-1">PIN Master do Admin (4 a 8 dígitos)</label>
-          <input id="cfg-admin-pin" type="password" maxlength="8" inputmode="numeric" placeholder="Novo PIN Master" class="w-full bg-slate-950 border border-amber-500/40 rounded-xl px-3.5 py-2.5 text-amber-300 font-mono" />
+          <label class="block font-bold text-amber-300 mb-1">Alterar PIN Master do Admin (4 a 8 dígitos)</label>
+          <input id="cfg-admin-pin" type="password" maxlength="8" inputmode="numeric" placeholder="Deixe vazio para manter o atual" class="w-full bg-slate-950 border border-amber-500/40 rounded-xl px-3.5 py-2.5 text-amber-300 font-mono" />
         </div>
         <button type="button" onclick="saveAdminSettings()" class="w-full py-3 rounded-2xl gold-gradient text-slate-950 font-black text-sm">
           Salvar Parâmetros
@@ -1386,17 +1386,18 @@
 
   <script>
     // =========================================================
-    // ESTADO INICIAL DO ECOSSISTEMA (PONTOS FRACIONADOS EXATOS | R$ 1,50/PT)
+    // ESTADO PÚBLICO DO ECOSSISTEMA (ZERO SENHAS NO FRONTEND!)
+    // Toda autenticação e segredos ficam protegidos no D1 (/api/state)
     // =========================================================
-    const STORAGE_KEY = 'clube_vp_dllux_v9';
-    const OFFICIAL_APP_URL = 'https://dllux.com.br/clube';
+    const NEIGHBORHOOD_ID = 'clube-vp-solange';
+    const STORAGE_KEY = 'clube_vp_dllux_public_v10';
+    const OFFICIAL_APP_URL = 'https://www.dllux.com.br';
 
     const defaultState = {
       config: {
         pointValueBrl: 1.50,
         clientSharePct: 75,
         dlluxSharePct: 25,
-        adminPin: '1234',
         dlluxSupportWhatsapp: '5511999990000',
         dlluxPixKey: 'dllux.clube@pix.com.br'
       },
@@ -1445,9 +1446,7 @@
           cpf: '321.654.987-00',
           phone: '11987654321',
           neighborhood: 'Vila Princesa Isabel',
-          pin: '1234',
           secretQuestion: 'Nome do primeiro animal de estimação?',
-          secretAnswer: 'rex',
           points: 42.00
         },
         {
@@ -1456,9 +1455,7 @@
           cpf: '111.222.333-44',
           phone: '11991234567',
           neighborhood: 'Vila Solange',
-          pin: '4321',
           secretQuestion: 'Primeiro nome da sua mãe?',
-          secretAnswer: 'ana',
           points: 18.50
         }
       ],
@@ -1470,7 +1467,6 @@
           document: '45.123.789/0001-20',
           address: 'Rua Principal, 45 — Vila Princesa Isabel',
           phone: '5511999991111',
-          password: '4821',
           minPurchase: 15,
           commissionPct: 10,
           bonusGranted: 30,
@@ -1485,7 +1481,6 @@
           document: '52.987.321/0001-44',
           address: 'Av. Vila Solange, 210 — Vila Solange',
           phone: '5511999992222',
-          password: '6194',
           minPurchase: 10,
           commissionPct: 10,
           bonusGranted: 30,
@@ -1501,7 +1496,6 @@
           name: 'Açaí do Ponto — Vila Solange',
           document: '38.456.123/0001-90',
           phone: '5511988887777',
-          password: '7392',
           pixKey: '11988887777',
           discountPct: 20,
           receivableBrl: 0,
@@ -1514,7 +1508,6 @@
           name: 'Burger & Pizza da Vila',
           document: '41.789.654/0001-12',
           phone: '5511977776666',
-          password: '5028',
           pixKey: 'burgervila@pix.com.br',
           discountPct: 20,
           receivableBrl: 0,
@@ -1602,20 +1595,39 @@
       ]
     };
 
-    let state = loadState();
+    let state = loadLocalCache();
     let loggedResidentId = null;
     let loggedStoreId = null;
     let loggedPartnerId = null;
     let adminUnlocked = false;
+    let adminSessionPin = '';
+    let adminUnlockedSecrets = { stores: {}, partners: {} };
     let currentRewardFilter = 'todos';
     let currentPlaqueStoreId = null;
     let activeKpiDetailTab = 'revenue';
+    let activeRole = 'morador';
 
-    function loadState() {
+    function stripClientSecrets(raw) {
+      if (!raw || typeof raw !== 'object') return raw;
+      const copy = JSON.parse(JSON.stringify(raw));
+      if (copy.config) delete copy.config.adminPin;
+      if (Array.isArray(copy.residents)) {
+        copy.residents.forEach(r => { delete r.pin; delete r.secretAnswer; });
+      }
+      if (Array.isArray(copy.stores)) {
+        copy.stores.forEach(s => { delete s.password; });
+      }
+      if (Array.isArray(copy.partners)) {
+        copy.partners.forEach(p => { delete p.password; });
+      }
+      return copy;
+    }
+
+    function loadLocalCache() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
-          const parsed = JSON.parse(saved);
+          const parsed = stripClientSecrets(JSON.parse(saved));
           if (!parsed.ledger) parsed.ledger = JSON.parse(JSON.stringify(defaultState.ledger));
           if (!parsed.pushBroadcasts) parsed.pushBroadcasts = JSON.parse(JSON.stringify(defaultState.pushBroadcasts));
           if (!parsed.rechargeRequests) parsed.rechargeRequests = [];
@@ -1627,10 +1639,61 @@
       return JSON.parse(JSON.stringify(defaultState));
     }
 
-    function saveState() {
+    async function syncFromCloudD1() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const res = await fetch('/api/state', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok) return;
+
+        const row = (data.rows || []).find(r => r.id === NEIGHBORHOOD_ID);
+        if (row && row.state_json) {
+          const cloudState = stripClientSecrets(JSON.parse(row.state_json));
+          state = cloudState;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          rerenderCurrentRole();
+        } else {
+          // Primeira carga no D1: envia o estado inicial para o banco
+          await pushStateToCloudD1(state);
+        }
+      } catch (e) {
+        // Fallback silencioso para cache local
+      }
+    }
+
+    async function pushStateToCloudD1(statePayload) {
+      try {
+        await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: NEIGHBORHOOD_ID,
+            name: 'Clube Vila Princesa Isabel e Vila Solange',
+            region: 'Rede Dllux • Guaianases',
+            sigla: 'VP',
+            state: statePayload
+          })
+        });
       } catch (e) {}
+    }
+
+    function saveState(secretOverrides = null) {
+      // Salva versão limpa (sem senhas) no navegador local
+      const cleanPublic = stripClientSecrets(state);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanPublic));
+      } catch (e) {}
+
+      // Envia para o Cloudflare D1 (com eventuais senhas recém-criadas/editadas)
+      const payloadToServer = secretOverrides || cleanPublic;
+      pushStateToCloudD1(payloadToServer);
+    }
+
+    function rerenderCurrentRole() {
+      if (activeRole === 'morador') renderResidentView();
+      if (activeRole === 'loja') renderStoreView();
+      if (activeRole === 'parceiro') renderPartnerView();
+      if (activeRole === 'admin') renderAdminView();
     }
 
     function getPointEconomics() {
@@ -1644,7 +1707,6 @@
       };
     }
 
-    // Cálculo exato fracionado (2 casas decimais) da compra na loja
     function calculatePurchaseBreakdown(purchaseAmount, storeCommissionPct) {
       const econ = getPointEconomics();
       const amount = Number(purchaseAmount || 0);
@@ -1663,7 +1725,6 @@
       };
     }
 
-    // Cálculo exato fracionado (2 casas decimais) de pontos necessários para o prêmio
     function calculatePointsForPrizeCost(costBrl) {
       const econ = getPointEconomics();
       const c = Number(costBrl || 0);
@@ -1849,6 +1910,7 @@
     // NAVEGAÇÃO ENTRE PERFIS
     // =========================================================
     function switchRole(role, showSwitcher = false) {
+      activeRole = role;
       const switcher = document.getElementById('admin-role-switcher');
       if (switcher) {
         if (role === 'admin' || showSwitcher || adminUnlocked) {
@@ -1872,33 +1934,47 @@
         activeTab.classList.remove('text-slate-300');
       }
 
-      if (role === 'morador') renderResidentView();
-      if (role === 'loja') renderStoreView();
-      if (role === 'parceiro') renderPartnerView();
-      if (role === 'admin') renderAdminView();
+      rerenderCurrentRole();
     }
 
     // =========================================================
-    // 1. LÓGICA DO MORADOR
+    // 1. LÓGICA DO MORADOR (AUTENTICAÇÃO NO SERVIDOR D1)
     // =========================================================
-    function loginResidentPortal() {
+    async function loginResidentPortal() {
       const cpfInput = cleanDigits(document.getElementById('res-login-cpf').value);
       const pinInput = document.getElementById('res-login-pin').value.trim();
 
-      const res = state.residents.find(r => cleanDigits(r.cpf) === cpfInput);
-      if (!res) {
-        showToast('CPF não encontrado. Crie sua carteira gratuita abaixo!', 'error');
-        return;
-      }
-      if (res.pin !== pinInput) {
-        showToast('PIN incorreto! Tente novamente ou clique em "Esqueci meu PIN".', 'error');
+      if (cpfInput.length < 11 || !pinInput) {
+        showToast('Informe seu CPF e PIN de 4 dígitos.', 'error');
         return;
       }
 
-      loggedResidentId = res.id;
-      document.getElementById('res-login-pin').value = '';
-      showToast(`Bem-vindo(a), ${res.name.split(' ')[0]}!`, 'success');
-      renderResidentView();
+      try {
+        const res = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'login',
+            id: NEIGHBORHOOD_ID,
+            role: 'morador',
+            cpf: cpfInput,
+            pin: pinInput
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'CPF ou PIN inválidos.', 'error');
+          return;
+        }
+
+        loggedResidentId = data.userId;
+        document.getElementById('res-login-pin').value = '';
+        const residentObj = state.residents.find(r => r.id === loggedResidentId);
+        showToast(`Bem-vindo(a)${residentObj ? ', ' + residentObj.name.split(' ')[0] : ''}!`, 'success');
+        renderResidentView();
+      } catch (e) {
+        showToast('Erro de conexão ao validar acesso.', 'error');
+      }
     }
 
     function logoutResidentPortal() {
@@ -1932,20 +2008,28 @@
         return;
       }
 
-      const newRes = {
-        id: 'RES-' + Date.now(),
+      const newId = 'RES-' + Date.now();
+      const publicRes = {
+        id: newId,
         name,
         cpf,
         phone,
         neighborhood,
-        pin,
         secretQuestion: question,
-        secretAnswer: answer,
         points: 0
       };
-      state.residents.push(newRes);
-      saveState();
-      loggedResidentId = newRes.id;
+      state.residents.push(publicRes);
+
+      // Envia PIN + resposta secreta apenas para o servidor D1
+      const serverPayload = JSON.parse(JSON.stringify(state));
+      const srvRes = serverPayload.residents.find(r => r.id === newId);
+      if (srvRes) {
+        srvRes.pin = pin;
+        srvRes.secretAnswer = answer;
+      }
+
+      saveState(serverPayload);
+      loggedResidentId = newId;
       closeModal('modal-register-resident');
       showToast('Carteira criada com sucesso! Já pode pontuar nas lojas.', 'success');
       renderResidentView();
@@ -1962,36 +2046,38 @@
       }
     }
 
-    function recoverResidentPin() {
+    async function recoverResidentPin() {
       const cpf = cleanDigits(document.getElementById('rec-res-cpf').value);
       const last4 = cleanDigits(document.getElementById('rec-res-last4').value);
       const ans = document.getElementById('rec-res-answer').value.trim().toLowerCase();
       const newPin = document.getElementById('rec-res-newpin').value.trim();
 
-      const res = state.residents.find(r => cleanDigits(r.cpf) === cpf);
-      if (!res) {
-        showToast('CPF não localizado.', 'error');
-        return;
-      }
-      if (!cleanDigits(res.phone).endsWith(last4) || last4.length !== 4) {
-        showToast('Os 4 últimos dígitos do WhatsApp não conferem.', 'error');
-        return;
-      }
-      if (res.secretAnswer !== ans) {
-        showToast('Resposta secreta incorreta.', 'error');
-        return;
-      }
-      if (!/^\d{4}$/.test(newPin)) {
-        showToast('O novo PIN precisa ter 4 números.', 'error');
-        return;
-      }
+      try {
+        const res = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'recover_pin',
+            id: NEIGHBORHOOD_ID,
+            cpf,
+            last4,
+            answer: ans,
+            newPin
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Não foi possível redefinir o PIN.', 'error');
+          return;
+        }
 
-      res.pin = newPin;
-      saveState();
-      loggedResidentId = res.id;
-      closeModal('modal-resident-recover');
-      showToast('PIN redefinido com sucesso!', 'success');
-      renderResidentView();
+        loggedResidentId = data.userId;
+        closeModal('modal-resident-recover');
+        showToast('PIN redefinido com sucesso!', 'success');
+        renderResidentView();
+      } catch (e) {
+        showToast('Erro ao redefinir PIN.', 'error');
+      }
     }
 
     function renderResidentView() {
@@ -2022,7 +2108,6 @@
         ? 'Saldo ativo • Troque na vitrine abaixo'
         : 'Compre nas lojas do bairro para pontuar';
 
-      // Último comunicado para moradores
       const latestNotice = (state.pushBroadcasts || []).find(b => b.targetRole === 'morador' || b.targetRole === 'todos');
       const noticeBanner = document.getElementById('resident-broadcast-banner');
       if (latestNotice && noticeBanner) {
@@ -2319,7 +2404,7 @@
     }
 
     // =========================================================
-    // 2. LÓGICA DA LOJA CREDENCIADA
+    // 2. LÓGICA DA LOJA CREDENCIADA (AUTENTICAÇÃO NO SERVIDOR D1)
     // =========================================================
     function updateStoreDirectLinkPreview() {
       const codeEl = document.getElementById('store-login-code');
@@ -2337,20 +2422,41 @@
       }
     }
 
-    function loginStorePortal() {
+    async function loginStorePortal() {
       const code = document.getElementById('store-login-code').value.trim().toUpperCase();
       const pass = document.getElementById('store-login-pass').value.trim();
 
-      const store = state.stores.find(s => s.code.toUpperCase() === code && s.password === pass);
-      if (!store) {
-        showToast('Código da loja ou senha inválidos.', 'error');
+      if (!code || !pass) {
+        showToast('Informe o código e a senha da loja.', 'error');
         return;
       }
 
-      loggedStoreId = store.id;
-      document.getElementById('store-login-pass').value = '';
-      showToast(`Painel aberto: ${store.name}`, 'success');
-      renderStoreView();
+      try {
+        const res = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'login',
+            id: NEIGHBORHOOD_ID,
+            role: 'loja',
+            code,
+            password: pass
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Código da loja ou senha inválidos.', 'error');
+          return;
+        }
+
+        loggedStoreId = data.userId;
+        document.getElementById('store-login-pass').value = '';
+        const storeObj = state.stores.find(s => s.id === loggedStoreId);
+        showToast(`Painel aberto: ${storeObj ? storeObj.name : code}`, 'success');
+        renderStoreView();
+      } catch (e) {
+        showToast('Erro de conexão ao entrar no portal da loja.', 'error');
+      }
     }
 
     function logoutStorePortal() {
@@ -2376,7 +2482,7 @@
         return;
       }
       if (cleanDigits(phoneRaw).length < 8) {
-        showToast('Digite um WhatsApp válido com DDD (ex: 11999998888).', 'error');
+        showToast('Digite um WhatsApp válido com DDD.', 'error');
         return;
       }
       if (!address) {
@@ -2400,7 +2506,6 @@
             return;
           }
         } else {
-          // Em testes rápidos com número simulado de 11 ou 14 dígitos, formata para não travar o cadastro
           finalDoc = formatCpfCnpj(docDigits);
         }
       } else if (docDigits.length >= 6) {
@@ -2420,16 +2525,15 @@
         ? cleanDigits(phoneRaw)
         : `55${cleanDigits(phoneRaw)}`;
 
-      // Regra fixa do cadastro remoto do lojista: sem mínimo (R$ 0) e somente 10% sobre tudo que vender
+      const newId = 'ST-' + Date.now();
       const bonusGranted = 30;
-      const newStore = {
-        id: 'ST-' + Date.now(),
+      const newStorePublic = {
+        id: newId,
         code: generatedCode,
         name,
         document: finalDoc,
         address,
         phone: cleanPhone,
-        password,
         minPurchase: 0,
         commissionPct: 10,
         bonusGranted,
@@ -2438,8 +2542,13 @@
         active: true
       };
 
-      state.stores.push(newStore);
-      saveState();
+      state.stores.push(newStorePublic);
+
+      const serverPayload = JSON.parse(JSON.stringify(state));
+      const srvStore = serverPayload.stores.find(s => s.id === newId);
+      if (srvStore) srvStore.password = password;
+
+      saveState(serverPayload);
 
       if (nameEl) nameEl.value = '';
       if (docEl) docEl.value = '';
@@ -2447,7 +2556,7 @@
       if (passEl) passEl.value = '';
       if (addrEl) addrEl.value = '';
 
-      loggedStoreId = newStore.id;
+      loggedStoreId = newId;
       closeModal('modal-self-register-store');
       switchRole('loja', false);
       showToast(`Loja cadastrada! Código ${generatedCode} • 10% sem mínimo + R$ 30,00 de bônus!`, 'success');
@@ -2657,7 +2766,7 @@
     }
 
     // =========================================================
-    // 3. LÓGICA DO PARCEIRO DE PRÊMIOS
+    // 3. LÓGICA DO PARCEIRO DE PRÊMIOS (AUTENTICAÇÃO NO SERVIDOR D1)
     // =========================================================
     function updatePartnerDirectLinkPreview() {
       const codeEl = document.getElementById('partner-login-code');
@@ -2675,20 +2784,41 @@
       }
     }
 
-    function loginPartnerPortal() {
+    async function loginPartnerPortal() {
       const code = document.getElementById('partner-login-code').value.trim().toUpperCase();
       const pass = document.getElementById('partner-login-pass').value.trim();
 
-      const partner = state.partners.find(p => p.code.toUpperCase() === code && p.password === pass);
-      if (!partner) {
-        showToast('Código ou senha do parceiro inválidos.', 'error');
+      if (!code || !pass) {
+        showToast('Informe o código e a senha do parceiro.', 'error');
         return;
       }
 
-      loggedPartnerId = partner.id;
-      document.getElementById('partner-login-pass').value = '';
-      showToast(`Bem-vindo, ${partner.name}!`, 'success');
-      renderPartnerView();
+      try {
+        const res = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'login',
+            id: NEIGHBORHOOD_ID,
+            role: 'parceiro',
+            code,
+            password: pass
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Código ou senha do parceiro inválidos.', 'error');
+          return;
+        }
+
+        loggedPartnerId = data.userId;
+        document.getElementById('partner-login-pass').value = '';
+        const partnerObj = state.partners.find(p => p.id === loggedPartnerId);
+        showToast(`Bem-vindo${partnerObj ? ', ' + partnerObj.name : ''}!`, 'success');
+        renderPartnerView();
+      } catch (e) {
+        showToast('Erro de conexão ao entrar no portal do parceiro.', 'error');
+      }
     }
 
     function logoutPartnerPortal() {
@@ -2795,34 +2925,59 @@
     }
 
     // =========================================================
-    // 4. LÓGICA ADMIN (DLLUX), DISPARO PUSH & PLAQUINHAS
+    // 4. LÓGICA ADMIN (AUTENTICAÇÃO NO SERVIDOR D1)
     // =========================================================
-    function loginAdminPortal() {
+    async function loginAdminPortal() {
       const pin = document.getElementById('admin-pin-input').value.trim();
-      if (pin !== state.config.adminPin) {
-        showToast('PIN administrativo incorreto.', 'error');
+      if (!pin) {
+        showToast('Digite o PIN Master.', 'error');
         return;
       }
-      adminUnlocked = true;
-      document.getElementById('admin-pin-input').value = '';
-      const switcher = document.getElementById('admin-role-switcher');
-      if (switcher) switcher.classList.remove('hidden');
-      showToast('Painel Master Dllux desbloqueado!', 'success');
-      renderAdminView();
+
+      try {
+        const res = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'login',
+            id: NEIGHBORHOOD_ID,
+            role: 'admin',
+            pin
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'PIN administrativo incorreto.', 'error');
+          return;
+        }
+
+        adminUnlocked = true;
+        adminSessionPin = pin;
+        adminUnlockedSecrets = { stores: {}, partners: {} };
+        if (data.adminData) {
+          (data.adminData.stores || []).forEach(s => { adminUnlockedSecrets.stores[s.id] = s.password; });
+          (data.adminData.partners || []).forEach(p => { adminUnlockedSecrets.partners[p.id] = p.password; });
+        }
+
+        document.getElementById('admin-pin-input').value = '';
+        const switcher = document.getElementById('admin-role-switcher');
+        if (switcher) switcher.classList.remove('hidden');
+        showToast('Painel Master Dllux desbloqueado!', 'success');
+        renderAdminView();
+      } catch (e) {
+        showToast('Erro de conexão ao autenticar Admin.', 'error');
+      }
     }
 
     function logoutAdminPortal() {
       adminUnlocked = false;
+      adminSessionPin = '';
+      adminUnlockedSecrets = { stores: {}, partners: {} };
       showToast('Painel Master bloqueado.', 'info');
       switchRole('morador', false);
     }
 
     function updateAdminDirectLinkPreview() {
-      const outEl = document.getElementById('admin-direct-link-preview');
-      if (outEl) {
-        outEl.textContent = buildDirectLink('perfil=admin');
-      }
-
       const links = {
         morador: buildDirectLink('perfil=morador'),
         loja: buildDirectLink('perfil=loja'),
@@ -2853,14 +3008,6 @@
       };
       if (inputEl && inputEl.value) {
         copyTextFallback(inputEl.value, labels[roleKey] || 'Link copiado!');
-      }
-    }
-
-    function copyAdminDirectLink() {
-      updateAdminDirectLinkPreview();
-      const outEl = document.getElementById('admin-direct-link-preview');
-      if (outEl) {
-        copyTextFallback(outEl.textContent, 'Link direto do Admin copiado!');
       }
     }
 
@@ -2910,18 +3057,17 @@
 
       let apiStatus = 'Enviado p/ Mural + Aparelho';
 
-      // Tenta acionar a API real /api/push no Cloudflare Pages quando publicada
       try {
         const res = await fetch('/api/push', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             action: 'broadcast',
-            adminPin: state.config.adminPin,
+            adminPin: adminSessionPin,
             targetRole,
             title,
             message: body,
-            url: '/clube'
+            url: '/'
           })
         });
         if (res.ok) {
@@ -2930,11 +3076,8 @@
             apiStatus = `API Cloudflare OK (${data.queuedCount || 0} inscritos)`;
           }
         }
-      } catch (err) {
-        // Em ambiente de preview/offline, salva no mural local e dispara no navegador
-      }
+      } catch (err) {}
 
-      // Dispara notificação nativa imediata neste navegador se a permissão estiver ativa
       try {
         if ('Notification' in window && Notification.permission === 'granted') {
           if ('serviceWorker' in navigator) {
@@ -3014,7 +3157,7 @@
       document.getElementById('cfg-dllux-wa').value = state.config.dlluxSupportWhatsapp || '';
       document.getElementById('cfg-dllux-pix').value = state.config.dlluxPixKey || '';
       const pinEl = document.getElementById('cfg-admin-pin');
-      if (pinEl) pinEl.value = state.config.adminPin || '';
+      if (pinEl) pinEl.value = '';
       openModal('modal-admin-settings');
     }
 
@@ -3198,7 +3341,6 @@
       document.getElementById('admin-kpi-payable').textContent = formatBRL(totalPayable);
       document.getElementById('admin-kpi-bonus').textContent = formatBRL(totalBonus);
 
-      // Renderiza histórico de notificações push disparadas
       const roleLabels = {
         morador: '👤 Moradores',
         loja: '🏪 Lojas',
@@ -3227,7 +3369,6 @@
           `).join('');
       }
 
-      // Renderiza fila de recargas Pix pendentes das lojas
       const pendingRecharges = (state.rechargeRequests || []).filter(r => r.status === 'pending');
       const recBadge = document.getElementById('admin-recharges-badge');
       const recListEl = document.getElementById('admin-recharges-list');
@@ -3257,14 +3398,15 @@
       }
 
       document.getElementById('admin-stores-list').innerHTML = state.stores.map(s => {
-        const waMsg = `Olá! Segue o acesso da loja *${s.name}* no *Clube Vila Princesa Isabel e Vila Solange (Rede Dllux)*:\n\n🔗 Link: ${buildDirectLink('perfil=loja')}\n🏪 Código: *${s.code}*\n🔑 Senha: *${s.password}*`;
+        const storePass = adminUnlockedSecrets.stores[s.id] || '••••';
+        const waMsg = `Olá! Segue o acesso da loja *${s.name}* no *Clube Vila Princesa Isabel e Vila Solange (Rede Dllux)*:\n\n🔗 Link: ${buildDirectLink('perfil=loja')}\n🏪 Código: *${s.code}*\n🔑 Senha: *${storePass}*`;
         return `
           <div class="bg-slate-900/90 border border-white/10 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="space-y-1 text-xs">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-mono font-black text-amber-400">${s.code}</span>
                 <h4 class="text-sm font-black text-white">${s.name}</h4>
-                <span class="px-2 py-0.5 rounded-full bg-white/10 text-slate-300 text-[10px]">Senha: <strong class="text-amber-300">${s.password}</strong></span>
+                <span class="px-2 py-0.5 rounded-full bg-white/10 text-slate-300 text-[10px]">Senha: <strong class="text-amber-300">${storePass}</strong></span>
               </div>
               <p class="text-slate-400">Doc: <strong class="text-slate-200 font-mono">${s.document || 'Não informado'}</strong> • ${s.address}</p>
               <p class="text-slate-400">Mín: ${formatBRL(s.minPurchase)} • Taxa: <strong class="text-amber-300">${s.commissionPct}%</strong> (${formatBRL(econ.pointValue)}/pt) • <span class="text-emerald-400 font-bold">Bônus: ${formatBRL(s.bonusBalance)} • Pago: ${formatBRL(s.paidBalance)}</span></p>
@@ -3285,14 +3427,15 @@
       }).join('');
 
       document.getElementById('admin-partners-list').innerHTML = state.partners.map(p => {
-        const waMsg = `Olá! Segue o acesso do parceiro *${p.name}* no *Clube Vila Princesa Isabel e Vila Solange (Rede Dllux)*:\n\n🔗 Link: ${buildDirectLink('perfil=parceiro')}\n🎁 Código: *${p.code}*\n🔑 Senha: *${p.password}*`;
+        const partnerPass = adminUnlockedSecrets.partners[p.id] || '••••';
+        const waMsg = `Olá! Segue o acesso do parceiro *${p.name}* no *Clube Vila Princesa Isabel e Vila Solange (Rede Dllux)*:\n\n🔗 Link: ${buildDirectLink('perfil=parceiro')}\n🎁 Código: *${p.code}*\n🔑 Senha: *${partnerPass}*`;
         return `
           <div class="bg-slate-900/90 border border-white/10 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="space-y-1 text-xs">
               <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-mono font-black text-emerald-400">${p.code}</span>
                 <h4 class="text-sm font-black text-white">${p.name}</h4>
-                <span class="px-2 py-0.5 rounded-full bg-white/10 text-slate-300 text-[10px]">Senha: <strong class="text-emerald-300">${p.password}</strong></span>
+                <span class="px-2 py-0.5 rounded-full bg-white/10 text-slate-300 text-[10px]">Senha: <strong class="text-emerald-300">${partnerPass}</strong></span>
               </div>
               <p class="text-slate-400">Doc: <strong class="text-slate-200 font-mono">${p.document || 'Não informado'}</strong> • Desconto: ${p.discountPct}% • Pix: <strong class="text-slate-200">${p.pixKey}</strong></p>
               <p class="text-rose-400 font-bold">A Receber (Pix pendente): ${formatBRL(p.receivableBrl)} • Já pago: ${formatBRL(p.paidBrl)}</p>
@@ -3354,14 +3497,14 @@
         return;
       }
 
+      const newId = 'ST-' + Date.now();
       state.stores.push({
-        id: 'ST-' + Date.now(),
+        id: newId,
         code,
         name,
         document: docCheck.formatted,
         address: address || 'Vila Princesa Isabel / Vila Solange',
         phone,
-        password,
         minPurchase,
         commissionPct: commissionPct > 0 ? commissionPct : 10,
         bonusGranted,
@@ -3370,11 +3513,16 @@
         active: true
       });
 
+      adminUnlockedSecrets.stores[newId] = password;
+      const serverPayload = JSON.parse(JSON.stringify(state));
+      const srvStore = serverPayload.stores.find(s => s.id === newId);
+      if (srvStore) srvStore.password = password;
+
       document.getElementById('new-store-name').value = '';
       document.getElementById('new-store-doc').value = '';
       document.getElementById('new-store-code').value = '';
 
-      saveState();
+      saveState(serverPayload);
       closeModal('modal-new-store');
       showToast(`${docCheck.type} validado! Loja ${name} cadastrada (${commissionPct}% • bônus ${formatBRL(bonusGranted)}).`, 'success');
       renderAdminView();
@@ -3387,7 +3535,7 @@
       document.getElementById('edit-store-name').value = s.name;
       document.getElementById('edit-store-doc').value = s.document || '';
       document.getElementById('edit-store-phone').value = s.phone;
-      document.getElementById('edit-store-pass').value = s.password;
+      document.getElementById('edit-store-pass').value = adminUnlockedSecrets.stores[s.id] || '';
       document.getElementById('edit-store-min').value = s.minPurchase;
       document.getElementById('edit-store-comm').value = s.commissionPct || 10;
       document.getElementById('edit-store-bonus').value = s.bonusBalance;
@@ -3412,15 +3560,22 @@
         return;
       }
 
+      const newPass = document.getElementById('edit-store-pass').value.trim();
       s.name = document.getElementById('edit-store-name').value.trim() || s.name;
       s.document = docCheck.formatted;
       s.phone = document.getElementById('edit-store-phone').value.trim();
-      s.password = document.getElementById('edit-store-pass').value.trim() || s.password;
       s.minPurchase = parseFloat(document.getElementById('edit-store-min').value || s.minPurchase);
       s.commissionPct = parseFloat(document.getElementById('edit-store-comm').value || s.commissionPct || 10);
       s.bonusBalance = parseFloat(document.getElementById('edit-store-bonus').value || '0');
 
-      saveState();
+      const serverPayload = JSON.parse(JSON.stringify(state));
+      if (newPass) {
+        adminUnlockedSecrets.stores[id] = newPass;
+        const srvStore = serverPayload.stores.find(st => st.id === id);
+        if (srvStore) srvStore.password = newPass;
+      }
+
+      saveState(serverPayload);
       closeModal('modal-edit-store');
       showToast('Dados e taxa da loja atualizados!', 'success');
       renderAdminView();
@@ -3456,13 +3611,13 @@
         return;
       }
 
+      const newId = 'PA-' + Date.now();
       state.partners.push({
-        id: 'PA-' + Date.now(),
+        id: newId,
         code,
         name,
         document: docCheck.formatted,
         phone,
-        password,
         pixKey,
         discountPct,
         receivableBrl: 0,
@@ -3470,11 +3625,16 @@
         deliveredCount: 0
       });
 
+      adminUnlockedSecrets.partners[newId] = password;
+      const serverPayload = JSON.parse(JSON.stringify(state));
+      const srvPartner = serverPayload.partners.find(p => p.id === newId);
+      if (srvPartner) srvPartner.password = password;
+
       document.getElementById('new-partner-name').value = '';
       document.getElementById('new-partner-doc').value = '';
       document.getElementById('new-partner-code').value = '';
 
-      saveState();
+      saveState(serverPayload);
       closeModal('modal-new-partner');
       showToast(`${docCheck.type} validado! Parceiro ${name} cadastrado com sucesso.`, 'success');
       renderAdminView();
@@ -3543,10 +3703,6 @@
       state.config.dlluxSharePct = dlluxPct;
       state.config.dlluxSupportWhatsapp = document.getElementById('cfg-dllux-wa').value.trim() || state.config.dlluxSupportWhatsapp;
       state.config.dlluxPixKey = document.getElementById('cfg-dllux-pix').value.trim() || state.config.dlluxPixKey;
-      const newAdminPinEl = document.getElementById('cfg-admin-pin');
-      if (newAdminPinEl && newAdminPinEl.value.trim().length >= 4) {
-        state.config.adminPin = newAdminPinEl.value.trim();
-      }
 
       const pixPreviewEl = document.getElementById('store-recharge-pix-key');
       if (pixPreviewEl) pixPreviewEl.textContent = state.config.dlluxPixKey;
@@ -3557,7 +3713,15 @@
         }
       });
 
-      saveState();
+      const serverPayload = JSON.parse(JSON.stringify(state));
+      const newAdminPinEl = document.getElementById('cfg-admin-pin');
+      if (newAdminPinEl && newAdminPinEl.value.trim().length >= 4) {
+        const nextPin = newAdminPinEl.value.trim();
+        serverPayload.config.adminPin = nextPin;
+        adminSessionPin = nextPin;
+      }
+
+      saveState(serverPayload);
       closeModal('modal-admin-settings');
       showToast('Parâmetros e Chave Pix atualizados!', 'success');
       renderAdminView();
@@ -3742,9 +3906,10 @@
       }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       registerPwaServiceWorker();
       handleInitialHash();
+      await syncFromCloudD1();
     });
   </script>
 </body>
