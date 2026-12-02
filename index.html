@@ -628,7 +628,7 @@
             <span>📣</span><span>Disparar Aviso / Push</span>
           </button>
           <button type="button" onclick="openAdminSettingsModal()" class="px-4 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-bold text-xs">
-            ⚙️ Parâmetro Ponto &amp; Suporte
+            ⚙️ Parâmetro Ponto &amp; Zerar Base
           </button>
         </div>
 
@@ -1142,7 +1142,7 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block font-bold text-slate-300 mb-1">Código da Loja</label>
-            <input id="new-store-code" type="text" placeholder="LOJA-VP03" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-amber-400 font-mono uppercase" />
+            <input id="new-store-code" type="text" placeholder="LOJA-VP01" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-amber-400 font-mono uppercase" />
           </div>
           <div>
             <label class="block font-bold text-slate-300 mb-1">WhatsApp da Loja</label>
@@ -1248,7 +1248,7 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block font-bold text-slate-300 mb-1">Código</label>
-            <input id="new-partner-code" type="text" placeholder="PARC-03" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-emerald-400 font-mono uppercase" />
+            <input id="new-partner-code" type="text" placeholder="PARC-01" class="w-full bg-slate-950 border border-white/15 rounded-xl px-3.5 py-2.5 text-emerald-400 font-mono uppercase" />
           </div>
           <div>
             <label class="block font-bold text-slate-300 mb-1">Desconto Acordado (%)</label>
@@ -1327,9 +1327,9 @@
     </div>
   </div>
 
-  <!-- MODAL: CONFIGURAÇÕES DO PARÂMETRO DO PONTO (ADMIN) -->
-  <div id="modal-admin-settings" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-white/15 rounded-3xl max-w-md w-full p-6 space-y-4">
+  <!-- MODAL: CONFIGURAÇÕES DO PARÂMETRO DO PONTO, SUPORTE & ZERAR BASE (ADMIN) -->
+  <div id="modal-admin-settings" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border border-white/15 rounded-3xl max-w-md w-full p-6 space-y-4 my-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-black text-white">⚙️ Parâmetro do Ponto &amp; Suporte</h3>
         <button type="button" onclick="closeModal('modal-admin-settings')" class="text-slate-400 hover:text-white text-lg">✕</button>
@@ -1364,6 +1364,20 @@
         <button type="button" onclick="saveAdminSettings()" class="w-full py-3 rounded-2xl gold-gradient text-slate-950 font-black text-sm">
           Salvar Parâmetros
         </button>
+
+        <!-- ZONA DE RESET COMPLETO (ZERAR DADOS DE TESTE PARA INICIAR OFICIAL) -->
+        <div class="pt-3 mt-3 border-t border-rose-500/30 space-y-2.5">
+          <div class="bg-rose-950/50 border border-rose-500/40 rounded-2xl p-3.5 space-y-2">
+            <p class="text-[11px] font-black uppercase tracking-wider text-rose-300">⚠️ Zerar Cadastros &amp; Iniciar Oficial do Zero</p>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Apaga todos os moradores, lojas, parceiros, prêmios, vouchers e saldos financeiros de demonstração no banco D1, mantendo apenas suas configurações e seu PIN Admin atual.
+            </p>
+            <input id="cfg-reset-confirm-word" type="text" placeholder="Digite ZERAR para confirmar" class="w-full bg-slate-950 border border-rose-500/40 rounded-xl px-3 py-2 text-center font-mono font-black uppercase text-rose-300" />
+            <button type="button" onclick="resetAllClubDataToZero()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs shadow">
+              🗑️ Zerar Todos os Cadastros e Começar do Zero
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1653,12 +1667,9 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           rerenderCurrentRole();
         } else {
-          // Primeira carga no D1: envia o estado inicial para o banco
           await pushStateToCloudD1(state);
         }
-      } catch (e) {
-        // Fallback silencioso para cache local
-      }
+      } catch (e) {}
     }
 
     async function pushStateToCloudD1(statePayload) {
@@ -1678,13 +1689,11 @@
     }
 
     function saveState(secretOverrides = null) {
-      // Salva versão limpa (sem senhas) no navegador local
       const cleanPublic = stripClientSecrets(state);
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanPublic));
       } catch (e) {}
 
-      // Envia para o Cloudflare D1 (com eventuais senhas recém-criadas/editadas)
       const payloadToServer = secretOverrides || cleanPublic;
       pushStateToCloudD1(payloadToServer);
     }
@@ -2020,7 +2029,6 @@
       };
       state.residents.push(publicRes);
 
-      // Envia PIN + resposta secreta apenas para o servidor D1
       const serverPayload = JSON.parse(JSON.stringify(state));
       const srvRes = serverPayload.residents.find(r => r.id === newId);
       if (srvRes) {
@@ -2162,71 +2170,77 @@
 
       const rewardsGridEl = document.getElementById('rewards-grid');
       if (rewardsGridEl) {
-        rewardsGridEl.innerHTML = filteredRewards.map(rw => {
-          const partner = state.partners.find(p => p.id === rw.partnerId);
-          const ptsNeeded = rw.costBrl ? calculatePointsForPrizeCost(rw.costBrl) : Number(rw.pointsCost || 1);
-          const canAfford = Number(res.points) >= ptsNeeded;
-          const progressPct = Math.min(100, Math.round((Number(res.points) / ptsNeeded) * 100));
-          const missingPts = Math.max(0, Number((ptsNeeded - Number(res.points)).toFixed(2)));
-          const imgSrc = rw.imageUrl || fallbackImages[rw.category] || fallbackImages.alimentacao;
-          const safeTitle = String(rw.title || 'Prêmio').replace(/"/g, '&quot;');
-          const safeEmoji = encodeURIComponent(rw.emoji || '🎁');
-          return `
-            <div class="glass-card rounded-3xl overflow-hidden flex flex-col justify-between group border border-white/10 hover:border-amber-500/40 transition">
-              <div>
-                <div class="relative h-44 w-full bg-slate-900 overflow-hidden">
-                  <img src="${imgSrc}" alt="${safeTitle}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/640x360/0f172a/f59e0b?text=${safeEmoji}';" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                  <div class="absolute inset-0 bg-gradient-to-t from-[#090d16] via-[#090d16]/35 to-transparent"></div>
-                  <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/85 backdrop-blur-md border border-white/10 text-xs font-bold text-white">
-                    ${rw.emoji || '🎁'} ${rw.category === 'alimentacao' ? 'Gastronomia' : 'Vale & Serviço'}
-                  </span>
-                  <span class="absolute top-3 right-3 px-3 py-1 rounded-full gold-gradient text-slate-950 font-black text-xs shadow-lg">
-                    ${formatPts(ptsNeeded)} pts
-                  </span>
-                </div>
+        if (filteredRewards.length === 0) {
+          rewardsGridEl.innerHTML = `<div class="col-span-full rounded-2xl bg-slate-900/60 border border-white/10 p-5 text-xs text-slate-400 text-center">Nenhum prêmio cadastrado ainda. Em breve novidades na vitrine!</div>`;
+        } else {
+          rewardsGridEl.innerHTML = filteredRewards.map(rw => {
+            const partner = state.partners.find(p => p.id === rw.partnerId);
+            const ptsNeeded = rw.costBrl ? calculatePointsForPrizeCost(rw.costBrl) : Number(rw.pointsCost || 1);
+            const canAfford = Number(res.points) >= ptsNeeded;
+            const progressPct = Math.min(100, Math.round((Number(res.points) / ptsNeeded) * 100));
+            const missingPts = Math.max(0, Number((ptsNeeded - Number(res.points)).toFixed(2)));
+            const imgSrc = rw.imageUrl || fallbackImages[rw.category] || fallbackImages.alimentacao;
+            const safeTitle = String(rw.title || 'Prêmio').replace(/"/g, '&quot;');
+            const safeEmoji = encodeURIComponent(rw.emoji || '🎁');
+            return `
+              <div class="glass-card rounded-3xl overflow-hidden flex flex-col justify-between group border border-white/10 hover:border-amber-500/40 transition">
+                <div>
+                  <div class="relative h-44 w-full bg-slate-900 overflow-hidden">
+                    <img src="${imgSrc}" alt="${safeTitle}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/640x360/0f172a/f59e0b?text=${safeEmoji}';" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#090d16] via-[#090d16]/35 to-transparent"></div>
+                    <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/85 backdrop-blur-md border border-white/10 text-xs font-bold text-white">
+                      ${rw.emoji || '🎁'} ${rw.category === 'alimentacao' ? 'Gastronomia' : 'Vale & Serviço'}
+                    </span>
+                    <span class="absolute top-3 right-3 px-3 py-1 rounded-full gold-gradient text-slate-950 font-black text-xs shadow-lg">
+                      ${formatPts(ptsNeeded)} pts
+                    </span>
+                  </div>
 
-                <div class="p-4 pt-2.5 space-y-2">
-                  <h4 class="text-sm font-black text-white leading-snug">${rw.title}</h4>
-                  <p class="text-[11px] text-slate-400 flex items-center gap-1">
-                    <span>📍</span><span>${partner ? partner.name : 'Parceiro Rede Dllux'}</span>
-                  </p>
+                  <div class="p-4 pt-2.5 space-y-2">
+                    <h4 class="text-sm font-black text-white leading-snug">${rw.title}</h4>
+                    <p class="text-[11px] text-slate-400 flex items-center gap-1">
+                      <span>📍</span><span>${partner ? partner.name : 'Parceiro Rede Dllux'}</span>
+                    </p>
 
-                  <div class="pt-1 space-y-1">
-                    <div class="flex justify-between text-[10px] font-bold">
-                      <span class="${canAfford ? 'text-emerald-400' : 'text-slate-400'}">
-                        ${canAfford ? '✅ Saldo suficiente!' : `Seu saldo: ${formatPts(res.points)}/${formatPts(ptsNeeded)} pts`}
-                      </span>
-                      <span class="text-amber-400">${progressPct}%</span>
-                    </div>
-                    <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                      <div class="h-full rounded-full ${canAfford ? 'emerald-gradient' : 'gold-gradient'}" style="width: ${progressPct}%"></div>
+                    <div class="pt-1 space-y-1">
+                      <div class="flex justify-between text-[10px] font-bold">
+                        <span class="${canAfford ? 'text-emerald-400' : 'text-slate-400'}">
+                          ${canAfford ? '✅ Saldo suficiente!' : `Seu saldo: ${formatPts(res.points)}/${formatPts(ptsNeeded)} pts`}
+                        </span>
+                        <span class="text-amber-400">${progressPct}%</span>
+                      </div>
+                      <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                        <div class="h-full rounded-full ${canAfford ? 'emerald-gradient' : 'gold-gradient'}" style="width: ${progressPct}%"></div>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
 
-              <div class="px-4 pb-4">
-                <button type="button" onclick="redeemReward('${rw.id}')" class="w-full py-2.5 rounded-2xl text-xs font-black transition ${canAfford ? 'emerald-gradient text-slate-950 shadow-lg active:scale-[0.98]' : 'bg-white/5 text-slate-400 border border-white/10 cursor-not-allowed'}">
-                  ${canAfford ? '🎁 Resgatar Prêmio Agora' : `Faltam ${formatPts(missingPts)} pts`}
-                </button>
+                <div class="px-4 pb-4">
+                  <button type="button" onclick="redeemReward('${rw.id}')" class="w-full py-2.5 rounded-2xl text-xs font-black transition ${canAfford ? 'emerald-gradient text-slate-950 shadow-lg active:scale-[0.98]' : 'bg-white/5 text-slate-400 border border-white/10 cursor-not-allowed'}">
+                    ${canAfford ? '🎁 Resgatar Prêmio Agora' : `Faltam ${formatPts(missingPts)} pts`}
+                  </button>
+                </div>
               </div>
-            </div>
-          `;
-        }).join('');
+            `;
+          }).join('');
+        }
       }
 
-      document.getElementById('resident-stores-list').innerHTML = state.stores.map(s => `
-        <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
-          <div>
-            <h4 class="text-sm font-black text-white">${s.name}</h4>
-            <p class="text-[11px] text-slate-400">${s.address}</p>
-            <p class="text-[11px] text-amber-400 font-semibold mt-1">${s.minPurchase > 0 ? `Compra mínima: ${formatBRL(s.minPurchase)}` : 'Qualquer valor pontua!'} • Loja Credenciada</p>
+      document.getElementById('resident-stores-list').innerHTML = state.stores.length === 0
+        ? `<div class="col-span-full rounded-2xl bg-slate-900/60 border border-white/10 p-4 text-xs text-slate-400">Nenhuma loja credenciada ativa ainda.</div>`
+        : state.stores.map(s => `
+          <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div>
+              <h4 class="text-sm font-black text-white">${s.name}</h4>
+              <p class="text-[11px] text-slate-400">${s.address}</p>
+              <p class="text-[11px] text-amber-400 font-semibold mt-1">${s.minPurchase > 0 ? `Compra mínima: ${formatBRL(s.minPurchase)}` : 'Qualquer valor pontua!'} • Loja Credenciada</p>
+            </div>
+            <button type="button" onclick="openCounterScannerModal('${s.id}')" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-black shrink-0">
+              Pontuar
+            </button>
           </div>
-          <button type="button" onclick="openCounterScannerModal('${s.id}')" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-black shrink-0">
-            Pontuar
-          </button>
-        </div>
-      `).join('');
+        `).join('');
 
       const myHistory = state.history.filter(h => h.residentId === res.id).slice().reverse();
       document.getElementById('resident-history-list').innerHTML = myHistory.length === 0
@@ -2264,6 +2278,10 @@
     }
 
     function openCounterScannerModal(preselectedStoreId) {
+      if (state.stores.length === 0) {
+        showToast('Nenhuma loja credenciada cadastrada ainda.', 'error');
+        return;
+      }
       const select = document.getElementById('scan-store-select');
       select.innerHTML = state.stores.map(s =>
         `<option value="${s.id}" ${s.id === preselectedStoreId ? 'selected' : ''}>${s.name}${s.minPurchase > 0 ? ` (Mín. ${formatBRL(s.minPurchase)})` : ''}</option>`
@@ -3035,7 +3053,7 @@
       } else if (preset === 'fimdesemana') {
         targetEl.value = 'morador';
         titleEl.value = '🔥 Fim de Semana Pontuando no Bairro!';
-        bodyEl.value = 'Faça suas compras no Mercado Vila Princesa e na Padaria Solange, peça seus pontos no caixa e troque por lanches grátis!';
+        bodyEl.value = 'Faça suas compras nas lojas credenciadas do bairro, peça seus pontos no caixa e troque por lanches grátis!';
       }
     }
 
@@ -3119,6 +3137,10 @@
     }
 
     function openNewRewardModal() {
+      if (state.partners.length === 0) {
+        showToast('Cadastre primeiro um Parceiro de Prêmios antes de criar um prêmio.', 'error');
+        return;
+      }
       const partnerSel = document.getElementById('new-reward-partner');
       if (partnerSel) {
         partnerSel.innerHTML = state.partners.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
@@ -3158,7 +3180,65 @@
       document.getElementById('cfg-dllux-pix').value = state.config.dlluxPixKey || '';
       const pinEl = document.getElementById('cfg-admin-pin');
       if (pinEl) pinEl.value = '';
+      const resetWordEl = document.getElementById('cfg-reset-confirm-word');
+      if (resetWordEl) resetWordEl.value = '';
       openModal('modal-admin-settings');
+    }
+
+    async function resetAllClubDataToZero() {
+      const wordEl = document.getElementById('cfg-reset-confirm-word');
+      const word = (wordEl && wordEl.value ? wordEl.value : '').trim().toUpperCase();
+
+      if (word !== 'ZERAR') {
+        showToast('Digite a palavra ZERAR exatamente para confirmar a limpeza completa.', 'error');
+        return;
+      }
+
+      const freshState = {
+        config: {
+          pointValueBrl: Number(state.config.pointValueBrl || 1.50),
+          clientSharePct: Number(state.config.clientSharePct || 75),
+          dlluxSharePct: Number(state.config.dlluxSharePct || 25),
+          dlluxSupportWhatsapp: state.config.dlluxSupportWhatsapp || '5511999990000',
+          dlluxPixKey: state.config.dlluxPixKey || 'dllux.clube@pix.com.br'
+        },
+        financials: {
+          dlluxNetRevenue: 0,
+          rewardPoolBrl: 0
+        },
+        rechargeRequests: [],
+        ledger: [],
+        pushBroadcasts: [],
+        residents: [],
+        stores: [],
+        partners: [],
+        rewards: [],
+        pendingRequests: [],
+        vouchers: [],
+        history: []
+      };
+
+      state = freshState;
+      loggedResidentId = null;
+      loggedStoreId = null;
+      loggedPartnerId = null;
+      adminUnlockedSecrets = { stores: {}, partners: {} };
+
+      const serverPayload = JSON.parse(JSON.stringify(freshState));
+      if (adminSessionPin) {
+        serverPayload.config.adminPin = adminSessionPin;
+      }
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(freshState));
+      } catch (e) {}
+
+      await pushStateToCloudD1(serverPayload);
+
+      if (wordEl) wordEl.value = '';
+      closeModal('modal-admin-settings');
+      showToast('Base 100% zerada no Cloudflare D1! Pronto para seus cadastros oficiais.', 'success');
+      renderAdminView();
     }
 
     function openAdminKpiDetail(type) {
@@ -3199,7 +3279,7 @@
           </div>
           <div class="space-y-2 pt-1">
             <p class="font-bold text-slate-300">Histórico de Entradas da Dllux:</p>
-            ${state.ledger.map(item => `
+            ${state.ledger.length === 0 ? `<p class="text-slate-500">Nenhuma entrada registrada ainda.</p>` : state.ledger.map(item => `
               <div class="bg-slate-950/90 border border-white/10 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
                 <div>
                   <p class="font-bold text-white">${item.title}</p>
@@ -3231,7 +3311,7 @@
           </div>
           <div class="space-y-2 pt-1">
             <p class="font-bold text-slate-300">Saldo Atual por Morador:</p>
-            ${state.residents.map(r => `
+            ${state.residents.length === 0 ? `<p class="text-slate-500">Nenhum morador cadastrado ainda.</p>` : state.residents.map(r => `
               <div class="bg-slate-950/90 border border-white/10 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
                 <div>
                   <p class="font-bold text-white">${r.name}</p>
@@ -3251,7 +3331,7 @@
         bodyEl.innerHTML = `
           <p class="text-slate-400">Somente vouchers <strong>já entregues ao morador</strong> entram na fila de pagamento Pix:</p>
           <div class="space-y-2.5">
-            ${state.partners.map(p => `
+            ${state.partners.length === 0 ? `<p class="text-slate-500">Nenhum parceiro cadastrado ainda.</p>` : state.partners.map(p => `
               <div class="bg-slate-950 border border-white/10 rounded-2xl p-3.5 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <div>
@@ -3296,7 +3376,7 @@
             </div>
           </div>
           <div class="space-y-2 pt-1">
-            ${state.stores.map(s => {
+            ${state.stores.length === 0 ? `<p class="text-slate-500">Nenhuma loja cadastrada ainda.</p>` : state.stores.map(s => {
               const used = Math.max(0, Number((s.bonusGranted - s.bonusBalance).toFixed(2)));
               return `
                 <div class="bg-slate-950/90 border border-white/10 rounded-xl p-3 space-y-1">
@@ -3397,72 +3477,78 @@
           `).join('');
       }
 
-      document.getElementById('admin-stores-list').innerHTML = state.stores.map(s => {
-        const storePass = adminUnlockedSecrets.stores[s.id] || '••••';
-        const waMsg = `Olá! Segue o acesso da loja *${s.name}* no *Clube Vila Princesa Isabel e Vila Solange (Rede Dllux)*:\n\n🔗 Link: ${buildDirectLink('perfil=loja')}\n🏪 Código: *${s.code}*\n🔑 Senha: *${storePass}*`;
-        return `
-          <div class="bg-slate-900/90 border border-white/10 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div class="space-y-1 text-xs">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-mono font-black text-amber-400">${s.code}</span>
-                <h4 class="text-sm font-black text-white">${s.name}</h4>
-                <span class="px-2 py-0.5 rounded-full bg-white/10 text-slate-300 text-[10px]">Senha: <strong class="text-amber-300">${storePass}</strong></span>
+      document.getElementById('admin-stores-list').innerHTML = state.stores.length === 0
+        ? `<p class="text-xs text-slate-400">Nenhuma loja cadastrada ainda. Clique em "+ Cadastrar Nova Loja" acima.</p>`
+        : state.stores.map(s => {
+          const storePass = adminUnlockedSecrets.stores[s.id] || '••••';
+          const waMsg = `Olá! Segue o acesso da loja *${s.name}* no *Clube Vila Princesa Isabel e Vila Solange (Rede Dllux)*:\n\n🔗 Link: ${buildDirectLink('perfil=loja')}\n🏪 Código: *${s.code}*\n🔑 Senha: *${storePass}*`;
+          return `
+            <div class="bg-slate-900/90 border border-white/10 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="space-y-1 text-xs">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-mono font-black text-amber-400">${s.code}</span>
+                  <h4 class="text-sm font-black text-white">${s.name}</h4>
+                  <span class="px-2 py-0.5 rounded-full bg-white/10 text-slate-300 text-[10px]">Senha: <strong class="text-amber-300">${storePass}</strong></span>
+                </div>
+                <p class="text-slate-400">Doc: <strong class="text-slate-200 font-mono">${s.document || 'Não informado'}</strong> • ${s.address}</p>
+                <p class="text-slate-400">Mín: ${formatBRL(s.minPurchase)} • Taxa: <strong class="text-amber-300">${s.commissionPct}%</strong> (${formatBRL(econ.pointValue)}/pt) • <span class="text-emerald-400 font-bold">Bônus: ${formatBRL(s.bonusBalance)} • Pago: ${formatBRL(s.paidBalance)}</span></p>
               </div>
-              <p class="text-slate-400">Doc: <strong class="text-slate-200 font-mono">${s.document || 'Não informado'}</strong> • ${s.address}</p>
-              <p class="text-slate-400">Mín: ${formatBRL(s.minPurchase)} • Taxa: <strong class="text-amber-300">${s.commissionPct}%</strong> (${formatBRL(econ.pointValue)}/pt) • <span class="text-emerald-400 font-bold">Bônus: ${formatBRL(s.bonusBalance)} • Pago: ${formatBRL(s.paidBalance)}</span></p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="openStorePlaqueModal('${s.id}')" class="px-3 py-2 rounded-xl gold-gradient text-slate-950 font-black text-xs shadow">
-                🖨️ Plaquinha
-              </button>
-              <a href="${buildWhatsAppUrl(s.phone, waMsg)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl emerald-gradient text-slate-950 font-black text-xs">
-                📲 WhatsApp
-              </a>
-              <button type="button" onclick="openEditStoreModal('${s.id}')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs">
-                ✏️ Editar
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('admin-partners-list').innerHTML = state.partners.map(p => {
-        const partnerPass = adminUnlockedSecrets.partners[p.id] || '••••';
-        const waMsg = `Olá! Segue o acesso do parceiro *${p.name}* no *Clube Vila Princesa Isabel e Vila Solange (Rede Dllux)*:\n\n🔗 Link: ${buildDirectLink('perfil=parceiro')}\n🎁 Código: *${p.code}*\n🔑 Senha: *${partnerPass}*`;
-        return `
-          <div class="bg-slate-900/90 border border-white/10 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-            <div class="space-y-1 text-xs">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-mono font-black text-emerald-400">${p.code}</span>
-                <h4 class="text-sm font-black text-white">${p.name}</h4>
-                <span class="px-2 py-0.5 rounded-full bg-white/10 text-slate-300 text-[10px]">Senha: <strong class="text-emerald-300">${partnerPass}</strong></span>
-              </div>
-              <p class="text-slate-400">Doc: <strong class="text-slate-200 font-mono">${p.document || 'Não informado'}</strong> • Desconto: ${p.discountPct}% • Pix: <strong class="text-slate-200">${p.pixKey}</strong></p>
-              <p class="text-rose-400 font-bold">A Receber (Pix pendente): ${formatBRL(p.receivableBrl)} • Já pago: ${formatBRL(p.paidBrl)}</p>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              ${p.receivableBrl > 0 ? `
-                <button type="button" onclick="settlePartnerPayout('${p.id}')" class="px-3 py-2 rounded-xl bg-rose-500 text-white font-black text-xs">
-                  💸 Quitar Repasse (${formatBRL(p.receivableBrl)})
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="openStorePlaqueModal('${s.id}')" class="px-3 py-2 rounded-xl gold-gradient text-slate-950 font-black text-xs shadow">
+                  🖨️ Plaquinha
                 </button>
-              ` : ''}
-              <a href="${buildWhatsAppUrl(p.phone, waMsg)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl emerald-gradient text-slate-950 font-black text-xs">
-                📲 WhatsApp
-              </a>
+                <a href="${buildWhatsAppUrl(s.phone, waMsg)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl emerald-gradient text-slate-950 font-black text-xs">
+                  📲 WhatsApp
+                </a>
+                <button type="button" onclick="openEditStoreModal('${s.id}')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs">
+                  ✏️ Editar
+                </button>
+              </div>
             </div>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
 
-      document.getElementById('admin-residents-list').innerHTML = state.residents.map(r => `
-        <div class="bg-slate-900/70 border border-white/5 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs">
-          <div>
-            <p class="font-bold text-white">${r.name} <span class="text-slate-400 font-normal">(${r.neighborhood})</span></p>
-            <span class="text-[11px] text-slate-400">CPF: ${r.cpf} • WhatsApp: ${r.phone}</span>
+      document.getElementById('admin-partners-list').innerHTML = state.partners.length === 0
+        ? `<p class="text-xs text-slate-400">Nenhum parceiro cadastrado ainda. Clique em "+ Cadastrar Parceiro de Prêmios" acima.</p>`
+        : state.partners.map(p => {
+          const partnerPass = adminUnlockedSecrets.partners[p.id] || '••••';
+          const waMsg = `Olá! Segue o acesso do parceiro *${p.name}* no *Clube Vila Princesa Isabel e Vila Solange (Rede Dllux)*:\n\n🔗 Link: ${buildDirectLink('perfil=parceiro')}\n🎁 Código: *${p.code}*\n🔑 Senha: *${partnerPass}*`;
+          return `
+            <div class="bg-slate-900/90 border border-white/10 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="space-y-1 text-xs">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-mono font-black text-emerald-400">${p.code}</span>
+                  <h4 class="text-sm font-black text-white">${p.name}</h4>
+                  <span class="px-2 py-0.5 rounded-full bg-white/10 text-slate-300 text-[10px]">Senha: <strong class="text-emerald-300">${partnerPass}</strong></span>
+                </div>
+                <p class="text-slate-400">Doc: <strong class="text-slate-200 font-mono">${p.document || 'Não informado'}</strong> • Desconto: ${p.discountPct}% • Pix: <strong class="text-slate-200">${p.pixKey}</strong></p>
+                <p class="text-rose-400 font-bold">A Receber (Pix pendente): ${formatBRL(p.receivableBrl)} • Já pago: ${formatBRL(p.paidBrl)}</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${p.receivableBrl > 0 ? `
+                  <button type="button" onclick="settlePartnerPayout('${p.id}')" class="px-3 py-2 rounded-xl bg-rose-500 text-white font-black text-xs">
+                    💸 Quitar Repasse (${formatBRL(p.receivableBrl)})
+                  </button>
+                ` : ''}
+                <a href="${buildWhatsAppUrl(p.phone, waMsg)}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl emerald-gradient text-slate-950 font-black text-xs">
+                  📲 WhatsApp
+                </a>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      document.getElementById('admin-residents-list').innerHTML = state.residents.length === 0
+        ? `<p class="text-xs text-slate-400">Nenhum morador cadastrado ainda.</p>`
+        : state.residents.map(r => `
+          <div class="bg-slate-900/70 border border-white/5 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs">
+            <div>
+              <p class="font-bold text-white">${r.name} <span class="text-slate-400 font-normal">(${r.neighborhood})</span></p>
+              <span class="text-[11px] text-slate-400">CPF: ${r.cpf} • WhatsApp: ${r.phone}</span>
+            </div>
+            <span class="font-black text-amber-400">${formatPts(r.points)} pts</span>
           </div>
-          <span class="font-black text-amber-400">${formatPts(r.points)} pts</span>
-        </div>
-      `).join('');
+        `).join('');
     }
 
     function createNewStore() {
