@@ -99,7 +99,7 @@
     </div>
 
     <!-- SELETOR DE PERFIL / AMBIENTE (VISÍVEL NO MODO ADMIN) -->
-    <div id="admin-role-switcher" class="max-w-5xl mx-auto px-4 pb-3">
+    <div id="admin-role-switcher" class="hidden max-w-5xl mx-auto px-4 pb-3">
       <div class="grid grid-cols-4 gap-1.5 bg-slate-900/90 p-1.5 rounded-2xl border border-white/10">
         <button type="button" id="tab-morador" onclick="switchRole('morador')" class="role-tab py-2.5 px-2 rounded-xl text-xs font-bold transition flex flex-col sm:flex-row items-center justify-center gap-1 text-slate-300 hover:bg-white/5">
           <span>👤</span><span>Morador</span>
@@ -155,7 +155,6 @@
             </button>
           </div>
         </div>
-        <p class="text-[11px] text-center text-slate-500">Demo Moradora: CPF <strong class="text-slate-300">321.654.987-00</strong> • PIN <strong class="text-amber-400">1234</strong></p>
       </div>
 
       <!-- ÁREA LOGADA DO MORADOR -->
@@ -292,7 +291,7 @@
         <div class="space-y-3">
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">Código da Loja</label>
-            <input id="store-login-code" type="text" value="LOJA-VP01" placeholder="Ex: LOJA-VP01" class="w-full bg-slate-900 border border-white/15 rounded-2xl px-4 py-3 text-sm text-white uppercase font-mono focus:outline-none focus:border-amber-500" />
+            <input id="store-login-code" type="text" placeholder="Ex: LOJA-VP01" class="w-full bg-slate-900 border border-white/15 rounded-2xl px-4 py-3 text-sm text-white uppercase font-mono focus:outline-none focus:border-amber-500" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">Senha de Acesso da Loja</label>
@@ -303,7 +302,7 @@
               <span class="text-[10px] font-black uppercase tracking-wider text-amber-400">Link Direto do Lojista</span>
               <button type="button" onclick="copyStoreDirectLink()" class="text-[11px] font-bold text-emerald-300 hover:underline">📋 Copiar Link</button>
             </div>
-            <p id="store-direct-link-preview" class="text-[11px] font-mono text-slate-300 break-all">https://dllux.com.br/clube#perfil=loja&amp;loja=LOJA-VP01</p>
+            <p id="store-direct-link-preview" class="text-[11px] font-mono text-slate-300 break-all">https://dllux.com.br/#perfil=loja</p>
           </div>
           <button type="button" onclick="loginStorePortal()" class="w-full py-3.5 rounded-2xl gold-gradient text-slate-950 font-black text-sm shadow-lg">
             Entrar no Painel da Loja
@@ -318,7 +317,6 @@
             <span>💬</span><span>Falar com a Dllux (Suporte / Acesso)</span>
           </a>
         </div>
-        <p class="text-[11px] text-center text-slate-500">Demo: Código <strong class="text-slate-300">LOJA-VP01</strong> • Senha <strong class="text-amber-400">4821</strong></p>
       </div>
 
       <!-- Dashboard Logado da Loja -->
@@ -449,7 +447,7 @@
         <div class="space-y-3">
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">Código do Parceiro</label>
-            <input id="partner-login-code" type="text" value="PARC-01" placeholder="Ex: PARC-01" class="w-full bg-slate-900 border border-white/15 rounded-2xl px-4 py-3 text-sm text-white uppercase font-mono focus:outline-none focus:border-emerald-500" />
+            <input id="partner-login-code" type="text" placeholder="Ex: PARC-01" class="w-full bg-slate-900 border border-white/15 rounded-2xl px-4 py-3 text-sm text-white uppercase font-mono focus:outline-none focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">Senha Exclusiva do Parceiro</label>
@@ -460,7 +458,7 @@
               <span class="text-[10px] font-black uppercase tracking-wider text-emerald-400">Link Direto do Parceiro</span>
               <button type="button" onclick="copyPartnerDirectLink()" class="text-[11px] font-bold text-amber-300 hover:underline">📋 Copiar Link</button>
             </div>
-            <p id="partner-direct-link-preview" class="text-[11px] font-mono text-slate-300 break-all">https://dllux.com.br/clube#perfil=parceiro&amp;parceiro=PARC-01</p>
+            <p id="partner-direct-link-preview" class="text-[11px] font-mono text-slate-300 break-all">https://dllux.com.br/#perfil=parceiro</p>
           </div>
           <button type="button" onclick="loginPartnerPortal()" class="w-full py-3.5 rounded-2xl emerald-gradient text-slate-950 font-black text-sm shadow-lg">
             Acessar Portal do Parceiro
@@ -469,7 +467,6 @@
             <span>💬</span><span>Falar com a Dllux (Suporte / Acesso)</span>
           </a>
         </div>
-        <p class="text-[11px] text-center text-slate-500">Demo: Código <strong class="text-slate-300">PARC-01</strong> • Senha <strong class="text-emerald-400">7392</strong></p>
       </div>
 
       <!-- Dashboard Logado do Parceiro -->
@@ -555,22 +552,14 @@
         <div class="text-center space-y-1">
           <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center text-2xl mx-auto">🛡️</div>
           <h2 class="text-lg font-black text-white">Painel Master — Dllux</h2>
-          <p class="text-xs text-slate-400">Digite o PIN administrativo para gerenciar o ecossistema do bairro</p>
+          <p class="text-xs text-slate-400">Acesso restrito à administração do Clube</p>
         </div>
         <div class="space-y-3">
-          <input id="admin-pin-input" type="password" maxlength="6" placeholder="PIN (Demo: 1234)" class="w-full bg-slate-900 border border-white/15 rounded-2xl px-4 py-3 text-center text-lg font-mono tracking-widest text-white focus:outline-none focus:border-amber-500" />
-          <div class="bg-slate-950/90 border border-amber-500/30 rounded-2xl p-3 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[10px] font-black uppercase tracking-wider text-amber-400">Link Direto do Admin</span>
-              <button type="button" onclick="copyAdminDirectLink()" class="text-[11px] font-bold text-emerald-300 hover:underline">📋 Copiar Link</button>
-            </div>
-            <p id="admin-direct-link-preview" class="text-[11px] font-mono text-slate-300 break-all">https://dllux.com.br/clube#perfil=admin</p>
-          </div>
+          <input id="admin-pin-input" type="password" maxlength="8" inputmode="numeric" placeholder="Digite seu PIN Master" class="w-full bg-slate-900 border border-white/15 rounded-2xl px-4 py-3 text-center text-lg font-mono tracking-widest text-white focus:outline-none focus:border-amber-500" />
           <button type="button" onclick="loginAdminPortal()" class="w-full py-3.5 rounded-2xl gold-gradient text-slate-950 font-black text-sm shadow-lg">
             Desbloquear Painel Master
           </button>
         </div>
-        <p class="text-[11px] text-center text-slate-500">PIN padrão da demonstração: <strong class="text-amber-400">1234</strong></p>
       </div>
 
       <!-- Dashboard Master Admin -->
@@ -1367,6 +1356,10 @@
         <div>
           <label class="block font-bold text-slate-300 mb-1">Chave Pix Oficial da Dllux (Receber Recargas)</label>
           <input id="cfg-dllux-pix" type="text" placeholder="CPF, Telefone, E-mail ou Chave Aleatória" class="w-full bg-slate-950 border border-emerald-500/40 rounded-xl px-3.5 py-2.5 text-emerald-300 font-mono" />
+        </div>
+        <div>
+          <label class="block font-bold text-amber-300 mb-1">PIN Master do Admin (4 a 8 dígitos)</label>
+          <input id="cfg-admin-pin" type="password" maxlength="8" inputmode="numeric" placeholder="Novo PIN Master" class="w-full bg-slate-950 border border-amber-500/40 rounded-xl px-3.5 py-2.5 text-amber-300 font-mono" />
         </div>
         <button type="button" onclick="saveAdminSettings()" class="w-full py-3 rounded-2xl gold-gradient text-slate-950 font-black text-sm">
           Salvar Parâmetros
@@ -2332,8 +2325,8 @@
       const codeEl = document.getElementById('store-login-code');
       const outEl = document.getElementById('store-direct-link-preview');
       if (!codeEl || !outEl) return;
-      const code = (codeEl.value || 'LOJA-VP01').trim().toUpperCase() || 'LOJA-VP01';
-      outEl.textContent = buildDirectLink(`perfil=loja&loja=${code}`);
+      const code = (codeEl.value || '').trim().toUpperCase();
+      outEl.textContent = code ? buildDirectLink(`perfil=loja&loja=${code}`) : buildDirectLink('perfil=loja');
     }
 
     function copyStoreDirectLink() {
@@ -2670,8 +2663,8 @@
       const codeEl = document.getElementById('partner-login-code');
       const outEl = document.getElementById('partner-direct-link-preview');
       if (!codeEl || !outEl) return;
-      const code = (codeEl.value || 'PARC-01').trim().toUpperCase() || 'PARC-01';
-      outEl.textContent = buildDirectLink(`perfil=parceiro&parceiro=${code}`);
+      const code = (codeEl.value || '').trim().toUpperCase();
+      outEl.textContent = code ? buildDirectLink(`perfil=parceiro&parceiro=${code}`) : buildDirectLink('perfil=parceiro');
     }
 
     function copyPartnerDirectLink() {
@@ -2807,7 +2800,7 @@
     function loginAdminPortal() {
       const pin = document.getElementById('admin-pin-input').value.trim();
       if (pin !== state.config.adminPin) {
-        showToast('PIN administrativo incorreto (use 1234 na demo).', 'error');
+        showToast('PIN administrativo incorreto.', 'error');
         return;
       }
       adminUnlocked = true;
@@ -2821,7 +2814,7 @@
     function logoutAdminPortal() {
       adminUnlocked = false;
       showToast('Painel Master bloqueado.', 'info');
-      switchRole('admin', true);
+      switchRole('morador', false);
     }
 
     function updateAdminDirectLinkPreview() {
@@ -3020,6 +3013,8 @@
       document.getElementById('cfg-dllux-share').value = state.config.dlluxSharePct || 25;
       document.getElementById('cfg-dllux-wa').value = state.config.dlluxSupportWhatsapp || '';
       document.getElementById('cfg-dllux-pix').value = state.config.dlluxPixKey || '';
+      const pinEl = document.getElementById('cfg-admin-pin');
+      if (pinEl) pinEl.value = state.config.adminPin || '';
       openModal('modal-admin-settings');
     }
 
@@ -3548,6 +3543,10 @@
       state.config.dlluxSharePct = dlluxPct;
       state.config.dlluxSupportWhatsapp = document.getElementById('cfg-dllux-wa').value.trim() || state.config.dlluxSupportWhatsapp;
       state.config.dlluxPixKey = document.getElementById('cfg-dllux-pix').value.trim() || state.config.dlluxPixKey;
+      const newAdminPinEl = document.getElementById('cfg-admin-pin');
+      if (newAdminPinEl && newAdminPinEl.value.trim().length >= 4) {
+        state.config.adminPin = newAdminPinEl.value.trim();
+      }
 
       const pixPreviewEl = document.getElementById('store-recharge-pix-key');
       if (pixPreviewEl) pixPreviewEl.textContent = state.config.dlluxPixKey;
@@ -3680,7 +3679,7 @@
 
       const hash = window.location.hash.replace('#', '');
       if (!hash) {
-        switchRole('admin', true);
+        switchRole('morador', false);
         return;
       }
       if (hash.startsWith('placa=')) {
@@ -3690,14 +3689,14 @@
         if (store) openStorePlaqueModal(store.id);
         return;
       }
-      if (hash.includes('perfil=morador')) {
-        switchRole('morador', false);
+      if (hash.includes('perfil=admin')) {
+        switchRole('admin', false);
       } else if (hash.includes('perfil=loja')) {
         switchRole('loja', false);
       } else if (hash.includes('perfil=parceiro')) {
         switchRole('parceiro', false);
       } else {
-        switchRole('admin', true);
+        switchRole('morador', false);
       }
     }
 
