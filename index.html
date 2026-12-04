@@ -1052,7 +1052,45 @@
     let activePartnerId = null;
     let adminAuthenticated = false;
     let cloudInitialSyncCompleted = false;
-    let manualPasswordOverrides = {};
+    let manualPasswordOverrides = { residents: {}, stores: {}, partners: {} };
+
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function showToast(message, type = 'success') {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      const el = document.createElement('div');
+      const isError = type === 'error';
+      el.className = `px-4 py-3 rounded-2xl text-xs font-extrabold shadow-xl border animate-fade pointer-events-auto ${
+        isError
+          ? 'bg-rose-950/95 border-rose-500/40 text-rose-200'
+          : 'bg-slate-900/95 border-emerald-500/40 text-emerald-200'
+      }`;
+      el.textContent = String(message || '');
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3600);
+    }
+
+    function openModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.remove('hidden');
+      }
+    }
+
+    function closeModal(modalId) {
+      const modal = document.getElementById(modalId);
+      if (modal) {
+        modal.classList.add('hidden');
+      }
+    }
+
     function loadLocalState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -2379,11 +2417,10 @@
       document.getElementById('push-message-text').value = '';
       saveState();
       renderAdminView();
-      renderPushBanner();
-      showToast('Aviso publicado com sucesso!');
+      showToast('Aviso publicado!');
     }
 
-    function adminCreateStore(e) {
+    async function adminCreateStore(e) {
       e.preventDefault();
       const storeId = 'store-' + Date.now();
       const code = document.getElementById('new-store-code').value.trim().toUpperCase() || generateNextStoreCode();
@@ -2397,25 +2434,27 @@
         photo: document.getElementById('new-store-photo').value.trim(),
         code,
         password,
+        pin: password,
         cashbackPercent: Number(document.getElementById('new-store-pct').value || 10),
         prepaidBalanceBrl: Number(document.getElementById('new-store-prepaid').value || 0),
         paused: false,
         banned: false
       });
+      recordPasswordOverride('stores', storeId, password);
       document.getElementById('new-store-name').value = '';
       document.getElementById('new-store-cnpj').value = '';
       document.getElementById('new-store-whatsapp').value = '';
       document.getElementById('new-store-photo').value = '';
       document.getElementById('new-store-code').value = '';
       document.getElementById('new-store-pass').value = '';
-      saveState();
+      const savedCloud = await saveState({ force: true });
       closeModal('modal-new-store');
       renderAdminView();
-      showToast('Nova loja cadastrada!');
+      showToast(savedCloud ? 'Nova loja salva no banco de dados!' : 'Nova loja salva localmente.');
       openWhatsappCredentialsModal('store', storeId);
     }
 
-    function adminCreatePartner(e) {
+    async function adminCreatePartner(e) {
       e.preventDefault();
       const partnerId = 'part-' + Date.now();
       const sector = document.getElementById('new-partner-sector').value || SECTORS[0];
@@ -2434,11 +2473,13 @@
         sector,
         code,
         password,
+        pin: password,
         pixKey: document.getElementById('new-partner-pix').value.trim(),
         receivableBrl: 0,
         paused: false,
         banned: false
       });
+      recordPasswordOverride('partners', partnerId, password);
 
       if (rewardTitle) {
         state.rewards.push({
@@ -2462,10 +2503,10 @@
       document.getElementById('new-partner-reward-cost').value = '';
       document.getElementById('new-partner-reward-photo').value = '';
 
-      saveState();
+      const savedCloud = await saveState({ force: true });
       closeModal('modal-new-partner');
       renderAdminView();
-      showToast('Parceiro e prêmio inicial cadastrados na vitrine!');
+      showToast(savedCloud ? 'Parceiro e prêmio salvos no banco!' : 'Parceiro e prêmio salvos localmente.');
       openWhatsappCredentialsModal('partner', partnerId);
     }
 
