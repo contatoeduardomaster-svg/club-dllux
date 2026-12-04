@@ -90,11 +90,21 @@
         <form id="res-form-login" onsubmit="loginResidentWithPassword(event)" class="space-y-3 text-xs">
           <div>
             <label class="block font-bold text-slate-300 mb-1">CPF do Morador</label>
-            <input type="text" id="inline-res-cpf" required placeholder="000.000.000-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+            <input type="text" id="inline-res-cpf" required oninput="formatCpfInput(this)" placeholder="000.000.000-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
           </div>
           <div>
-            <label class="block font-bold text-slate-300 mb-1">Senha</label>
-            <input type="password" id="inline-res-pass" required placeholder="Digite sua senha" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+            <div class="flex items-center justify-between mb-1">
+              <label class="font-bold text-slate-300">Senha</label>
+              <button type="button" onclick="openResidentPasswordRecoveryModal()" class="text-[11px] font-bold text-amber-400 hover:underline">
+                Esqueci minha senha
+              </button>
+            </div>
+            <div class="relative">
+              <input type="password" id="inline-res-pass" required placeholder="Digite sua senha" class="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+              <button type="button" onclick="togglePasswordVisibility('inline-res-pass', this)" aria-label="Mostrar ou ocultar senha" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-slate-400 hover:text-white text-xs font-bold">
+                👁️
+              </button>
+            </div>
           </div>
           <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm">
             Entrar na Minha Carteira
@@ -109,7 +119,7 @@
         <form id="res-form-register" onsubmit="registerResidentAccount(event)" class="hidden space-y-3 text-xs">
           <div>
             <label class="block font-bold text-slate-300 mb-1">CPF do Morador</label>
-            <input type="text" id="reg-res-cpf" required placeholder="000.000.000-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+            <input type="text" id="reg-res-cpf" required oninput="formatCpfInput(this)" placeholder="000.000.000-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
           </div>
           <div>
             <label class="block font-bold text-slate-300 mb-1">Nome Completo</label>
@@ -121,7 +131,12 @@
           </div>
           <div>
             <label class="block font-bold text-slate-300 mb-1">Crie sua Senha</label>
-            <input type="password" id="reg-res-pass" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+            <div class="relative">
+              <input type="password" id="reg-res-pass" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+              <button type="button" onclick="togglePasswordVisibility('reg-res-pass', this)" aria-label="Mostrar ou ocultar senha" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-slate-400 hover:text-white text-xs font-bold">
+                👁️
+              </button>
+            </div>
           </div>
           <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm">
             Concluir Cadastro e Entrar
@@ -282,7 +297,12 @@
           </div>
           <div>
             <label class="block font-bold text-slate-300 mb-1">Senha da Loja</label>
-            <input type="password" id="login-store-pass" required placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+            <div class="relative">
+              <input type="password" id="login-store-pass" required placeholder="••••" class="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+              <button type="button" onclick="togglePasswordVisibility('login-store-pass', this)" aria-label="Mostrar ou ocultar senha" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-slate-400 hover:text-white text-xs font-bold">
+                👁️
+              </button>
+            </div>
           </div>
           <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm">
             Acessar Balcão
@@ -301,7 +321,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label class="block font-bold text-slate-300 mb-1">CPF do Responsável</label>
-              <input type="text" id="reg-store-cpf" required placeholder="000.000.000-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+              <input type="text" id="reg-store-cpf" required oninput="formatCpfInput(this)" placeholder="000.000.000-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
             </div>
             <div>
               <label class="block font-bold text-slate-300 mb-1">WhatsApp com DDD</label>
@@ -315,7 +335,12 @@
             </div>
             <div>
               <label class="block font-bold text-slate-300 mb-1">Crie sua Senha</label>
-              <input type="password" id="reg-store-pass" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+              <div class="relative">
+                <input type="password" id="reg-store-pass" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+                <button type="button" onclick="togglePasswordVisibility('reg-store-pass', this)" aria-label="Mostrar ou ocultar senha" class="absolute right-2 top-1/2 -translate-y-1/2 px-1.5 py-1 rounded-lg text-slate-400 hover:text-white text-xs font-bold">
+                  👁️
+                </button>
+              </div>
             </div>
           </div>
           <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm">
@@ -419,7 +444,12 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">Senha Exclusiva</label>
-            <input type="password" id="login-partner-pass" required placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+            <div class="relative">
+              <input type="password" id="login-partner-pass" required placeholder="••••" class="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+              <button type="button" onclick="togglePasswordVisibility('login-partner-pass', this)" aria-label="Mostrar ou ocultar senha" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-slate-400 hover:text-white text-xs font-bold">
+                👁️
+              </button>
+            </div>
           </div>
           <button type="submit" class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-sm">
             Acessar Portal Parceiro
@@ -685,37 +715,37 @@
         <h3 class="text-base font-black text-white">📸 Atualizar Foto da Loja</h3>
         <button type="button" onclick="closeModal('modal-store-photo')" class="w-8 h-8 rounded-xl bg-white/10 text-slate-200 font-bold">✕</button>
       </div>
-      <form onsubmit="saveOwnStorePhoto(event)" class="space-y-3 text-xs">
-        <div>
-          <label class="block font-bold text-slate-300 mb-1">Escolher foto do celular / computador</label>
-          <input type="file" accept="image/*" onchange="handleFileUploadToInput(event, 'own-store-photo-url')" class="w-full text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-amber-500 file:text-slate-950 file:font-bold" />
-        </div>
-        <div>
-          <label class="block font-bold text-slate-300 mb-1">Ou colar link da imagem (URL)</label>
-          <input type="text" id="own-store-photo-url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
-        </div>
-        <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm">Salvar Foto da Loja</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL FOTO DO PARCEIRO (PAINEL PARCEIRO) -->
-  <div id="modal-partner-photo" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto flex items-start justify-center p-4">
-    <div class="bg-slate-900 border border-white/15 rounded-3xl max-w-md w-full p-6 space-y-4 my-auto">
+  <!-- MODAL RECUPERAR SENHA DO MORADOR -->
+  <div id="modal-resident-recover" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto flex items-start justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/30 rounded-3xl max-w-md w-full p-6 space-y-4 my-auto">
       <div class="sticky top-0 bg-slate-900 pb-2 flex items-center justify-between border-b border-white/10">
-        <h3 class="text-base font-black text-white">📸 Atualizar Foto do Parceiro</h3>
-        <button type="button" onclick="closeModal('modal-partner-photo')" class="w-8 h-8 rounded-xl bg-white/10 text-slate-200 font-bold">✕</button>
+        <h3 class="text-base font-black text-amber-300">🔑 Recuperar Senha da Carteira</h3>
+        <button type="button" onclick="closeModal('modal-resident-recover')" class="w-8 h-8 rounded-xl bg-white/10 text-slate-200 font-bold">✕</button>
       </div>
-      <form onsubmit="saveOwnPartnerPhoto(event)" class="space-y-3 text-xs">
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Informe seu CPF e os <strong>4 últimos números do seu WhatsApp cadastrado</strong> para definir uma nova senha.
+      </p>
+      <form onsubmit="submitResidentPasswordRecovery(event)" class="space-y-3 text-xs">
         <div>
-          <label class="block font-bold text-slate-300 mb-1">Escolher foto do celular / computador</label>
-          <input type="file" accept="image/*" onchange="handleFileUploadToInput(event, 'own-partner-photo-url')" class="w-full text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-purple-600 file:text-white file:font-bold" />
+          <label class="block font-bold text-slate-300 mb-1">CPF do Morador</label>
+          <input type="text" id="rec-res-cpf" required oninput="formatCpfInput(this)" placeholder="000.000.000-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
         </div>
         <div>
-          <label class="block font-bold text-slate-300 mb-1">Ou colar link da imagem (URL)</label>
-          <input type="text" id="own-partner-photo-url" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+          <label class="block font-bold text-slate-300 mb-1">4 Últimos Dígitos do WhatsApp</label>
+          <input type="text" id="rec-res-last4" required maxlength="4" pattern="\d{4}" placeholder="Ex: 7777" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
         </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-purple-600 text-white font-black text-sm">Salvar Foto do Parceiro</button>
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Nova Senha</label>
+          <div class="relative">
+            <input type="password" id="rec-res-new-pass" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+            <button type="button" onclick="togglePasswordVisibility('rec-res-new-pass', this)" aria-label="Mostrar ou ocultar senha" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-slate-400 hover:text-white text-xs font-bold">
+              👁️
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm">
+          Salvar Nova Senha e Entrar
+        </button>
       </form>
     </div>
   </div>
@@ -1410,6 +1440,82 @@
       el.innerHTML = `<span>${type === 'error' ? '⚠️' : '✅'} ${escapeHtml(msg)}</span>`;
       container.appendChild(el);
       setTimeout(() => el.remove(), 4200);
+    }
+
+    function togglePasswordVisibility(inputId, btnEl) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      if (btnEl) btnEl.textContent = isHidden ? '🙈' : '👁️';
+    }
+
+    function formatCpfInput(inputEl) {
+      if (!inputEl) return;
+      const digits = String(inputEl.value || '').replace(/\D/g, '').slice(0, 11);
+      if (digits.length <= 3) {
+        inputEl.value = digits;
+      } else if (digits.length <= 6) {
+        inputEl.value = digits.replace(/(\d{3})(\d+)/, '$1.$2');
+      } else if (digits.length <= 9) {
+        inputEl.value = digits.replace(/(\d{3})(\d{3})(\d+)/, '$1.$2.$3');
+      } else {
+        inputEl.value = digits.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+      }
+    }
+
+    function openResidentPasswordRecoveryModal() {
+      const currentCpf = document.getElementById('inline-res-cpf')?.value || '';
+      const recCpf = document.getElementById('rec-res-cpf');
+      if (recCpf) {
+        recCpf.value = currentCpf;
+        formatCpfInput(recCpf);
+      }
+      document.getElementById('rec-res-last4').value = '';
+      document.getElementById('rec-res-new-pass').value = '';
+      openModal('modal-resident-recover');
+    }
+
+    function submitResidentPasswordRecovery(e) {
+      e.preventDefault();
+      const cpfDigits = document.getElementById('rec-res-cpf').value.replace(/\D/g, '');
+      const last4 = document.getElementById('rec-res-last4').value.replace(/\D/g, '');
+      const newPass = document.getElementById('rec-res-new-pass').value.trim();
+
+      if (cpfDigits.length < 11) {
+        showToast('Informe um CPF válido com 11 dígitos.', 'error');
+        return;
+      }
+      const found = state.residents.find(r => String(r.cpf || '').replace(/\D/g, '') === cpfDigits);
+      if (!found) {
+        showToast('CPF não encontrado na base de moradores.', 'error');
+        return;
+      }
+      if (found.banned) {
+        showToast('Esta carteira está banida do Clube.', 'error');
+        return;
+      }
+      const phoneDigits = String(found.phone || '').replace(/\D/g, '');
+      if (last4.length !== 4 || !phoneDigits.endsWith(last4)) {
+        showToast('Os 4 últimos dígitos do WhatsApp não conferem.', 'error');
+        return;
+      }
+      if (newPass.length < 4) {
+        showToast('A nova senha deve ter pelo menos 4 caracteres.', 'error');
+        return;
+      }
+
+      found.password = newPass;
+      activeResidentId = found.id;
+      saveState();
+      closeModal('modal-resident-recover');
+      renderAll();
+      if (pendingScannedStoreId) {
+        const targetStore = pendingScannedStoreId;
+        pendingScannedStoreId = null;
+        activateScannedStore(targetStore);
+      }
+      showToast('Nova senha salva! Carteira acessada com sucesso.');
     }
 
     function openModal(id) {
