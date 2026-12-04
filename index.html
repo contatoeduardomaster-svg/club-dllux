@@ -1419,7 +1419,7 @@
     }
     async function syncToCloudIfAvailable(options = {}) {
       try {
-        await fetch('/api/state', {
+        const res = await fetch('/api/state', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1427,272 +1427,17 @@
             name: 'Clube Vila Princesa Isabel e Vila Solange',
             region: 'Rede Dllux • Guaianases',
             sigla: 'VP',
+            action: options.reset ? 'reset' : 'save',
             reset: !!options.reset,
             state
           })
         });
-      } catch (e) {}
-    }
-
-    // =========================================================
-    // UTILITÁRIOS DE FORMATAÇÃO, MODAIS E MATEMÁTICA EXATA
-    // =========================================================
-    function formatBRL(v) {
-      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    }
-
-    function formatPts(v) {
-      return Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function calcPointsForReward(partnerCostBrl) {
-      const cost = Number(partnerCostBrl || 0);
-      if (cost <= 0) return 0;
-      return Math.ceil((cost / POOL_VALUE_PER_PT) * 100) / 100;
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function showToast(msg, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const colors = type === 'error'
-        ? 'bg-rose-600 border-rose-400 text-white'
-        : 'bg-emerald-600 border-emerald-400 text-white';
-      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl text-xs font-extrabold flex items-center justify-between gap-3 ${colors}`;
-      el.innerHTML = `<span>${type === 'error' ? '⚠️' : '✅'} ${escapeHtml(msg)}</span>`;
-      container.appendChild(el);
-      setTimeout(() => el.remove(), 4200);
-    }
-
-    function togglePasswordVisibility(inputId, btnEl) {
-      const input = document.getElementById(inputId);
-      if (!input) return;
-      const isHidden = input.type === 'password';
-      input.type = isHidden ? 'text' : 'password';
-      if (btnEl) btnEl.textContent = isHidden ? '🙈' : '👁️';
-    }
-
-    function formatCpfInput(inputEl) {
-      if (!inputEl) return;
-      const digits = String(inputEl.value || '').replace(/\D/g, '').slice(0, 11);
-      if (digits.length <= 3) {
-        inputEl.value = digits;
-      } else if (digits.length <= 6) {
-        inputEl.value = digits.replace(/(\d{3})(\d+)/, '$1.$2');
-      } else if (digits.length <= 9) {
-        inputEl.value = digits.replace(/(\d{3})(\d{3})(\d+)/, '$1.$2.$3');
-      } else {
-        inputEl.value = digits.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
-      }
-    }
-
-    function openResidentPasswordRecoveryModal() {
-      const currentCpf = document.getElementById('inline-res-cpf')?.value || '';
-      const recCpf = document.getElementById('rec-res-cpf');
-      if (recCpf) {
-        recCpf.value = currentCpf;
-        formatCpfInput(recCpf);
-      }
-      document.getElementById('rec-res-last4').value = '';
-      document.getElementById('rec-res-new-pass').value = '';
-      openModal('modal-resident-recover');
-    }
-
-    function submitResidentPasswordRecovery(e) {
-      e.preventDefault();
-      const cpfDigits = document.getElementById('rec-res-cpf').value.replace(/\D/g, '');
-      const last4 = document.getElementById('rec-res-last4').value.replace(/\D/g, '');
-      const newPass = document.getElementById('rec-res-new-pass').value.trim();
-
-      if (cpfDigits.length < 11) {
-        showToast('Informe um CPF válido com 11 dígitos.', 'error');
-        return;
-      }
-      const found = state.residents.find(r => String(r.cpf || '').replace(/\D/g, '') === cpfDigits);
-      if (!found) {
-        showToast('CPF não encontrado na base de moradores.', 'error');
-        return;
-      }
-      if (found.banned) {
-        showToast('Esta carteira está banida do Clube.', 'error');
-        return;
-      }
-      const phoneDigits = String(found.phone || '').replace(/\D/g, '');
-      if (last4.length !== 4 || !phoneDigits.endsWith(last4)) {
-        showToast('Os 4 últimos dígitos do WhatsApp não conferem.', 'error');
-        return;
-      }
-      if (newPass.length < 4) {
-        showToast('A nova senha deve ter pelo menos 4 caracteres.', 'error');
-        return;
-      }
-
-      found.password = newPass;
-      activeResidentId = found.id;
-      saveState();
-      closeModal('modal-resident-recover');
-      renderAll();
-      if (pendingScannedStoreId) {
-        const targetStore = pendingScannedStoreId;
-        pendingScannedStoreId = null;
-        activateScannedStore(targetStore);
-      }
-      showToast('Nova senha salva! Carteira acessada com sucesso.');
-    }
-
-    function openModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('hidden');
-    }
-
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
-    }
-
-    function populateSectorSelects() {
-      document.querySelectorAll('.business-sector-select').forEach(sel => {
-        sel.innerHTML = BUSINESS_SECTORS.map(s => `<option value="${s.id}">${s.label}</option>`).join('');
-      });
-      document.querySelectorAll('.reward-category-select').forEach(sel => {
-        sel.innerHTML = REWARD_CATEGORIES.filter(c => c.id !== 'all')
-          .map(c => `<option value="${c.id}">${c.label}</option>`).join('');
-      });
-    }
-
-    function handleFileUploadToInput(event, targetInputId) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        const img = new Image();
-        img.onload = function () {
-          const canvas = document.createElement('canvas');
-          const maxW = 640;
-          const scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressed = canvas.toDataURL('image/jpeg', 0.78);
-          const input = document.getElementById(targetInputId);
-          if (input) input.value = compressed;
-          showToast('Foto carregada! Clique em salvar para aplicar.');
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function buildDeterministicQR(text, size = 140) {
-      const cells = 21;
-      const cellSize = Math.floor(size / cells);
-      let hash = 0;
-      for (let i = 0; i < text.length; i++) {
-        hash = ((hash << 5) - hash) + text.charCodeAt(i);
-        hash |= 0;
-      }
-      let rects = '';
-      for (let r = 0; r < cells; r++) {
-        for (let c = 0; c < cells; c++) {
-          const isFinder = (r < 7 && c < 7) || (r < 7 && c >= cells - 7) || (r >= cells - 7 && c < 7);
-          let dark = false;
-          if (isFinder) {
-            const lr = r >= cells - 7 ? r - (cells - 7) : r;
-            const lc = c >= cells - 7 ? c - (cells - 7) : c;
-            dark = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
-          } else {
-            const bit = Math.abs(hash ^ (r * 31 + c * 17)) % 3 === 0;
-            dark = bit;
-          }
-          if (dark) {
-            rects += `<rect x="${c * cellSize}" y="${r * cellSize}" width="${cellSize}" height="${cellSize}" fill="#020617"/>`;
-          }
+        if (!res.ok && options.reset) {
+          showToast('Reset aplicado no navegador, mas o servidor retornou aviso.', 'error');
         }
-      }
-      const total = cells * cellSize;
-      return `<svg xmlns="http://www.w3.org/2000/svg" width="${total}" height="${total}" viewBox="0 0 ${total} ${total}">${rects}</svg>`;
-    }
-
-    function switchRole(role, fromUserClick = true) {
-      if (fromUserClick) {
-        userManuallySwitchedRole = true;
-        isolatedPortalLinkActive = false;
-      }
-      applyPortalNavVisibility();
-      currentRoleView = role;
-      ['morador', 'loja', 'parceiro', 'admin'].forEach(r => {
-        const view = document.getElementById(`view-${r}`);
-        const tab = document.getElementById(`tab-${r}`);
-        if (view) view.classList.toggle('hidden', r !== role);
-        if (tab) {
-          if (r === role) {
-            tab.className = 'px-3 py-2 rounded-xl transition bg-amber-500 text-slate-950 font-extrabold';
-          } else {
-            tab.className = 'px-3 py-2 rounded-xl transition text-slate-300 hover:text-white font-bold';
-          }
-        }
-      });
-      renderAll();
-    }
-
-    // =========================================================
-    // 1. LÓGICA DO MORADOR & PLAQUINHA QR DA LOJA
-    // =========================================================
-    function checkUrlHash() {
-      const hash = (window.location.hash || '').trim().toLowerCase();
-      const forcedPortal = detectIsolatedPortalFromHash();
-      if (!hash || !forcedPortal) {
-        isolatedPortalLinkActive = false;
-        applyPortalNavVisibility();
-        return;
-      }
-
-      isolatedPortalLinkActive = true;
-      userManuallySwitchedRole = false;
-      applyPortalNavVisibility();
-
-      if (forcedPortal === 'loja') {
-        activeStoreId = null;
-        setStoreAuthMode('login');
-        switchRole('loja', false);
-        return;
-      }
-      if (forcedPortal === 'parceiro') {
-        activePartnerId = null;
-        switchRole('parceiro', false);
-        return;
-      }
-      if (forcedPortal === 'admin') {
-        adminUnlocked = false;
-        switchRole('admin', false);
-        return;
-      }
-      if (forcedPortal === 'morador') {
-        activeResidentId = null;
-        setResidentAuthMode('login');
-        switchRole('morador', false);
-        return;
-      }
-      if (forcedPortal === 'comprar') {
-        const rawAfterHash = (window.location.hash || '').replace(/^#(?:perfil=)?comprar=/i, '');
-        const code = decodeURIComponent(rawAfterHash).trim().toUpperCase();
-        const st = state.stores.find(s => s.code.toUpperCase() === code && !s.banned);
-        switchRole('morador', false);
-        if (st) {
-          if (activeResidentId) {
-            activateScannedStore(st.id);
-          } else {
-            pendingScannedStoreId = st.id;
-            setResidentAuthMode('login');
-          }
+      } catch (e) {
+        if (options.reset) {
+          showToast('Reset aplicado neste navegador (sem conexão com a nuvem no momento).', 'error');
         }
       }
     }
@@ -3076,17 +2821,31 @@
       try {
         const currentPin = state.config.adminPin || '1234';
         const currentPix = state.config.dlluxPixKey || 'pix@dllux.com.br';
-        state = JSON.parse(JSON.stringify(defaultState));
-        state.config.adminPin = currentPin;
-        state.config.dlluxPixKey = currentPix;
+        const resetState = JSON.parse(JSON.stringify(defaultState));
+        resetState.config.adminPin = currentPin;
+        resetState.config.dlluxPixKey = currentPix;
+
+        // Limpa chaves locais antigas e atuais para evitar reidratação de cadastros antigos
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem('clube_vp_solange_v4');
+          localStorage.removeItem('clube_vp_solange_v3');
+          localStorage.removeItem('clube_vp_solange_v2');
+          localStorage.removeItem('clube_vp_solange_v1');
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(resetState));
+        } catch (storageErr) {}
+
+        state = resetState;
         activeResidentId = null;
         activeStoreId = null;
         activePartnerId = null;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        syncToCloudIfAvailable({ reset: true });
+        pendingScannedStoreId = null;
+        selectedCategoryFilter = 'all';
+
         cancelResetRegistrations();
         closeModal('modal-admin-settings');
         renderAll();
+        syncToCloudIfAvailable({ reset: true });
         showToast('Todos os cadastros foram resetados para o padrão inicial.');
       } catch (err) {
         showToast('Não foi possível resetar os cadastros agora.', 'error');
