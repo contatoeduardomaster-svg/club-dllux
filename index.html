@@ -39,16 +39,13 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white">Clube Vila Princesa Isabel & Vila Solange</h1>
-            <span id="cloud-badge" class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              ● Nuvem D1
-            </span>
           </div>
           <p class="text-[11px] text-slate-400">Rede de Fidelidade Local • Tecnologia Dllux</p>
         </div>
       </div>
 
       <!-- SELETOR DE PORTAIS -->
-      <nav id="role-switcher-nav" class="flex flex-wrap items-center gap-1.5 bg-slate-900/90 p-1 rounded-2xl border border-white/10 text-xs font-bold">
+      <nav id="role-switcher-nav" class="hidden flex flex-wrap items-center gap-1.5 bg-slate-900/90 p-1 rounded-2xl border border-white/10 text-xs font-bold">
         <button type="button" onclick="switchRole('morador')" id="tab-morador" class="px-3 py-2 rounded-xl transition bg-amber-500 text-slate-950">
           👤 Morador
         </button>
@@ -1264,12 +1261,15 @@
     let pendingScannedStoreId = null;
 
     function detectIsolatedPortalFromHash() {
-      const hash = (window.location.hash || '').trim().toLowerCase();
-      if (hash === '#admin' || hash === '#adm') return 'admin';
-      if (hash === '#loja' || hash === '#balcao') return 'loja';
-      if (hash === '#parceiro' || hash === '#parceiros') return 'parceiro';
-      if (hash === '#morador') return 'morador';
-      if (hash.startsWith('#comprar=')) return 'comprar';
+      const rawHash = (window.location.hash || '').trim().toLowerCase();
+      const hash = rawHash.replace(/^#/, '');
+      const normalized = hash.startsWith('perfil=') ? hash.replace(/^perfil=/, '') : hash;
+
+      if (normalized === 'admin' || normalized === 'adm') return 'admin';
+      if (normalized === 'loja' || normalized === 'balcao') return 'loja';
+      if (normalized === 'parceiro' || normalized === 'parceiros') return 'parceiro';
+      if (normalized === 'morador') return 'morador';
+      if (normalized.startsWith('comprar=')) return 'comprar';
       return null;
     }
 
@@ -1347,8 +1347,6 @@
             if (previousResidentId && state.residents.some(r => r.id === previousResidentId)) {
               activeResidentId = previousResidentId;
             }
-            const badge = document.getElementById('cloud-badge');
-            if (badge) badge.classList.remove('hidden');
             const forcedPortal = detectIsolatedPortalFromHash();
             if (!userManuallySwitchedRole && forcedPortal) {
               isolatedPortalLinkActive = true;
@@ -1549,7 +1547,8 @@
         return;
       }
       if (forcedPortal === 'comprar') {
-        const code = decodeURIComponent((window.location.hash || '').replace(/^#comprar=/i, '')).trim().toUpperCase();
+        const rawAfterHash = (window.location.hash || '').replace(/^#(?:perfil=)?comprar=/i, '');
+        const code = decodeURIComponent(rawAfterHash).trim().toUpperCase();
         const st = state.stores.find(s => s.code.toUpperCase() === code && !s.banned);
         switchRole('morador', false);
         if (st) {
