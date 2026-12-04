@@ -1172,6 +1172,22 @@
 
       <!-- ZONA DE RESET DE CADASTROS COM CONFIRMAÇÃO EM DUAS ETAPAS -->
       <div class="pt-4 border-t border-white/10 space-y-2.5 text-xs">
+        <p class="font-black text-emerald-300">💾 Backup de Segurança (Arquivo .json)</p>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Salve uma cópia completa de todos os moradores, lojas, parceiros, prêmios e saldos no seu dispositivo ou restaure um backup anterior.
+        </p>
+        <div class="flex gap-2">
+          <button type="button" onclick="exportClubBackupJson()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black cursor-pointer">
+            ⬇️ Baixar Backup
+          </button>
+          <label class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-center cursor-pointer">
+            ⬆️ Restaurar Backup
+            <input type="file" accept=".json,application/json" onchange="importClubBackupJson(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-white/10 space-y-2.5 text-xs">
         <p class="font-black text-rose-300">⚠️ Zerar / Resetar Todos os Cadastros</p>
         <p class="text-[11px] text-slate-400 leading-relaxed">
           Zera todas as lojas, parceiros, prêmios, moradores, vouchers e saldos financeiros imediatamente.
@@ -1459,15 +1475,21 @@
     let pendingAdminAction = null;
     let isolatedPortalLinkActive = false;
     let userManuallySwitchedRole = false;
+    let cloudInitialSyncCompleted = false;
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
-      syncToCloudIfAvailable();
+      if (cloudInitialSyncCompleted) {
+        syncToCloudIfAvailable();
+      }
     }
 
     async function syncToCloudIfAvailable(options = {}) {
+      if (!cloudInitialSyncCompleted && !options.reset && !options.force) {
+        return;
+      }
       try {
         await fetch('/api/state', {
           method: 'POST',
@@ -1514,7 +1536,68 @@
           } catch (e) {}
           renderAll();
         }
-      } catch (e) {}
+      } catch (e) {
+      } finally {
+        cloudInitialSyncCompleted = true;
+      }
+    }
+
+    function exportClubBackupJson() {
+      try {
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          clubId: 'clube-vp-solange',
+          state
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+        a.href = url;
+        a.download = `backup-clube-vp-${stamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup baixado com sucesso!');
+      } catch (err) {
+        showToast('Não foi possível gerar o arquivo de backup.', 'error');
+      }
+    }
+
+    function importClubBackupJson(event) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function (ev) {
+        try {
+          const parsed = JSON.parse(String(ev.target.result || '{}'));
+          const restored = parsed && parsed.state ? parsed.state : parsed;
+          if (!restored || !Array.isArray(restored.residents) || !Array.isArray(restored.stores)) {
+            showToast('Arquivo de backup inválido.', 'error');
+            return;
+          }
+          state = {
+            ...state,
+            ...restored,
+            config: { ...state.config, ...(restored.config || {}) },
+            financials: { ...state.financials, ...(restored.financials || {}) }
+          };
+          cloudInitialSyncCompleted = true;
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (e) {}
+          await syncToCloudIfAvailable({ force: true });
+          closeModal('modal-admin-settings');
+          renderAll();
+          showToast('Backup restaurado e sincronizado com a nuvem!');
+        } catch (err) {
+          showToast('Erro ao ler o arquivo de backup.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
     }
 
     function resolvePortalTargetFromHash() {
@@ -3153,7 +3236,8 @@
         cancelResetRegistrations();
         closeModal('modal-admin-settings');
         renderAll();
-        await syncToCloudIfAvailable({ reset: true });
+        cloudInitialSyncCompleted = true;
+        await syncToCloudIfAvailable({ reset: true, force: true });
         showToast('Sistema zerado! Todos os cadastros e saldos foram limpos.');
       } catch (err) {
         showToast('Erro ao zerar cadastros: ' + (err && err.message ? err.message : 'tente novamente'), 'error');
