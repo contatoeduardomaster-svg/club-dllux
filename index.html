@@ -1224,6 +1224,32 @@
       rechargeRequests: []
     };
 
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') {
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+        return {
+          ...JSON.parse(JSON.stringify(defaultState)),
+          ...parsed,
+          config: { ...defaultState.config, ...(parsed.config || {}) },
+          financials: { ...defaultState.financials, ...(parsed.financials || {}) },
+          residents: Array.isArray(parsed.residents) ? parsed.residents : defaultState.residents,
+          stores: Array.isArray(parsed.stores) ? parsed.stores : defaultState.stores,
+          partners: Array.isArray(parsed.partners) ? parsed.partners : defaultState.partners,
+          rewards: Array.isArray(parsed.rewards) ? parsed.rewards : defaultState.rewards,
+          vouchers: Array.isArray(parsed.vouchers) ? parsed.vouchers : defaultState.vouchers,
+          purchaseRequests: Array.isArray(parsed.purchaseRequests) ? parsed.purchaseRequests : defaultState.purchaseRequests,
+          rechargeRequests: Array.isArray(parsed.rechargeRequests) ? parsed.rechargeRequests : defaultState.rechargeRequests
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
     let state = loadState();
     let activeResidentId = null;
     let activeStoreId = null;
@@ -1237,10 +1263,22 @@
     let pendingAdminAction = null;
     let pendingScannedStoreId = null;
 
+    function detectIsolatedPortalFromHash() {
+      const hash = (window.location.hash || '').trim().toLowerCase();
+      if (hash === '#admin' || hash === '#adm') return 'admin';
+      if (hash === '#loja' || hash === '#balcao') return 'loja';
+      if (hash === '#parceiro' || hash === '#parceiros') return 'parceiro';
+      if (hash === '#morador') return 'morador';
+      if (hash.startsWith('#comprar=')) return 'comprar';
+      return null;
+    }
+
     function applyPortalNavVisibility() {
       const nav = document.getElementById('role-switcher-nav');
       if (!nav) return;
-      nav.classList.toggle('hidden', isolatedPortalLinkActive);
+      const hashRole = detectIsolatedPortalFromHash();
+      const shouldHide = !userManuallySwitchedRole && (isolatedPortalLinkActive || !!hashRole);
+      nav.classList.toggle('hidden', shouldHide);
     }
 
     function setResidentAuthMode(mode) {
@@ -1311,8 +1349,13 @@
             }
             const badge = document.getElementById('cloud-badge');
             if (badge) badge.classList.remove('hidden');
-            renderAll();
-            if (!userManuallySwitchedRole) checkUrlHash();
+            const forcedPortal = detectIsolatedPortalFromHash();
+            if (!userManuallySwitchedRole && forcedPortal) {
+              isolatedPortalLinkActive = true;
+              checkUrlHash();
+            } else {
+              renderAll();
+            }
           }
         }
       } catch (e) {}
@@ -1472,49 +1515,44 @@
     // =========================================================
     function checkUrlHash() {
       const hash = (window.location.hash || '').trim().toLowerCase();
-      if (!hash) {
+      const forcedPortal = detectIsolatedPortalFromHash();
+      if (!hash || !forcedPortal) {
         isolatedPortalLinkActive = false;
         applyPortalNavVisibility();
         return;
       }
 
-      if (hash === '#loja' || hash === '#balcao') {
-        isolatedPortalLinkActive = true;
-        applyPortalNavVisibility();
+      isolatedPortalLinkActive = true;
+      userManuallySwitchedRole = false;
+      applyPortalNavVisibility();
+
+      if (forcedPortal === 'loja') {
         activeStoreId = null;
         setStoreAuthMode('login');
         switchRole('loja', false);
         return;
       }
-      if (hash === '#parceiro' || hash === '#parceiros') {
-        isolatedPortalLinkActive = true;
-        applyPortalNavVisibility();
+      if (forcedPortal === 'parceiro') {
         activePartnerId = null;
         switchRole('parceiro', false);
         return;
       }
-      if (hash === '#admin' || hash === '#adm') {
-        isolatedPortalLinkActive = true;
-        applyPortalNavVisibility();
+      if (forcedPortal === 'admin') {
         adminUnlocked = false;
         switchRole('admin', false);
         return;
       }
-      if (hash === '#morador') {
-        isolatedPortalLinkActive = true;
-        applyPortalNavVisibility();
+      if (forcedPortal === 'morador') {
         activeResidentId = null;
         setResidentAuthMode('login');
         switchRole('morador', false);
         return;
       }
-      if (hash.startsWith('#comprar=')) {
-        isolatedPortalLinkActive = true;
-        applyPortalNavVisibility();
+      if (forcedPortal === 'comprar') {
         const code = decodeURIComponent((window.location.hash || '').replace(/^#comprar=/i, '')).trim().toUpperCase();
         const st = state.stores.find(s => s.code.toUpperCase() === code && !s.banned);
+        switchRole('morador', false);
         if (st) {
-          switchRole('morador', false);
           if (activeResidentId) {
             activateScannedStore(st.id);
           } else {
@@ -2939,8 +2977,14 @@
 
     window.onload = function () {
       populateSectorSelects();
-      checkUrlHash();
-      renderAll();
+      const forcedPortal = detectIsolatedPortalFromHash();
+      if (forcedPortal) {
+        isolatedPortalLinkActive = true;
+        applyPortalNavVisibility();
+        checkUrlHash();
+      } else {
+        renderAll();
+      }
       loadFromCloudIfAvailable();
     };
     window.addEventListener('hashchange', function () {
