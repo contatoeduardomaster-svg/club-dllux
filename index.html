@@ -44,7 +44,7 @@
         </div>
       </div>
 
-      <!-- SELETOR DE PORTAIS -->
+      <!-- SELETOR DE PORTAIS (EXIBIDO APENAS QUANDO NÃO HÁ LINK ISOLADO) -->
       <nav id="role-switcher-nav" class="hidden flex flex-wrap items-center gap-1.5 bg-slate-900/90 p-1 rounded-2xl border border-white/10 text-xs font-bold">
         <button type="button" onclick="switchRole('morador')" id="tab-morador" class="px-3 py-2 rounded-xl transition bg-amber-500 text-slate-950">
           👤 Morador
@@ -115,7 +115,7 @@
           </p>
         </form>
 
-        <!-- FORMULÁRIO DE CADASTRO DO MORADOR (CPF + SENHA + NOME + WHATSAPP) -->
+        <!-- FORMULÁRIO DE CADASTRO DO MORADOR -->
         <form id="res-form-register" onsubmit="registerResidentAccount(event)" class="hidden space-y-3 text-xs">
           <div>
             <label class="block font-bold text-slate-300 mb-1">CPF do Morador</label>
@@ -146,126 +146,119 @@
 
       <!-- CARTEIRA ATIVA DO MORADOR -->
       <div id="res-dashboard-box" class="hidden space-y-6">
-      <!-- CARTÃO DE SALDO DO MORADOR -->
-      <div class="glass-card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
-        <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-amber-500/10 blur-2xl pointer-events-none"></div>
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-center gap-3.5">
-            <div id="res-avatar" class="w-14 h-14 rounded-2xl gold-gradient text-slate-950 font-black text-xl flex items-center justify-center shrink-0">
-              VP
+        <div class="glass-card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
+          <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-amber-500/10 blur-2xl pointer-events-none"></div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              <div id="res-avatar" class="w-14 h-14 rounded-2xl gold-gradient text-slate-950 font-black text-xl flex items-center justify-center shrink-0">
+                VP
+              </div>
+              <div>
+                <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Carteira do Morador</span>
+                <h2 id="res-name" class="text-lg sm:text-xl font-black text-white">Carregando...</h2>
+                <p id="res-cpf-label" class="text-xs text-slate-400">CPF: ---</p>
+              </div>
             </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openResidentQrModal()" class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 hover:opacity-95 transition">
+                📲 Meu QR Code
+              </button>
+              <button type="button" onclick="logoutResidentPortal()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs transition">
+                🔄 Sair / Trocar CPF
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5 pt-5 border-t border-white/10">
+            <div class="bg-slate-950/60 rounded-2xl p-3.5 border border-white/5">
+              <p class="text-[11px] text-slate-400">Saldo Disponível</p>
+              <p class="text-2xl font-black text-amber-400 mt-0.5"><span id="res-points-balance">0,00</span> <span class="text-xs font-bold text-slate-300">pts</span></p>
+            </div>
+            <div class="bg-slate-950/60 rounded-2xl p-3.5 border border-white/5">
+              <p class="text-[11px] text-slate-400">Total Acumulado</p>
+              <p id="res-total-earned" class="text-lg font-extrabold text-emerald-400 mt-1">0,00 pts</p>
+            </div>
+            <div class="col-span-2 sm:col-span-1 bg-slate-950/60 rounded-2xl p-3.5 border border-white/5">
+              <p class="text-[11px] text-slate-400">Vouchers Ativos</p>
+              <p id="res-active-vouchers-count" class="text-lg font-extrabold text-white mt-1">0 vouchers</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- LEITURA DA PLAQUINHA QR CODE DA LOJA -->
+        <div class="glass-card rounded-3xl p-5 border border-amber-500/20 space-y-4">
+          <div id="res-scan-prompt" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-xl shrink-0">
+                📷
+              </div>
+              <div>
+                <h3 class="font-extrabold text-sm sm:text-base text-white">Comprou em uma loja do bairro?</h3>
+                <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">
+                  Aponte a câmera do seu celular para a <strong>Plaquinha QR Code no balcão da loja</strong> para digitar o valor da compra e pedir autorização dos seus pontos ao caixa.
+                </p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button type="button" onclick="openStoreStandSelectorModal()" class="px-3.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 font-bold text-xs transition">
+                📲 Simular Leitura de Plaquinha
+              </button>
+            </div>
+          </div>
+
+          <form id="res-locked-purchase-form" onsubmit="submitResidentPurchaseRequest(event)" class="hidden space-y-4">
+            <input type="hidden" id="res-purchase-store" />
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
+              <div>
+                <span class="text-[10px] uppercase tracking-wider text-emerald-400 font-black">● Plaquinha QR Identificada</span>
+                <h3 id="res-locked-store-name" class="text-base sm:text-lg font-black text-white">Loja</h3>
+                <p id="res-locked-store-min" class="text-xs text-slate-400">Compra mínima: R$ 10,00</p>
+              </div>
+              <button type="button" onclick="clearScannedStore()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs text-slate-300 font-bold">
+                ✕ Fechar
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-300 mb-1">Valor da Sua Compra (R$)</label>
+                <input type="number" id="res-purchase-amount" step="0.01" min="1" required oninput="previewResidentPurchasePts()" placeholder="Ex: 45,00" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-amber-500/40 text-white text-base font-extrabold focus:outline-none focus:border-amber-400" />
+              </div>
+              <div class="bg-slate-950/80 border border-white/10 rounded-xl p-3 text-center">
+                <p class="text-[11px] text-slate-400">Você vai ganhar</p>
+                <p id="res-purchase-preview-pts" class="text-lg font-black text-amber-400">0,00 pts</p>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 rounded-xl gold-gradient text-slate-950 font-black text-sm shadow-lg shadow-amber-500/20 hover:opacity-95 transition">
+              ✅ Pedir Autorização de Pontos ao Caixa
+            </button>
+          </form>
+
+          <div id="res-requests-box" class="hidden pt-3 border-t border-white/10 space-y-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Suas Solicitações Recentes</p>
+            <div id="res-requests-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- VITRINE DE PRÊMIOS -->
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Carteira do Morador</span>
-              <h2 id="res-name" class="text-lg sm:text-xl font-black text-white">Carregando...</h2>
-              <p id="res-cpf-label" class="text-xs text-slate-400">CPF: ---</p>
+              <h3 class="text-lg font-black text-white">🏆 Vitrine de Prêmios do Bairro</h3>
+              <p class="text-xs text-slate-400">Troque seus pontos acumulados por prêmios e serviços nos parceiros locais</p>
             </div>
           </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="openResidentQrModal()" class="px-4 py-2.5 rounded-xl gold-gradient text-slate-950 font-extrabold text-xs shadow-lg shadow-amber-500/20 hover:opacity-95 transition">
-              📲 Meu QR Code
-            </button>
-            <button type="button" onclick="openModal('modal-resident-login')" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs transition">
-              🔄 Trocar / Cadastrar CPF
-            </button>
-          </div>
+          <div id="category-filter-bar" class="flex flex-wrap gap-2 w-full"></div>
+          <div id="rewards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-5 pt-5 border-t border-white/10">
-          <div class="bg-slate-950/60 rounded-2xl p-3.5 border border-white/5">
-            <p class="text-[11px] text-slate-400">Saldo Disponível</p>
-            <p class="text-2xl font-black text-amber-400 mt-0.5"><span id="res-points-balance">0,00</span> <span class="text-xs font-bold text-slate-300">pts</span></p>
-          </div>
-          <div class="bg-slate-950/60 rounded-2xl p-3.5 border border-white/5">
-            <p class="text-[11px] text-slate-400">Total Acumulado</p>
-            <p id="res-total-earned" class="text-lg font-extrabold text-emerald-400 mt-1">0,00 pts</p>
-          </div>
-          <div class="col-span-2 sm:col-span-1 bg-slate-950/60 rounded-2xl p-3.5 border border-white/5">
-            <p class="text-[11px] text-slate-400">Vouchers Ativos</p>
-            <p id="res-active-vouchers-count" class="text-lg font-extrabold text-white mt-1">0 vouchers</p>
-          </div>
+        <!-- VOUCHERS DO MORADOR -->
+        <div class="glass-card rounded-3xl p-5 space-y-3">
+          <h3 class="font-extrabold text-base text-white">🎟️ Meus Vouchers Resgatados</h3>
+          <div id="res-vouchers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
         </div>
-      </div>
-
-      <!-- LEITURA DA PLAQUINHA QR CODE DA LOJA (FECHADO ATÉ LER A PLAQUINHA) -->
-      <div class="glass-card rounded-3xl p-5 border border-amber-500/20 space-y-4">
-        <div id="res-scan-prompt" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex items-start gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-xl shrink-0">
-              📷
-            </div>
-            <div>
-              <h3 class="font-extrabold text-sm sm:text-base text-white">Comprou em uma loja do bairro?</h3>
-              <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">
-                Aponte a câmera do seu celular para a <strong>Plaquinha QR Code no balcão da loja</strong> para digitar o valor da compra e pedir autorização dos seus pontos ao caixa.
-              </p>
-            </div>
-          </div>
-          <div class="flex flex-wrap gap-2 shrink-0">
-            <button type="button" onclick="openStoreStandSelectorModal()" class="px-3.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 font-bold text-xs transition">
-              📲 Simular Leitura de Plaquinha
-            </button>
-          </div>
-        </div>
-
-        <!-- FORMULÁRIO TRAVADO NA LOJA DA PLAQUINHA LIDA -->
-        <form id="res-locked-purchase-form" onsubmit="submitResidentPurchaseRequest(event)" class="hidden space-y-4">
-          <input type="hidden" id="res-purchase-store" />
-          <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/10">
-            <div>
-              <span class="text-[10px] uppercase tracking-wider text-emerald-400 font-black">● Plaquinha QR Identificada</span>
-              <h3 id="res-locked-store-name" class="text-base sm:text-lg font-black text-white">Loja</h3>
-              <p id="res-locked-store-min" class="text-xs text-slate-400">Compra mínima: R$ 10,00</p>
-            </div>
-            <button type="button" onclick="clearScannedStore()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs text-slate-300 font-bold">
-              ✕ Fechar
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-bold text-slate-300 mb-1">Valor da Sua Compra (R$)</label>
-              <input type="number" id="res-purchase-amount" step="0.01" min="1" required oninput="previewResidentPurchasePts()" placeholder="Ex: 45,00" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-amber-500/40 text-white text-base font-extrabold focus:outline-none focus:border-amber-400" />
-            </div>
-            <div class="bg-slate-950/80 border border-white/10 rounded-xl p-3 text-center">
-              <p class="text-[11px] text-slate-400">Você vai ganhar</p>
-              <p id="res-purchase-preview-pts" class="text-lg font-black text-amber-400">0,00 pts</p>
-            </div>
-          </div>
-
-          <button type="submit" class="w-full py-3.5 rounded-xl gold-gradient text-slate-950 font-black text-sm shadow-lg shadow-amber-500/20 hover:opacity-95 transition">
-            ✅ Pedir Autorização de Pontos ao Caixa
-          </button>
-        </form>
-
-        <!-- HISTÓRICO RÁPIDO DE SOLICITAÇÕES DO MORADOR -->
-        <div id="res-requests-box" class="hidden pt-3 border-t border-white/10 space-y-2">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Suas Solicitações Recentes</p>
-          <div id="res-requests-list" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <!-- VITRINE DE PRÊMIOS -->
-      <div class="space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <h3 class="text-lg font-black text-white">🏆 Vitrine de Prêmios do Bairro</h3>
-            <p class="text-xs text-slate-400">Troque seus pontos acumulados por prêmios e serviços nos parceiros locais</p>
-          </div>
-        </div>
-
-        <!-- FILTRO DE CATEGORIAS (COM QUEBRA DE LINHA PARA NÃO CORTAR NENHUM BOTÃO) -->
-        <div id="category-filter-bar" class="flex flex-wrap gap-2 w-full"></div>
-
-        <!-- GRADE DE PRÊMIOS -->
-        <div id="rewards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </div>
-
-      <!-- VOUCHERS DO MORADOR -->
-      <div class="glass-card rounded-3xl p-5 space-y-3">
-        <h3 class="font-extrabold text-base text-white">🎟️ Meus Vouchers Resgatados</h3>
-        <div id="res-vouchers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-      </div>
       </div>
     </section>
 
@@ -273,7 +266,6 @@
     <!-- 2. PORTAL DA LOJA / BALCÃO                                -->
     <!-- ========================================================= -->
     <section id="view-loja" class="hidden space-y-6">
-      <!-- LOGIN / CADASTRO DA LOJA -->
       <div id="store-login-box" class="max-w-md mx-auto glass-card rounded-3xl p-6 space-y-4">
         <div class="text-center space-y-1">
           <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold">Portal Loja / Balcão</span>
@@ -397,19 +389,17 @@
           </div>
         </div>
 
-        <!-- SOLICITAÇÕES PENDENTES DOS MORADORES -->
         <div class="glass-card rounded-3xl p-5 space-y-3">
           <h3 class="font-extrabold text-base text-white">🔔 Solicitações Pendentes dos Moradores</h3>
           <div id="store-pending-requests-list" class="space-y-2.5"></div>
         </div>
 
-        <!-- LANÇAMENTO DIRETO NO CAIXA -->
         <div class="glass-card rounded-3xl p-5 space-y-4">
           <h3 class="font-extrabold text-base text-white">🧾 Lançar Compra Direto no Balcão (CPF do Morador)</h3>
           <form onsubmit="processStoreSale(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-300 mb-1">CPF do Morador</label>
-              <input type="text" id="pos-customer-cpf" required placeholder="000.000.000-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+              <input type="text" id="pos-customer-cpf" required oninput="formatCpfInput(this)" placeholder="000.000.000-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-300 mb-1">Valor da Compra (R$)</label>
@@ -430,7 +420,6 @@
     <!-- 3. PORTAL DO PARCEIRO DE PRÊMIOS                          -->
     <!-- ========================================================= -->
     <section id="view-parceiro" class="hidden space-y-6">
-      <!-- LOGIN PARCEIRO -->
       <div id="partner-login-box" class="max-w-md mx-auto glass-card rounded-3xl p-6 space-y-4">
         <div class="text-center space-y-1">
           <span class="inline-block px-3 py-1 rounded-full bg-purple-500/15 text-purple-300 text-xs font-bold">Portal Parceiro</span>
@@ -457,11 +446,10 @@
         </form>
       </div>
 
-      <!-- DASHBOARD PARCEIRO -->
       <div id="partner-dashboard-box" class="hidden space-y-6">
         <div class="glass-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-3.5">
-            <img id="partner-dash-photo" src="" alt="Parceiro" class="w-14 h-14 rounded-2xl object-cover border border-white/15 bg-slate-900" />
+            <img id="partner-dash-photo" src="" alt="Parceiro" onerror="this.src=fallbackPhotoUrl" class="w-14 h-14 rounded-2xl object-cover border border-white/15 bg-slate-900" />
             <div>
               <div class="flex items-center gap-2">
                 <h2 id="partner-dash-name" class="text-lg font-black text-white">Parceiro</h2>
@@ -491,7 +479,6 @@
           </div>
         </div>
 
-        <!-- VALIDAR VOUCHER DO MORADOR -->
         <div class="glass-card rounded-3xl p-5 space-y-4">
           <h3 class="font-extrabold text-base text-white">✅ Validar Código do Voucher do Morador</h3>
           <form onsubmit="validatePartnerVoucher(event)" class="flex flex-col sm:flex-row gap-3">
@@ -508,7 +495,6 @@
     <!-- 4. PAINEL MASTER ADMIN                                    -->
     <!-- ========================================================= -->
     <section id="view-admin" class="hidden space-y-6">
-      <!-- LOGIN ADMIN -->
       <div id="admin-login-box" class="max-w-md mx-auto glass-card rounded-3xl p-6 space-y-4">
         <div class="text-center space-y-1">
           <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold">Administração Geral</span>
@@ -518,7 +504,12 @@
         <form onsubmit="loginAdminPortal(event)" class="space-y-3">
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1">PIN Master</label>
-            <input type="password" id="admin-pin-input" required placeholder="••••" class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-white/10 text-white text-center text-lg font-black tracking-widest" />
+            <div class="relative">
+              <input type="password" id="admin-pin-input" required placeholder="••••" class="w-full px-4 py-3 pr-11 rounded-xl bg-slate-950 border border-white/10 text-white text-center text-lg font-black tracking-widest" />
+              <button type="button" onclick="togglePasswordVisibility('admin-pin-input', this)" aria-label="Mostrar ou ocultar PIN" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-slate-400 hover:text-white text-xs font-bold">
+                👁️
+              </button>
+            </div>
           </div>
           <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm">
             Desbloquear Painel ADM
@@ -526,9 +517,7 @@
         </form>
       </div>
 
-      <!-- CONTEÚDO DO PAINEL ADMIN -->
       <div id="admin-dashboard-box" class="hidden space-y-6">
-        <!-- BARRA DE AÇÕES RÁPIDAS -->
         <div class="glass-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 class="text-lg font-black text-white">🛡️ Gestão Master — Clube VP & Vila Solange</h2>
@@ -553,7 +542,6 @@
           </div>
         </div>
 
-        <!-- MÉTRICAS FINANCEIRAS -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="glass-card rounded-2xl p-4">
             <p class="text-[11px] text-slate-400">Fundo Lastro Prêmios (75%)</p>
@@ -573,7 +561,7 @@
           </div>
         </div>
 
-        <!-- RECARGAS PRÉ-PAGAS PENDENTES DE CONFIRMAÇÃO PIX (ADM) -->
+        <!-- RECARGAS PRÉ-PAGAS PENDENTES -->
         <div class="glass-card rounded-3xl p-5 border border-emerald-500/25 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-base text-emerald-300">💳 Recargas Pré-Pagas Pendentes (Confirmar Pix antes de liberar)</h3>
@@ -584,7 +572,6 @@
 
         <!-- LOJAS & PARCEIROS -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- LISTA DE LOJAS -->
           <div class="glass-card rounded-3xl p-5 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="font-extrabold text-base text-white">🏪 Lojas Credenciadas (Balcão)</h3>
@@ -593,7 +580,6 @@
             <div id="admin-stores-list" class="space-y-2.5"></div>
           </div>
 
-          <!-- LISTA DE PARCEIROS -->
           <div class="glass-card rounded-3xl p-5 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="font-extrabold text-base text-white">🎁 Parceiros de Prêmios</h3>
@@ -603,7 +589,7 @@
           </div>
         </div>
 
-        <!-- PRÊMIOS NA VITRINE (EDITÁVEL) -->
+        <!-- PRÊMIOS NA VITRINE -->
         <div class="glass-card rounded-3xl p-5 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-base text-white">🏆 Prêmios na Vitrine (Editar / Excluir)</h3>
@@ -622,7 +608,7 @@
   </main>
 
   <!-- ========================================================= -->
-  <!-- MODAIS (COM CABEÇALHO FIXO E ROLAGEM PARA NUNCA CORTAR)    -->
+  <!-- MODAIS                                                    -->
   <!-- ========================================================= -->
 
   <!-- MODAL QR CODE DO MORADOR -->
@@ -677,7 +663,7 @@
     </div>
   </div>
 
-  <!-- MODAL RECARGA PRÉ-PAGA DA LOJA (PIX + APROVAÇÃO ADM) -->
+  <!-- MODAL RECARGA PRÉ-PAGA DA LOJA -->
   <div id="modal-store-recharge" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto flex items-start justify-center p-4">
     <div class="bg-slate-900 border border-emerald-500/30 rounded-3xl max-w-md w-full p-6 space-y-4 my-auto">
       <div class="sticky top-0 bg-slate-900 pb-2 flex items-center justify-between border-b border-white/10">
@@ -708,7 +694,7 @@
     </div>
   </div>
 
-  <!-- MODAL FOTO DA LOJA (PAINEL LOJISTA) -->
+  <!-- MODAL FOTO DA LOJA -->
   <div id="modal-store-photo" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto flex items-start justify-center p-4">
     <div class="bg-slate-900 border border-white/15 rounded-3xl max-w-md w-full p-6 space-y-4 my-auto">
       <div class="sticky top-0 bg-slate-900 pb-2 flex items-center justify-between border-b border-white/10">
@@ -726,7 +712,7 @@
     </div>
   </div>
 
-  <!-- MODAL FOTO DO PARCEIRO (PAINEL PARCEIRO) -->
+  <!-- MODAL FOTO DO PARCEIRO -->
   <div id="modal-partner-photo" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto flex items-start justify-center p-4">
     <div class="bg-slate-900 border border-purple-500/30 rounded-3xl max-w-md w-full p-6 space-y-4 my-auto">
       <div class="sticky top-0 bg-slate-900 pb-2 flex items-center justify-between border-b border-white/10">
@@ -774,33 +760,6 @@
         </div>
         <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm">
           Salvar Nova Senha e Entrar
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL LOGIN / CADASTRO MORADOR -->
-  <div id="modal-resident-login" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto flex items-start justify-center p-4">
-    <div class="bg-slate-900 border border-white/15 rounded-3xl max-w-md w-full p-6 space-y-4 my-auto">
-      <div class="sticky top-0 bg-slate-900 pb-2 flex items-center justify-between border-b border-white/10">
-        <h3 class="text-base font-black text-white">👤 Entrar ou Criar Carteira Grátis</h3>
-        <button type="button" onclick="closeModal('modal-resident-login')" class="w-8 h-8 rounded-xl bg-white/10 text-slate-200 font-bold">✕</button>
-      </div>
-      <form onsubmit="loginOrRegisterResident(event)" class="space-y-3 text-xs">
-        <div>
-          <label class="block font-bold text-slate-300 mb-1">CPF do Morador</label>
-          <input type="text" id="res-login-cpf" required placeholder="000.000.000-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
-        </div>
-        <div>
-          <label class="block font-bold text-slate-300 mb-1">Nome Completo (obrigatório se for 1º acesso)</label>
-          <input type="text" id="res-login-name" placeholder="Seu nome completo" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
-        </div>
-        <div>
-          <label class="block font-bold text-slate-300 mb-1">WhatsApp com DDD</label>
-          <input type="text" id="res-login-phone" placeholder="11999999999" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
-        </div>
-        <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm">
-          Acessar Minha Carteira
         </button>
       </form>
     </div>
@@ -966,7 +925,6 @@
           <input type="text" id="new-partner-photo" placeholder="Deixe vazio para foto automática" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
         </div>
 
-        <!-- PRÊMIO INICIAL VINCULADO -->
         <div class="p-3.5 rounded-2xl bg-purple-950/30 border border-purple-500/30 space-y-3">
           <p class="font-black text-purple-300">🏆 Prêmio Principal que este Parceiro vai oferecer</p>
           <div>
@@ -1037,7 +995,6 @@
           <input type="text" id="edit-partner-photo" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
         </div>
 
-        <!-- LISTA EDITÁVEL DOS PRÊMIOS DESTE PARCEIRO -->
         <div class="p-3.5 rounded-2xl bg-slate-950 border border-white/10 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="font-black text-purple-300">🏆 Prêmios deste Parceiro</span>
@@ -1164,18 +1121,18 @@
 
       <!-- ZONA DE RESET DE CADASTROS COM CONFIRMAÇÃO EM DUAS ETAPAS -->
       <div class="pt-4 border-t border-white/10 space-y-2.5 text-xs">
-        <p class="font-black text-rose-300">⚠️ Resetar Todos os Cadastros</p>
+        <p class="font-black text-rose-300">⚠️ Zerar / Resetar Todos os Cadastros</p>
         <p class="text-[11px] text-slate-400 leading-relaxed">
-          Restaura lojas, parceiros, prêmios, moradores e saldos para o estado inicial padrão. Use com cautela.
+          Zera todas as lojas, parceiros, prêmios, moradores, vouchers e saldos financeiros imediatamente.
         </p>
-        <button type="button" id="btn-reset-step-1" onclick="armResetRegistrations()" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-extrabold transition">
-          🗑️ Resetar Todos os Cadastros
+        <button type="button" id="btn-reset-step-1" onclick="handleResetButtonClick(event)" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[0.99] border border-rose-400/40 text-white font-black transition cursor-pointer">
+          🗑️ Zerar Todos os Cadastros Agora
         </button>
-        <div id="reset-confirm-box" class="hidden p-3 rounded-2xl bg-rose-950/60 border border-rose-500/50 space-y-2">
-          <p class="font-black text-rose-200">Tem certeza que deseja resetar todos os cadastros e saldos?</p>
+        <div id="reset-confirm-box" class="hidden p-3 rounded-2xl bg-rose-950/80 border border-rose-500/60 space-y-2.5">
+          <p class="font-black text-rose-200">Confirma zerar TODOS os cadastros, pontos e saldos agora?</p>
           <div class="flex gap-2">
-            <button type="button" onclick="cancelResetRegistrations()" class="flex-1 py-2 rounded-xl bg-white/10 text-white font-bold">Cancelar</button>
-            <button type="button" onclick="executeResetRegistrations()" class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black">Sim, Resetar Tudo</button>
+            <button type="button" onclick="cancelResetRegistrations()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-white font-bold cursor-pointer">Cancelar</button>
+            <button type="button" onclick="executeResetRegistrations()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black cursor-pointer">✅ Sim, Zerar Tudo</button>
           </div>
         </div>
       </div>
@@ -1183,6 +1140,133 @@
   </div>
 
   <script>
+    // =========================================================
+    // UTILITÁRIOS GLOBAIS (MODAIS, TOASTS, FORMATAÇÃO E QR)
+    // =========================================================
+    function openModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (el) el.classList.remove('hidden');
+    }
+
+    function closeModal(modalId) {
+      const el = document.getElementById(modalId);
+      if (el) el.classList.add('hidden');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const isError = type === 'error';
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl text-xs font-extrabold shadow-2xl border backdrop-blur-md transition-all duration-300 ${
+        isError
+          ? 'bg-rose-950/95 border-rose-500/50 text-rose-100'
+          : 'bg-slate-900/95 border-emerald-500/50 text-emerald-100'
+      }`;
+      toast.textContent = (isError ? '⚠️ ' : '✅ ') + message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatBRL(val) {
+      const num = Number(val || 0);
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatPts(val) {
+      const num = Number(val || 0);
+      return num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calcPointsForReward(costBrl) {
+      const c = Number(costBrl || 0);
+      if (c <= 0) return 0;
+      return Math.ceil((c / 1.125) * 100) / 100;
+    }
+
+    function formatCpfInput(input) {
+      if (!input) return;
+      let v = String(input.value || '').replace(/\D/g, '').slice(0, 11);
+      if (v.length > 9) {
+        v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+      } else if (v.length > 6) {
+        v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+      } else if (v.length > 3) {
+        v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+      }
+      input.value = v;
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      if (btn) btn.textContent = isHidden ? '🙈' : '👁️';
+    }
+
+    function handleFileUploadToInput(event, targetInputId) {
+      const file = event && event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const target = document.getElementById(targetInputId);
+        if (target && ev.target && ev.target.result) {
+          target.value = ev.target.result;
+          showToast('Imagem carregada! Clique em Salvar para confirmar.');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function buildDeterministicQR(text, size = 150) {
+      const cells = 21;
+      let hash = 2166136261;
+      const str = String(text || 'CLUBE-VP');
+      for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const rects = [];
+      const isFinder = (r, c) =>
+        (r < 7 && c < 7) ||
+        (r < 7 && c >= cells - 7) ||
+        (r >= cells - 7 && c < 7);
+
+      const drawFinder = (sr, sc) => {
+        rects.push(`<rect x="${sc}" y="${sr}" width="7" height="7" fill="#020617"/>`);
+        rects.push(`<rect x="${sc + 1}" y="${sr + 1}" width="5" height="5" fill="#ffffff"/>`);
+        rects.push(`<rect x="${sc + 2}" y="${sr + 2}" width="3" height="3" fill="#020617"/>`);
+      };
+      drawFinder(0, 0);
+      drawFinder(0, cells - 7);
+      drawFinder(cells - 7, 0);
+
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          if (isFinder(r, c)) continue;
+          const bit = ((hash >>> ((r * 7 + c * 13) % 31)) ^ (r * 31 + c * 17)) & 1;
+          if (bit === 1) {
+            rects.push(`<rect x="${c}" y="${r}" width="1" height="1" fill="#020617"/>`);
+          }
+        }
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${cells} ${cells}" shape-rendering="crispEdges"><rect width="${cells}" height="${cells}" fill="#ffffff"/>${rects.join('')}</svg>`;
+    }
+
     // =========================================================
     // CATÁLOGO SEPARADO DE CATEGORIAS DE PRÊMIOS E RAMOS
     // =========================================================
@@ -1212,6 +1296,18 @@
       { id: 'farmacia_pet', label: '💊 Farmácia & Pet Shop' },
       { id: 'vales_servicos', label: '🎟️ Vales & Outros Serviços' }
     ];
+
+    function populateSectorSelects() {
+      const sectorHtml = BUSINESS_SECTORS.map(s => `<option value="${s.id}">${s.label}</option>`).join('');
+      document.querySelectorAll('.business-sector-select').forEach(sel => {
+        sel.innerHTML = sectorHtml;
+      });
+      const rewardCatHtml = REWARD_CATEGORIES.filter(c => c.id !== 'all')
+        .map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+      document.querySelectorAll('.reward-category-select').forEach(sel => {
+        sel.innerHTML = rewardCatHtml;
+      });
+    }
 
     const CATEGORY_PHOTOS = {
       acai: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4c1d95"/><stop offset="100%" stop-color="#831843"/></linearGradient></defs><rect width="600" height="360" fill="url(#g)"/><circle cx="300" cy="155" r="78" fill="#1e1b4b" stroke="#f59e0b" stroke-width="5"/><circle cx="275" cy="140" r="14" fill="#f43f5e"/><circle cx="325" cy="138" r="12" fill="#fbbf24"/><circle cx="305" cy="172" r="15" fill="#fde047"/><text x="300" y="278" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="28" font-weight="800">Açaí &amp; Sorvetes</text></svg>`),
@@ -1246,7 +1342,6 @@
     const POINT_PRICE_BRL = 1.50;
     const POOL_SHARE = 0.75;
     const DLLUX_SHARE = 0.25;
-    const POOL_VALUE_PER_PT = 1.125;
 
     const defaultState = {
       config: {
@@ -1258,8 +1353,8 @@
         dlluxRevenueBrl: 60.00
       },
       residents: [
-        { id: 'res-1', name: 'Carlos Eduardo Silva', cpf: '321.654.987-00', phone: '11988887777', pointsBalance: 24.00, totalEarnedPts: 40.00, banned: false },
-        { id: 'res-2', name: 'Mariana Souza', cpf: '111.222.333-44', phone: '11977776666', pointsBalance: 16.50, totalEarnedPts: 16.50, banned: false }
+        { id: 'res-1', name: 'Carlos Eduardo Silva', cpf: '321.654.987-00', phone: '11988887777', password: '1234', pointsBalance: 24.00, totalEarnedPts: 40.00, banned: false },
+        { id: 'res-2', name: 'Mariana Souza', cpf: '111.222.333-44', phone: '11977776666', password: '1234', pointsBalance: 16.50, totalEarnedPts: 16.50, banned: false }
       ],
       stores: [
         { id: 'st-1', code: 'LOJA-VP01', password: '1234', name: 'Mercado Princesa Isabel', category: 'mercado', commissionPct: 10, minPurchaseBrl: 10, prepaidBalanceBrl: 250.00, totalSalesBrl: 1200.00, whatsapp: '11999991111', photo: '', banned: false },
@@ -1319,6 +1414,9 @@
     let pendingAdminAction = null;
     let pendingScannedStoreId = null;
 
+    // =========================================================
+    // ROTEAMENTO DE PORTAIS POR HASH (#morador, #loja, #parceiro, #admin, #comprar=CODIGO)
+    // =========================================================
     function resolvePortalTargetFromHash() {
       const rawHash = (window.location.hash || '').trim().toLowerCase();
       const cleaned = rawHash
@@ -1522,6 +1620,7 @@
         }
       } catch (e) {}
     }
+
     async function syncToCloudIfAvailable(options = {}) {
       try {
         const res = await fetch('/api/state', {
@@ -1547,6 +1646,9 @@
       }
     }
 
+    // =========================================================
+    // 1. PORTAL DO MORADOR
+    // =========================================================
     function openStoreStandSelectorModal() {
       const activeStores = state.stores.filter(s => !s.banned);
       const list = document.getElementById('stand-selector-list');
@@ -1644,6 +1746,11 @@
       saveState();
       renderAll();
       showToast(`Pedido de ${formatPts(pts)} pts enviado ao caixa de ${st.name}!`);
+    }
+
+    function logoutResidentPortal() {
+      activeResidentId = null;
+      renderResidentView();
     }
 
     function renderResidentView() {
@@ -1818,13 +1925,40 @@
       openModal('modal-resident-qr');
     }
 
-    function loginOrRegisterResident(e) {
+    function openResidentPasswordRecoveryModal() {
+      const typedCpf = document.getElementById('inline-res-cpf')?.value || '';
+      const recCpfInput = document.getElementById('rec-res-cpf');
+      if (recCpfInput && typedCpf) recCpfInput.value = typedCpf;
+      openModal('modal-resident-recover');
+    }
+
+    function submitResidentPasswordRecovery(e) {
       e.preventDefault();
-      const rawCpf = document.getElementById('res-login-cpf').value.trim();
-      const digits = rawCpf.replace(/\D/g, '');
-      const name = document.getElementById('res-login-name').value.trim();
-      const phone = document.getElementById('res-login-phone').value.trim();
-      completeResidentAccess(digits, name, phone, '', 'modal-resident-login');
+      const digits = document.getElementById('rec-res-cpf').value.replace(/\D/g, '');
+      const last4 = document.getElementById('rec-res-last4').value.trim();
+      const newPass = document.getElementById('rec-res-new-pass').value.trim();
+
+      const res = state.residents.find(r => r.cpf.replace(/\D/g, '') === digits);
+      if (!res) {
+        showToast('CPF não encontrado na base de moradores.', 'error');
+        return;
+      }
+      const phoneDigits = String(res.phone || '').replace(/\D/g, '');
+      if (last4.length !== 4 || !phoneDigits.endsWith(last4)) {
+        showToast('Os 4 últimos dígitos do WhatsApp não conferem.', 'error');
+        return;
+      }
+      if (newPass.length < 4) {
+        showToast('A nova senha deve ter pelo menos 4 caracteres.', 'error');
+        return;
+      }
+
+      res.password = newPass;
+      activeResidentId = res.id;
+      saveState();
+      closeModal('modal-resident-recover');
+      renderAll();
+      showToast(`Senha atualizada! Bem-vindo(a), ${res.name}.`);
     }
 
     function loginResidentWithPassword(e) {
@@ -1949,7 +2083,7 @@
         s.code.toUpperCase() === codeUpper ||
         (cpfDigits.length >= 11 && String(s.cpf || '').replace(/\D/g, '') === cpfDigits)
       );
-      if (!st || String(st.password) !== pass) {
+      if (!st || String(st.password || '1234') !== pass) {
         showToast('Código/CPF ou senha da loja inválidos.', 'error');
         return;
       }
@@ -2155,7 +2289,7 @@
       const res = state.residents.find(r => r.cpf.replace(/\D/g, '') === cpfDigits);
 
       if (!res) {
-        showToast('CPF do morador não encontrado. Peça para ele criar a carteira na aba Morador.', 'error');
+        showToast('CPF do morador não encontrado. Peça para ele criar a carteira no Portal do Morador.', 'error');
         return;
       }
       if (res.banned) {
@@ -2230,7 +2364,7 @@
       e.preventDefault();
       const code = document.getElementById('login-partner-code').value.trim().toUpperCase();
       const pass = document.getElementById('login-partner-pass').value.trim();
-      const pt = state.partners.find(p => p.code.toUpperCase() === code && String(p.password) === pass);
+      const pt = state.partners.find(p => p.code.toUpperCase() === code && String(p.password || '1234') === pass);
       if (!pt) {
         showToast('Código ou senha do parceiro inválidos.', 'error');
         return;
@@ -2310,7 +2444,7 @@
     }
 
     // =========================================================
-    // 4. PAINEL MASTER ADMIN (CADASTROS, EDIÇÕES, RECARGAS, BANIR/EXCLUIR)
+    // 4. PAINEL MASTER ADMIN
     // =========================================================
     function loginAdminPortal(e) {
       e.preventDefault();
@@ -2572,7 +2706,7 @@
         showToast('Parceiro e prêmios vinculados excluídos.');
       } else if (type === 'resident') {
         state.residents = state.residents.filter(r => r.id !== id);
-        if (activeResidentId === id && state.residents.length > 0) activeResidentId = state.residents[0].id;
+        if (activeResidentId === id) activeResidentId = null;
         showToast('Morador excluído definitivamente.');
       }
       saveState();
@@ -2890,7 +3024,7 @@
       if (!st) return;
       const digits = String(st.whatsapp || '').replace(/\D/g, '');
       const phone = digits ? (digits.startsWith('55') ? digits : '55' + digits) : '';
-      const msg = `Olá *${st.name}*! Seu acesso ao *Clube Vila Princesa Isabel & Vila Solange* está pronto:\n\n🔗 Site: ${window.location.origin}${window.location.pathname}\n🏪 Código da Loja: *${st.code}*\n🔑 Senha: *${st.password || '1234'}*`;
+      const msg = `Olá *${st.name}*! Seu acesso ao *Clube Vila Princesa Isabel & Vila Solange* está pronto:\n\n🔗 Portal da Loja: ${window.location.origin}${window.location.pathname}#loja\n🏪 Código da Loja: *${st.code}*\n🔑 Senha: *${st.password || '1234'}*`;
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -2899,7 +3033,7 @@
       if (!pt) return;
       const digits = String(pt.whatsapp || '').replace(/\D/g, '');
       const phone = digits ? (digits.startsWith('55') ? digits : '55' + digits) : '';
-      const msg = `Olá *${pt.name}*! Seu acesso como Parceiro de Prêmios no *Clube Vila Princesa Isabel & Vila Solange* está pronto:\n\n🔗 Site: ${window.location.origin}${window.location.pathname}\n🎁 Código do Parceiro: *${pt.code}*\n🔑 Senha: *${pt.password || '1234'}*`;
+      const msg = `Olá *${pt.name}*! Seu acesso como Parceiro de Prêmios no *Clube Vila Princesa Isabel & Vila Solange* está pronto:\n\n🔗 Portal Parceiro: ${window.location.origin}${window.location.pathname}#parceiro\n🎁 Código do Parceiro: *${pt.code}*\n🔑 Senha: *${pt.password || '1234'}*`;
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -2910,37 +3044,73 @@
       openModal('modal-admin-settings');
     }
 
+    let resetConfirmArmed = false;
+
+    function handleResetButtonClick(e) {
+      if (e) e.preventDefault();
+      if (!resetConfirmArmed) {
+        armResetRegistrations();
+      } else {
+        executeResetRegistrations();
+      }
+    }
+
     function armResetRegistrations() {
-      document.getElementById('btn-reset-step-1').classList.add('hidden');
-      document.getElementById('reset-confirm-box').classList.remove('hidden');
+      resetConfirmArmed = true;
+      const btn1 = document.getElementById('btn-reset-step-1');
+      const box = document.getElementById('reset-confirm-box');
+      if (btn1) {
+        btn1.textContent = '⚠️ Clique novamente para CONFIRMAR ZERAR TUDO';
+        btn1.classList.add('animate-pulse');
+      }
+      if (box) box.classList.remove('hidden');
     }
 
     function cancelResetRegistrations() {
+      resetConfirmArmed = false;
       const btn1 = document.getElementById('btn-reset-step-1');
       const box = document.getElementById('reset-confirm-box');
-      if (btn1) btn1.classList.remove('hidden');
+      if (btn1) {
+        btn1.classList.remove('hidden', 'animate-pulse');
+        btn1.textContent = '🗑️ Zerar Todos os Cadastros Agora';
+      }
       if (box) box.classList.add('hidden');
     }
 
-    function executeResetRegistrations() {
+    async function executeResetRegistrations() {
       try {
+        resetConfirmArmed = false;
         const currentPin = state.config.adminPin || '1234';
         const currentPix = state.config.dlluxPixKey || 'pix@dllux.com.br';
-        const resetState = JSON.parse(JSON.stringify(defaultState));
-        resetState.config.adminPin = currentPin;
-        resetState.config.dlluxPixKey = currentPix;
 
-        // Limpa chaves locais antigas e atuais para evitar reidratação de cadastros antigos
+        const zeroedState = {
+          config: {
+            adminPin: currentPin,
+            dlluxPixKey: currentPix
+          },
+          financials: {
+            rewardPoolBrl: 0,
+            dlluxRevenueBrl: 0
+          },
+          residents: [],
+          stores: [],
+          partners: [],
+          rewards: [],
+          vouchers: [],
+          purchaseRequests: [],
+          rechargeRequests: []
+        };
+
         try {
           localStorage.removeItem(STORAGE_KEY);
           localStorage.removeItem('clube_vp_solange_v4');
           localStorage.removeItem('clube_vp_solange_v3');
           localStorage.removeItem('clube_vp_solange_v2');
           localStorage.removeItem('clube_vp_solange_v1');
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(resetState));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(zeroedState));
         } catch (storageErr) {}
 
-        state = resetState;
+        state = zeroedState;
         activeResidentId = null;
         activeStoreId = null;
         activePartnerId = null;
@@ -2950,10 +3120,10 @@
         cancelResetRegistrations();
         closeModal('modal-admin-settings');
         renderAll();
-        syncToCloudIfAvailable({ reset: true });
-        showToast('Todos os cadastros foram resetados para o padrão inicial.');
+        await syncToCloudIfAvailable({ reset: true });
+        showToast('Sistema zerado! Todos os cadastros e saldos foram limpos.');
       } catch (err) {
-        showToast('Não foi possível resetar os cadastros agora.', 'error');
+        showToast('Erro ao zerar cadastros: ' + (err && err.message ? err.message : 'tente novamente'), 'error');
       }
     }
 
@@ -2974,9 +3144,7 @@
     }
 
     window.onload = function () {
-      if (typeof populateSectorSelects === 'function') {
-        populateSectorSelects();
-      }
+      populateSectorSelects();
       const target = resolvePortalTargetFromHash();
       if (target) {
         isolatedPortalLinkActive = true;
