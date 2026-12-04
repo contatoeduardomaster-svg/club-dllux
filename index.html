@@ -48,7 +48,7 @@
       </div>
 
       <!-- SELETOR DE PORTAIS -->
-      <nav class="flex flex-wrap items-center gap-1.5 bg-slate-900/90 p-1 rounded-2xl border border-white/10 text-xs font-bold">
+      <nav id="role-switcher-nav" class="flex flex-wrap items-center gap-1.5 bg-slate-900/90 p-1 rounded-2xl border border-white/10 text-xs font-bold">
         <button type="button" onclick="switchRole('morador')" id="tab-morador" class="px-3 py-2 rounded-xl transition bg-amber-500 text-slate-950">
           👤 Morador
         </button>
@@ -72,6 +72,68 @@
     <!-- 1. PORTAL DO MORADOR                                      -->
     <!-- ========================================================= -->
     <section id="view-morador" class="space-y-6">
+      <!-- LOGIN / CADASTRO DO MORADOR (QUANDO NÃO HÁ SESSÃO ATIVA) -->
+      <div id="res-login-box" class="max-w-md mx-auto glass-card rounded-3xl p-6 space-y-4">
+        <div class="text-center space-y-1">
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold">Portal do Morador</span>
+          <h2 id="res-auth-title" class="text-xl font-black text-white">Entrar na Carteira de Pontos</h2>
+          <p id="res-auth-subtitle" class="text-xs text-slate-400">Acesse com seu CPF e senha ou faça seu cadastro gratuito</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-2xl border border-white/10 text-xs font-extrabold">
+          <button type="button" id="res-mode-login-btn" onclick="setResidentAuthMode('login')" class="py-2 rounded-xl bg-amber-500 text-slate-950 transition">
+            Já tenho cadastro
+          </button>
+          <button type="button" id="res-mode-register-btn" onclick="setResidentAuthMode('register')" class="py-2 rounded-xl text-slate-300 hover:text-white transition">
+            Criar cadastro
+          </button>
+        </div>
+
+        <!-- FORMULÁRIO DE LOGIN DO MORADOR (CPF + SENHA) -->
+        <form id="res-form-login" onsubmit="loginResidentWithPassword(event)" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">CPF do Morador</label>
+            <input type="text" id="inline-res-cpf" required placeholder="000.000.000-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Senha</label>
+            <input type="password" id="inline-res-pass" required placeholder="Digite sua senha" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm">
+            Entrar na Minha Carteira
+          </button>
+          <p class="text-center text-[11px] text-slate-400">
+            Ainda não tem acesso?
+            <button type="button" onclick="setResidentAuthMode('register')" class="text-amber-400 font-bold underline">Fazer cadastro agora</button>
+          </p>
+        </form>
+
+        <!-- FORMULÁRIO DE CADASTRO DO MORADOR (CPF + SENHA + NOME + WHATSAPP) -->
+        <form id="res-form-register" onsubmit="registerResidentAccount(event)" class="hidden space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">CPF do Morador</label>
+            <input type="text" id="reg-res-cpf" required placeholder="000.000.000-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Nome Completo</label>
+            <input type="text" id="reg-res-name" required placeholder="Seu nome completo" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">WhatsApp com DDD</label>
+            <input type="text" id="reg-res-phone" required placeholder="11999999999" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Crie sua Senha</label>
+            <input type="password" id="reg-res-pass" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm">
+            Concluir Cadastro e Entrar
+          </button>
+        </form>
+      </div>
+
+      <!-- CARTEIRA ATIVA DO MORADOR -->
+      <div id="res-dashboard-box" class="hidden space-y-6">
       <!-- CARTÃO DE SALDO DO MORADOR -->
       <div class="glass-card rounded-3xl p-5 sm:p-6 relative overflow-hidden">
         <div class="absolute -right-12 -top-12 w-44 h-44 rounded-full bg-amber-500/10 blur-2xl pointer-events-none"></div>
@@ -192,57 +254,101 @@
         <h3 class="font-extrabold text-base text-white">🎟️ Meus Vouchers Resgatados</h3>
         <div id="res-vouchers-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </div>
+      </div>
     </section>
 
     <!-- ========================================================= -->
     <!-- 2. PORTAL DA LOJA / BALCÃO                                -->
     <!-- ========================================================= -->
     <section id="view-loja" class="hidden space-y-6">
-      <!-- LOGIN DA LOJA -->
+      <!-- LOGIN / CADASTRO DA LOJA -->
       <div id="store-login-box" class="max-w-md mx-auto glass-card rounded-3xl p-6 space-y-4">
         <div class="text-center space-y-1">
-          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold">Portal Lojista</span>
-          <h2 class="text-xl font-black text-white">Acesso ao Balcão / Caixa</h2>
-          <p class="text-xs text-slate-400">Entre com o código e a senha exclusiva da sua loja</p>
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-bold">Portal Loja / Balcão</span>
+          <h2 id="store-auth-title" class="text-xl font-black text-white">Abrir Balcão da Loja</h2>
+          <p id="store-auth-subtitle" class="text-xs text-slate-400">Entre com seu código/CPF e senha ou cadastre sua loja</p>
         </div>
-        <form onsubmit="loginStorePortal(event)" class="space-y-3">
+
+        <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-2xl border border-white/10 text-xs font-extrabold">
+          <button type="button" id="store-mode-login-btn" onclick="setStoreAuthMode('login')" class="py-2 rounded-xl bg-amber-500 text-slate-950 transition">
+            Já tenho acesso
+          </button>
+          <button type="button" id="store-mode-register-btn" onclick="setStoreAuthMode('register')" class="py-2 rounded-xl text-slate-300 hover:text-white transition">
+            Cadastrar loja
+          </button>
+        </div>
+
+        <form id="store-form-login" onsubmit="loginStorePortal(event)" class="space-y-3 text-xs">
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Código da Loja</label>
-            <input type="text" id="login-store-code" required placeholder="Ex: LOJA-VP01" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm uppercase" />
+            <label class="block font-bold text-slate-300 mb-1">Código da Loja ou CPF do Responsável</label>
+            <input type="text" id="login-store-code" required placeholder="Ex: LOJA-VP01 ou CPF" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Senha Exclusiva</label>
+            <label class="block font-bold text-slate-300 mb-1">Senha da Loja</label>
             <input type="password" id="login-store-pass" required placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
           </div>
           <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm">
-            Entrar no Balcão
+            Acessar Balcão
+          </button>
+          <p class="text-center text-[11px] text-slate-400">
+            Ainda não cadastrou sua loja?
+            <button type="button" onclick="setStoreAuthMode('register')" class="text-amber-400 font-bold underline">Fazer cadastro da loja</button>
+          </p>
+        </form>
+
+        <form id="store-form-register" onsubmit="registerStoreAccount(event)" class="hidden space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Nome da Loja</label>
+            <input type="text" id="reg-store-name" required placeholder="Ex: Mercado do Bairro" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">CPF do Responsável</label>
+              <input type="text" id="reg-store-cpf" required placeholder="000.000.000-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">WhatsApp com DDD</label>
+              <input type="text" id="reg-store-phone" required placeholder="11999999999" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">Ramo de Atividade</label>
+              <select id="reg-store-category" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white business-sector-select"></select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">Crie sua Senha</label>
+              <input type="password" id="reg-store-pass" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm">
+            Cadastrar Loja e Abrir Balcão
           </button>
         </form>
       </div>
 
-      <!-- PAINEL ATIVO DA LOJA -->
+      <!-- DASHBOARD DA LOJA -->
       <div id="store-dashboard-box" class="hidden space-y-6">
         <div class="glass-card rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex items-center gap-3.5">
-            <img id="store-dash-photo" src="" alt="Foto da Loja" class="w-14 h-14 rounded-2xl object-cover border border-white/15 bg-slate-900" />
+            <img id="store-dash-photo" src="" alt="Loja" onerror="this.src=fallbackPhotoUrl" class="w-14 h-14 rounded-2xl object-cover border border-white/15 bg-slate-900" />
             <div>
               <div class="flex items-center gap-2">
                 <h2 id="store-dash-name" class="text-lg font-black text-white">Loja</h2>
-                <span id="store-dash-code" class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-extrabold">CODE</span>
+                <span id="store-dash-code" class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-extrabold">LOJA</span>
               </div>
-              <p id="store-dash-meta" class="text-xs text-slate-400 mt-0.5">Comissão • Compra mínima</p>
+              <p id="store-dash-meta" class="text-xs text-slate-400 mt-0.5">Carregando...</p>
             </div>
           </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="openCurrentStoreStandQr()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/30 text-amber-300 font-bold text-xs">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openStoreRechargeModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs">
+              ➕ Recarga Pré-Paga
+            </button>
+            <button type="button" onclick="openCurrentStoreStandQr()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 font-bold text-xs">
               🖨️ Plaquinha QR
             </button>
             <button type="button" onclick="openModal('modal-store-photo')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs">
-              📸 Foto da Loja
-            </button>
-            <button type="button" onclick="openStoreRechargeModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 font-bold text-xs">
-              ➕ Recarga Pré-Paga
+              📸 Foto
             </button>
             <button type="button" onclick="logoutStorePortal()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-300 font-bold text-xs">
               Sair
@@ -250,48 +356,50 @@
           </div>
         </div>
 
-        <!-- SALDO PRÉ-PAGO E RECARGAS PENDENTES DA LOJA -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="glass-card rounded-2xl p-4">
             <p class="text-xs text-slate-400">Saldo Pré-Pago Disponível</p>
             <p id="store-dash-balance" class="text-2xl font-black text-emerald-400 mt-1">R$ 0,00</p>
+            <p id="store-dash-pending-recharge" class="text-[11px] text-amber-300 mt-1">Nenhuma recarga aguardando ADM</p>
           </div>
           <div class="glass-card rounded-2xl p-4">
-            <p class="text-xs text-slate-400">Vendas Pontuadas na Loja</p>
+            <p class="text-xs text-slate-400">Vendas Pontuadas</p>
             <p id="store-dash-sales-total" class="text-xl font-extrabold text-white mt-1">R$ 0,00</p>
           </div>
-          <div class="glass-card rounded-2xl p-4">
-            <p class="text-xs text-slate-400">Status das Recargas Pix</p>
-            <p id="store-dash-pending-recharge" class="text-xs font-bold text-amber-300 mt-2">Nenhuma recarga aguardando ADM</p>
+          <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <p class="text-xs text-slate-400">Pedidos dos Moradores</p>
+              <p id="store-pending-count" class="text-2xl font-black text-amber-400 mt-1">0</p>
+            </div>
+            <span class="text-2xl">🔔</span>
           </div>
         </div>
 
-        <!-- FILA DE AUTORIZAÇÕES PENDENTES DOS MORADORES (VIA PLAQUINHA QR) -->
-        <div class="glass-card rounded-3xl p-5 border border-amber-500/25 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="font-extrabold text-base text-amber-300">🔔 Solicitações Pendentes dos Moradores (Plaquinha QR)</h3>
-            <span id="store-pending-count" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-black">0</span>
-          </div>
+        <!-- SOLICITAÇÕES PENDENTES DOS MORADORES -->
+        <div class="glass-card rounded-3xl p-5 space-y-3">
+          <h3 class="font-extrabold text-base text-white">🔔 Solicitações Pendentes dos Moradores</h3>
           <div id="store-pending-requests-list" class="space-y-2.5"></div>
         </div>
 
-        <!-- LANÇAMENTO DIRETO NO BALCÃO (ALTERNATIVA POR CPF) -->
+        <!-- LANÇAMENTO DIRETO NO CAIXA -->
         <div class="glass-card rounded-3xl p-5 space-y-4">
-          <h3 class="font-extrabold text-base text-white">💳 Lançar Pontos Direto no Caixa (CPF do Morador)</h3>
-          <form onsubmit="processStoreSale(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+          <h3 class="font-extrabold text-base text-white">🧾 Lançar Compra Direto no Balcão (CPF do Morador)</h3>
+          <form onsubmit="processStoreSale(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
               <label class="block text-xs font-bold text-slate-300 mb-1">CPF do Morador</label>
               <input type="text" id="pos-customer-cpf" required placeholder="000.000.000-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-300 mb-1">Valor da Compra (R$)</label>
-              <input type="number" id="pos-sale-amount" step="0.01" min="1" required oninput="previewPosCalculation()" placeholder="50,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+              <input type="number" id="pos-sale-amount" step="0.01" min="1" required oninput="previewPosCalculation()" placeholder="Ex: 50,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm font-bold" />
             </div>
-            <button type="submit" class="py-2.5 px-4 rounded-xl gold-gradient text-slate-950 font-black text-sm">
-              Confirmar e Pontuar
-            </button>
+            <div class="flex items-end">
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl gold-gradient text-slate-950 font-black text-sm">
+                Pontuar Compra
+              </button>
+            </div>
           </form>
-          <p id="pos-preview-text" class="text-xs text-slate-400">Informe o valor para visualizar os pontos e o débito no saldo pré-pago.</p>
+          <p id="pos-preview-text" class="text-xs text-amber-300 font-bold">Informe o valor para visualizar os pontos e o débito no saldo pré-pago.</p>
         </div>
       </div>
     </section>
@@ -1117,32 +1225,60 @@
     };
 
     let state = loadState();
-    let activeResidentId = state.residents[0]?.id || null;
+    let activeResidentId = null;
     let activeStoreId = null;
     let activePartnerId = null;
     let adminUnlocked = false;
     let currentRoleView = 'morador';
     let userManuallySwitchedRole = false;
+    let isolatedPortalLinkActive = false;
     let selectedCategoryFilter = 'all';
     let currentStandModalStoreId = null;
     let pendingAdminAction = null;
+    let pendingScannedStoreId = null;
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return {
-            ...defaultState,
-            ...parsed,
-            config: { ...defaultState.config, ...(parsed.config || {}) },
-            financials: { ...defaultState.financials, ...(parsed.financials || {}) },
-            purchaseRequests: parsed.purchaseRequests || [],
-            rechargeRequests: parsed.rechargeRequests || []
-          };
-        }
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(defaultState));
+    function applyPortalNavVisibility() {
+      const nav = document.getElementById('role-switcher-nav');
+      if (!nav) return;
+      nav.classList.toggle('hidden', isolatedPortalLinkActive);
+    }
+
+    function setResidentAuthMode(mode) {
+      const isLogin = mode !== 'register';
+      document.getElementById('res-form-login').classList.toggle('hidden', !isLogin);
+      document.getElementById('res-form-register').classList.toggle('hidden', isLogin);
+      document.getElementById('res-auth-title').textContent = isLogin ? 'Entrar na Carteira de Pontos' : 'Criar Cadastro de Morador';
+      document.getElementById('res-auth-subtitle').textContent = isLogin
+        ? 'Acesse com seu CPF e senha ou faça seu cadastro gratuito'
+        : 'Preencha CPF, nome, WhatsApp e senha para criar sua carteira';
+
+      const loginBtn = document.getElementById('res-mode-login-btn');
+      const regBtn = document.getElementById('res-mode-register-btn');
+      loginBtn.className = isLogin
+        ? 'py-2 rounded-xl bg-amber-500 text-slate-950 transition'
+        : 'py-2 rounded-xl text-slate-300 hover:text-white transition';
+      regBtn.className = !isLogin
+        ? 'py-2 rounded-xl bg-amber-500 text-slate-950 transition'
+        : 'py-2 rounded-xl text-slate-300 hover:text-white transition';
+    }
+
+    function setStoreAuthMode(mode) {
+      const isLogin = mode !== 'register';
+      document.getElementById('store-form-login').classList.toggle('hidden', !isLogin);
+      document.getElementById('store-form-register').classList.toggle('hidden', isLogin);
+      document.getElementById('store-auth-title').textContent = isLogin ? 'Abrir Balcão da Loja' : 'Cadastrar Nova Loja';
+      document.getElementById('store-auth-subtitle').textContent = isLogin
+        ? 'Entre com seu código/CPF e senha ou cadastre sua loja'
+        : 'Cadastre os dados da loja, CPF, WhatsApp e senha de acesso';
+
+      const loginBtn = document.getElementById('store-mode-login-btn');
+      const regBtn = document.getElementById('store-mode-register-btn');
+      loginBtn.className = isLogin
+        ? 'py-2 rounded-xl bg-amber-500 text-slate-950 transition'
+        : 'py-2 rounded-xl text-slate-300 hover:text-white transition';
+      regBtn.className = !isLogin
+        ? 'py-2 rounded-xl bg-amber-500 text-slate-950 transition'
+        : 'py-2 rounded-xl text-slate-300 hover:text-white transition';
     }
 
     function saveState() {
@@ -1310,7 +1446,11 @@
     }
 
     function switchRole(role, fromUserClick = true) {
-      if (fromUserClick) userManuallySwitchedRole = true;
+      if (fromUserClick) {
+        userManuallySwitchedRole = true;
+        isolatedPortalLinkActive = false;
+      }
+      applyPortalNavVisibility();
       currentRoleView = role;
       ['morador', 'loja', 'parceiro', 'admin'].forEach(r => {
         const view = document.getElementById(`view-${r}`);
@@ -1332,30 +1472,55 @@
     // =========================================================
     function checkUrlHash() {
       const hash = (window.location.hash || '').trim().toLowerCase();
-      if (!hash) return;
+      if (!hash) {
+        isolatedPortalLinkActive = false;
+        applyPortalNavVisibility();
+        return;
+      }
 
       if (hash === '#loja' || hash === '#balcao') {
+        isolatedPortalLinkActive = true;
+        applyPortalNavVisibility();
+        activeStoreId = null;
+        setStoreAuthMode('login');
         switchRole('loja', false);
         return;
       }
       if (hash === '#parceiro' || hash === '#parceiros') {
+        isolatedPortalLinkActive = true;
+        applyPortalNavVisibility();
+        activePartnerId = null;
         switchRole('parceiro', false);
         return;
       }
       if (hash === '#admin' || hash === '#adm') {
+        isolatedPortalLinkActive = true;
+        applyPortalNavVisibility();
+        adminUnlocked = false;
         switchRole('admin', false);
         return;
       }
       if (hash === '#morador') {
+        isolatedPortalLinkActive = true;
+        applyPortalNavVisibility();
+        activeResidentId = null;
+        setResidentAuthMode('login');
         switchRole('morador', false);
         return;
       }
       if (hash.startsWith('#comprar=')) {
+        isolatedPortalLinkActive = true;
+        applyPortalNavVisibility();
         const code = decodeURIComponent((window.location.hash || '').replace(/^#comprar=/i, '')).trim().toUpperCase();
         const st = state.stores.find(s => s.code.toUpperCase() === code && !s.banned);
         if (st) {
           switchRole('morador', false);
-          activateScannedStore(st.id);
+          if (activeResidentId) {
+            activateScannedStore(st.id);
+          } else {
+            pendingScannedStoreId = st.id;
+            setResidentAuthMode('login');
+          }
         }
       }
     }
@@ -1460,9 +1625,19 @@
     }
 
     function renderResidentView() {
-      const res = state.residents.find(r => r.id === activeResidentId) || state.residents[0];
-      if (!res) return;
-      activeResidentId = res.id;
+      const loginBox = document.getElementById('res-login-box');
+      const dashBox = document.getElementById('res-dashboard-box');
+      const res = activeResidentId ? state.residents.find(r => r.id === activeResidentId) : null;
+
+      if (!res) {
+        activeResidentId = null;
+        if (loginBox) loginBox.classList.remove('hidden');
+        if (dashBox) dashBox.classList.add('hidden');
+        return;
+      }
+
+      if (loginBox) loginBox.classList.add('hidden');
+      if (dashBox) dashBox.classList.remove('hidden');
 
       const isBanned = !!res.banned;
       const initials = res.name.split(' ').slice(0, 2).map(p => p[0] || '').join('').toUpperCase() || 'VP';
@@ -1627,7 +1802,66 @@
       const digits = rawCpf.replace(/\D/g, '');
       const name = document.getElementById('res-login-name').value.trim();
       const phone = document.getElementById('res-login-phone').value.trim();
+      completeResidentAccess(digits, name, phone, '', 'modal-resident-login');
+    }
 
+    function loginResidentWithPassword(e) {
+      e.preventDefault();
+      const digits = document.getElementById('inline-res-cpf').value.replace(/\D/g, '');
+      const pass = document.getElementById('inline-res-pass').value.trim();
+      if (digits.length < 11) {
+        showToast('Informe um CPF válido com 11 dígitos.', 'error');
+        return;
+      }
+      const found = state.residents.find(r => r.cpf.replace(/\D/g, '') === digits);
+      if (!found) {
+        showToast('CPF não encontrado. Clique em "Criar cadastro" para cadastrar.', 'error');
+        return;
+      }
+      if (found.banned) {
+        showToast('Este CPF está banido do Clube. Procure a ADM.', 'error');
+        return;
+      }
+      const expectedPass = String(found.password || '1234');
+      if (pass !== expectedPass) {
+        showToast('Senha incorreta para este CPF.', 'error');
+        return;
+      }
+      activeResidentId = found.id;
+      renderAll();
+      if (pendingScannedStoreId) {
+        const targetStore = pendingScannedStoreId;
+        pendingScannedStoreId = null;
+        activateScannedStore(targetStore);
+      }
+      showToast(`Bem-vindo(a), ${found.name}!`);
+    }
+
+    function registerResidentAccount(e) {
+      e.preventDefault();
+      const digits = document.getElementById('reg-res-cpf').value.replace(/\D/g, '');
+      const name = document.getElementById('reg-res-name').value.trim();
+      const phone = document.getElementById('reg-res-phone').value.trim();
+      const pass = document.getElementById('reg-res-pass').value.trim();
+      if (digits.length < 11) {
+        showToast('Informe um CPF válido com 11 dígitos.', 'error');
+        return;
+      }
+      const existing = state.residents.find(r => r.cpf.replace(/\D/g, '') === digits);
+      if (existing) {
+        showToast('Este CPF já possui cadastro. Use a aba "Já tenho cadastro".', 'error');
+        setResidentAuthMode('login');
+        document.getElementById('inline-res-cpf').value = existing.cpf;
+        return;
+      }
+      if (pass.length < 4) {
+        showToast('Crie uma senha com pelo menos 4 caracteres.', 'error');
+        return;
+      }
+      completeResidentAccess(digits, name, phone, pass, null);
+    }
+
+    function completeResidentAccess(digits, name, phone, password = '', modalIdToClose = null) {
       if (digits.length < 11) {
         showToast('Informe um CPF válido com 11 dígitos.', 'error');
         return;
@@ -1640,8 +1874,13 @@
           return;
         }
         activeResidentId = found.id;
-        closeModal('modal-resident-login');
+        if (modalIdToClose) closeModal(modalIdToClose);
         renderAll();
+        if (pendingScannedStoreId) {
+          const targetStore = pendingScannedStoreId;
+          pendingScannedStoreId = null;
+          activateScannedStore(targetStore);
+        }
         showToast(`Bem-vindo(a) de volta, ${found.name}!`);
         return;
       }
@@ -1657,6 +1896,7 @@
         name,
         cpf: formattedCpf,
         phone,
+        password: password || '1234',
         pointsBalance: 0,
         totalEarnedPts: 0,
         banned: false
@@ -1664,8 +1904,13 @@
       state.residents.unshift(newRes);
       activeResidentId = newRes.id;
       saveState();
-      closeModal('modal-resident-login');
+      if (modalIdToClose) closeModal(modalIdToClose);
       renderAll();
+      if (pendingScannedStoreId) {
+        const targetStore = pendingScannedStoreId;
+        pendingScannedStoreId = null;
+        activateScannedStore(targetStore);
+      }
       showToast('Carteira criada com sucesso!');
     }
 
@@ -1674,11 +1919,16 @@
     // =========================================================
     function loginStorePortal(e) {
       e.preventDefault();
-      const code = document.getElementById('login-store-code').value.trim().toUpperCase();
+      const rawCode = document.getElementById('login-store-code').value.trim();
+      const codeUpper = rawCode.toUpperCase();
+      const cpfDigits = rawCode.replace(/\D/g, '');
       const pass = document.getElementById('login-store-pass').value.trim();
-      const st = state.stores.find(s => s.code.toUpperCase() === code && String(s.password) === pass);
-      if (!st) {
-        showToast('Código ou senha da loja inválidos.', 'error');
+      const st = state.stores.find(s =>
+        s.code.toUpperCase() === codeUpper ||
+        (cpfDigits.length >= 11 && String(s.cpf || '').replace(/\D/g, '') === cpfDigits)
+      );
+      if (!st || String(st.password) !== pass) {
+        showToast('Código/CPF ou senha da loja inválidos.', 'error');
         return;
       }
       if (st.banned) {
@@ -1688,6 +1938,48 @@
       activeStoreId = st.id;
       renderStoreView();
       showToast(`Balcão aberto: ${st.name}`);
+    }
+
+    function registerStoreAccount(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-store-name').value.trim();
+      const cpfDigits = document.getElementById('reg-store-cpf').value.replace(/\D/g, '');
+      const phone = document.getElementById('reg-store-phone').value.trim();
+      const category = document.getElementById('reg-store-category').value || 'mercado';
+      const pass = document.getElementById('reg-store-pass').value.trim();
+
+      if (cpfDigits.length < 11) {
+        showToast('Informe um CPF válido com 11 dígitos.', 'error');
+        return;
+      }
+      if (pass.length < 4) {
+        showToast('Crie uma senha com pelo menos 4 caracteres.', 'error');
+        return;
+      }
+
+      const formattedCpf = cpfDigits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+      const nextNum = String(state.stores.length + 1).padStart(2, '0');
+      const newStore = {
+        id: 'st-' + Date.now(),
+        code: `LOJA-VP${nextNum}`,
+        cpf: formattedCpf,
+        password: pass,
+        name,
+        category,
+        commissionPct: 10,
+        minPurchaseBrl: 10,
+        prepaidBalanceBrl: 0,
+        totalSalesBrl: 0,
+        whatsapp: phone,
+        photo: '',
+        banned: false
+      };
+
+      state.stores.push(newStore);
+      activeStoreId = newStore.id;
+      saveState();
+      renderAll();
+      showToast(`Loja ${name} cadastrada! Código de acesso: ${newStore.code}`);
     }
 
     function logoutStorePortal() {
