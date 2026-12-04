@@ -1388,8 +1388,7 @@
         }
       } catch (e) {}
     }
-
-    async function syncToCloudIfAvailable() {
+    async function syncToCloudIfAvailable(options = {}) {
       try {
         await fetch('/api/state', {
           method: 'POST',
@@ -1399,6 +1398,7 @@
             name: 'Clube Vila Princesa Isabel e Vila Solange',
             region: 'Rede Dllux • Guaianases',
             sigla: 'VP',
+            reset: !!options.reset,
             state
           })
         });
@@ -3050,11 +3050,11 @@
         state = JSON.parse(JSON.stringify(defaultState));
         state.config.adminPin = currentPin;
         state.config.dlluxPixKey = currentPix;
-        activeResidentId = state.residents[0]?.id || null;
+        activeResidentId = null;
         activeStoreId = null;
         activePartnerId = null;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        saveState();
+        syncToCloudIfAvailable({ reset: true });
         cancelResetRegistrations();
         closeModal('modal-admin-settings');
         renderAll();
