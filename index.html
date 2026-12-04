@@ -2410,13 +2410,17 @@
       s.sector = document.getElementById('edit-store-sector').value || SECTORS[0];
       s.photo = document.getElementById('edit-store-photo').value.trim();
       s.code = document.getElementById('edit-store-code').value.trim().toUpperCase();
-      s.password = document.getElementById('edit-store-pass').value.trim();
+      const newStorePass = document.getElementById('edit-store-pass').value.trim();
+      if (newStorePass) {
+        s.password = newStorePass;
+        s.pin = newStorePass;
+      }
       s.cashbackPercent = Number(document.getElementById('edit-store-pct').value || 10);
       s.prepaidBalanceBrl = Number(document.getElementById('edit-store-prepaid').value || 0);
-      saveState();
+      saveState({ force: true });
       closeModal('modal-edit-store');
       renderAdminView();
-      showToast('Dados da loja atualizados!');
+      showToast('Dados e senha da loja salvos!');
     }
 
     function adminTogglePauseStore(id) {
@@ -2469,13 +2473,17 @@
       p.whatsapp = document.getElementById('edit-partner-whatsapp').value.trim();
       p.sector = document.getElementById('edit-partner-sector').value || SECTORS[0];
       p.code = document.getElementById('edit-partner-code').value.trim().toUpperCase();
-      p.password = document.getElementById('edit-partner-pass').value.trim();
+      const newPartnerPass = document.getElementById('edit-partner-pass').value.trim();
+      if (newPartnerPass) {
+        p.password = newPartnerPass;
+        p.pin = newPartnerPass;
+      }
       p.pixKey = document.getElementById('edit-partner-pix').value.trim();
       p.receivableBrl = Number(document.getElementById('edit-partner-receivable').value || 0);
-      saveState();
+      saveState({ force: true });
       closeModal('modal-edit-partner');
       renderAdminView();
-      showToast('Dados do parceiro atualizados!');
+      showToast('Dados e senha do parceiro salvos!');
     }
 
     function adminTogglePausePartner(id) {
@@ -2524,13 +2532,17 @@
       r.name = document.getElementById('edit-res-name').value.trim();
       r.cpf = document.getElementById('edit-res-cpf').value.trim();
       r.phone = document.getElementById('edit-res-phone').value.trim();
-      r.password = document.getElementById('edit-res-pass').value.trim();
+      const newResPass = document.getElementById('edit-res-pass').value.trim();
+      if (newResPass) {
+        r.password = newResPass;
+        r.pin = newResPass;
+      }
       r.pointsBalance = Number(document.getElementById('edit-res-points').value || 0);
       r.secretAnswer = document.getElementById('edit-res-secret').value.trim();
-      saveState();
+      saveState({ force: true });
       closeModal('modal-edit-resident');
       renderAdminView();
-      showToast('Cadastro do morador atualizado!');
+      showToast('Cadastro e senha do morador salvos!');
     }
 
     function adminTogglePauseResident(id) {
@@ -2583,12 +2595,15 @@
 
     function saveAdminConfig(e) {
       e.preventDefault();
-      state.config.adminPin = document.getElementById('cfg-admin-pin').value.trim();
+      const nextPin = document.getElementById('cfg-admin-pin').value.trim();
+      if (nextPin) {
+        state.config.adminPin = nextPin;
+      }
       state.config.adminFeePercent = Number(document.getElementById('cfg-admin-fee').value ?? 25);
-      saveState();
+      saveState({ force: true });
       closeModal('modal-admin-config');
       renderAdminView();
-      showToast('Configurações salvas!');
+      showToast('PIN e configurações salvos!');
     }
 
     function downloadJsonBackup() {
