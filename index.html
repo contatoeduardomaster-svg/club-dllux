@@ -1428,14 +1428,1109 @@
     };
 
     function loadState() {
-// ... existing code ... -->
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return {
+          config: parsed.config || defaultState.config,
+          financials: parsed.financials || defaultState.financials,
+          residents: Array.isArray(parsed.residents) ? parsed.residents : defaultState.residents,
+          stores: Array.isArray(parsed.stores) ? parsed.stores : defaultState.stores,
+          partners: Array.isArray(parsed.partners) ? parsed.partners : defaultState.partners,
+          rewards: Array.isArray(parsed.rewards) ? parsed.rewards : defaultState.rewards,
           vouchers: Array.isArray(parsed.vouchers) ? parsed.vouchers : defaultState.vouchers,
           purchaseRequests: Array.isArray(parsed.purchaseRequests) ? parsed.purchaseRequests : defaultState.purchaseRequests,
           rechargeRequests: Array.isArray(parsed.rechargeRequests) ? parsed.rechargeRequests : defaultState.rechargeRequests,
           pushNotifications: Array.isArray(parsed.pushNotifications) ? parsed.pushNotifications : []
         };
       } catch (e) {
-// ... existing code ... -->
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    let state = loadState();
+    let currentRoleView = 'morador';
+    let activeResidentId = null;
+    let activeStoreId = null;
+    let activePartnerId = null;
+    let pendingScannedStoreId = null;
+    let selectedCategoryFilter = 'all';
+    let pendingAdminAction = null;
+    let isolatedPortalLinkActive = false;
+    let userManuallySwitchedRole = false;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      syncToCloudIfAvailable();
+    }
+
+    async function syncToCloudIfAvailable(options = {}) {
+      try {
+        await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: options.reset ? 'reset' : 'save',
+            reset: !!options.reset,
+            id: 'clube-vp-solange',
+            name: 'Clube Vila Princesa Isabel e Vila Solange',
+            region: 'Rede Dllux • Guaianases',
+            sigla: 'VP',
+            state
+          })
+        });
+      } catch (e) {}
+    }
+
+    async function loadFromCloudIfAvailable() {
+      try {
+        const res = await fetch('/api/state', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const row = data && Array.isArray(data.rows)
+          ? data.rows.find(r => r.id === 'clube-vp-solange')
+          : null;
+        if (row && row.state_json) {
+          const cloud = JSON.parse(row.state_json);
+          state = {
+            ...state,
+            ...cloud,
+            config: { ...state.config, ...(cloud.config || {}) },
+            financials: { ...state.financials, ...(cloud.financials || {}) },
+            residents: Array.isArray(cloud.residents) ? cloud.residents : state.residents,
+            stores: Array.isArray(cloud.stores) ? cloud.stores : state.stores,
+            partners: Array.isArray(cloud.partners) ? cloud.partners : state.partners,
+            rewards: Array.isArray(cloud.rewards) ? cloud.rewards : state.rewards,
+            vouchers: Array.isArray(cloud.vouchers) ? cloud.vouchers : state.vouchers,
+            purchaseRequests: Array.isArray(cloud.purchaseRequests) ? cloud.purchaseRequests : state.purchaseRequests,
+            rechargeRequests: Array.isArray(cloud.rechargeRequests) ? cloud.rechargeRequests : state.rechargeRequests,
+            pushNotifications: Array.isArray(cloud.pushNotifications) ? cloud.pushNotifications : (state.pushNotifications || [])
+          };
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (e) {}
+          renderAll();
+        }
+      } catch (e) {}
+    }
+
+    function resolvePortalTargetFromHash() {
+      const rawHash = decodeURIComponent(String(window.location.hash || '').replace(/^#/, '').trim()).toLowerCase();
+      const searchParams = new URLSearchParams(window.location.search || '');
+      const queryPerfil = String(searchParams.get('perfil') || searchParams.get('role') || '').trim().toLowerCase();
+      const token = rawHash || queryPerfil;
+
+      if (!token) return null;
+
+      if (token.startsWith('comprar=')) {
+        const storeCode = decodeURIComponent(String(window.location.hash || '').replace(/^#comprar=/i, '')).trim().toUpperCase();
+        return { role: 'morador', storeCode };
+      }
+
+      const normalized = token.replace(/^perfil=/, '').replace(/^role=/, '').split('&')[0].trim();
+      if (normalized === 'admin' || normalized === 'adm' || normalized === 'master') {
+        return { role: 'admin', storeCode: '' };
+      }
+      if (normalized === 'loja' || normalized === 'balcao' || normalized === 'store') {
+        return { role: 'loja', storeCode: '' };
+      }
+      if (normalized === 'parceiro' || normalized === 'partner') {
+        return { role: 'parceiro', storeCode: '' };
+      }
+      if (normalized === 'morador' || normalized === 'cliente' || normalized === 'resident') {
+        return { role: 'morador', storeCode: '' };
+      }
+      return null;
+    }
+
+    function updateRoleSwitcherVisibility() {
+      const nav = document.getElementById('role-switcher-nav');
+      if (!nav) return;
+      if (isolatedPortalLinkActive) {
+        nav.classList.add('hidden');
+      } else {
+        nav.classList.remove('hidden');
+      }
+    }
+
+    function setRoleView(role, isIsolated = false) {
+      const validRoles = ['morador', 'loja', 'parceiro', 'admin'];
+      const targetRole = validRoles.includes(role) ? role : 'morador';
+      currentRoleView = targetRole;
+      isolatedPortalLinkActive = !!isIsolated;
+      updateRoleSwitcherVisibility();
+
+      validRoles.forEach(r => {
+        const viewEl = document.getElementById('view-' + r);
+        const tabEl = document.getElementById('tab-' + r);
+        if (viewEl) {
+          if (r === targetRole) {
+            viewEl.classList.remove('hidden');
+          } else {
+            viewEl.classList.add('hidden');
+          }
+        }
+        if (tabEl) {
+          if (r === targetRole) {
+            tabEl.classList.add('bg-amber-500', 'text-slate-950');
+            tabEl.classList.remove('text-slate-300');
+          } else {
+            tabEl.classList.remove('bg-amber-500', 'text-slate-950');
+            tabEl.classList.add('text-slate-300');
+          }
+        }
+      });
+
+      renderAll();
+    }
+
+    function switchRole(role) {
+      userManuallySwitchedRole = true;
+      setRoleView(role, false);
+    }
+
+    function checkUrlHash() {
+      const target = resolvePortalTargetFromHash();
+      if (!target) {
+        if (!userManuallySwitchedRole) {
+          setRoleView('morador', false);
+        }
+        return;
+      }
+
+      if (target.role === 'morador' && target.storeCode) {
+        const foundStore = state.stores.find(s => String(s.code || '').toUpperCase() === target.storeCode && !s.banned);
+        if (foundStore) {
+          pendingScannedStoreId = foundStore.id;
+        }
+      }
+
+      setRoleView(target.role, true);
+    }
+
+    // =========================================================
+    // 1. PORTAL DO MORADOR (LOGIN, CADASTRO, CARTEIRA E VITRINE)
+    // =========================================================
+    function setResidentAuthMode(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('res-form-login').classList.toggle('hidden', !isLogin);
+      document.getElementById('res-form-register').classList.toggle('hidden', isLogin);
+      const btnLogin = document.getElementById('res-mode-login-btn');
+      const btnReg = document.getElementById('res-mode-register-btn');
+      if (isLogin) {
+        btnLogin.className = 'py-2 rounded-xl bg-amber-500 text-slate-950 transition';
+        btnReg.className = 'py-2 rounded-xl text-slate-300 hover:text-white transition';
+        document.getElementById('res-auth-title').textContent = 'Entrar na Carteira de Pontos';
+        document.getElementById('res-auth-subtitle').textContent = 'Acesse com seu CPF e senha ou faça seu cadastro gratuito';
+      } else {
+        btnReg.className = 'py-2 rounded-xl bg-amber-500 text-slate-950 transition';
+        btnLogin.className = 'py-2 rounded-xl text-slate-300 hover:text-white transition';
+        document.getElementById('res-auth-title').textContent = 'Criar Carteira do Morador';
+        document.getElementById('res-auth-subtitle').textContent = 'Cadastre-se grátis para acumular pontos e trocar por prêmios';
+      }
+    }
+
+    function loginResidentWithPassword(e) {
+      e.preventDefault();
+      const cpfClean = String(document.getElementById('inline-res-cpf').value || '').replace(/\D/g, '');
+      const pass = String(document.getElementById('inline-res-pass').value || '').trim();
+      const res = state.residents.find(r => String(r.cpf || '').replace(/\D/g, '') === cpfClean);
+      if (!res) {
+        showToast('CPF não encontrado. Crie seu cadastro gratuito!', 'error');
+        return;
+      }
+      if (res.banned) {
+        showToast('Este cadastro está suspenso. Procure a administração.', 'error');
+        return;
+      }
+      const expectedPass = String(res.password || res.pin || '1234');
+      if (pass !== expectedPass) {
+        showToast('Senha incorreta!', 'error');
+        return;
+      }
+      activeResidentId = res.id;
+      document.getElementById('inline-res-pass').value = '';
+      renderResidentView();
+      showToast(`Bem-vindo(a), ${res.name}!`);
+    }
+
+    function registerResidentAccount(e) {
+      e.preventDefault();
+      const cpfRaw = document.getElementById('reg-res-cpf').value.trim();
+      const cpfClean = cpfRaw.replace(/\D/g, '');
+      const name = document.getElementById('reg-res-name').value.trim();
+      const phone = document.getElementById('reg-res-phone').value.trim();
+      const password = document.getElementById('reg-res-pass').value.trim();
+
+      if (cpfClean.length !== 11) {
+        showToast('Informe um CPF válido com 11 números.', 'error');
+        return;
+      }
+      if (state.residents.some(r => String(r.cpf || '').replace(/\D/g, '') === cpfClean)) {
+        showToast('Este CPF já possui cadastro! Faça login na aba ao lado.', 'error');
+        setResidentAuthMode('login');
+        document.getElementById('inline-res-cpf').value = cpfRaw;
+        return;
+      }
+
+      const newRes = {
+        id: 'res-' + Date.now(),
+        name,
+        cpf: cpfRaw,
+        phone,
+        password,
+        pointsBalance: 0,
+        totalEarnedPts: 0,
+        banned: false
+      };
+      state.residents.push(newRes);
+      activeResidentId = newRes.id;
+      saveState();
+      renderResidentView();
+      showToast('Cadastro concluído! Sua carteira já está ativa.');
+    }
+
+    function logoutResidentPortal() {
+      activeResidentId = null;
+      renderResidentView();
+      showToast('Você saiu da carteira do morador.');
+    }
+
+    function openResidentPasswordRecoveryModal() {
+      document.getElementById('rec-res-cpf').value = document.getElementById('inline-res-cpf').value || '';
+      document.getElementById('rec-res-last4').value = '';
+      document.getElementById('rec-res-new-pass').value = '';
+      openModal('modal-resident-recover');
+    }
+
+    function submitResidentPasswordRecovery(e) {
+      e.preventDefault();
+      const cpfClean = String(document.getElementById('rec-res-cpf').value || '').replace(/\D/g, '');
+      const last4 = String(document.getElementById('rec-res-last4').value || '').replace(/\D/g, '');
+      const newPass = String(document.getElementById('rec-res-new-pass').value || '').trim();
+
+      const res = state.residents.find(r => String(r.cpf || '').replace(/\D/g, '') === cpfClean);
+      if (!res) {
+        showToast('CPF não encontrado no cadastro.', 'error');
+        return;
+      }
+      const phoneDigits = String(res.phone || '').replace(/\D/g, '');
+      if (last4.length !== 4 || !phoneDigits.endsWith(last4)) {
+        showToast('Os 4 últimos números do WhatsApp não conferem.', 'error');
+        return;
+      }
+      res.password = newPass;
+      activeResidentId = res.id;
+      saveState();
+      closeModal('modal-resident-recover');
+      renderResidentView();
+      showToast('Nova senha salva com sucesso!');
+    }
+
+    function renderResidentView() {
+      const loginBox = document.getElementById('res-login-box');
+      const dashBox = document.getElementById('res-dashboard-box');
+      const res = state.residents.find(r => r.id === activeResidentId && !r.banned);
+
+      if (!res) {
+        activeResidentId = null;
+        if (loginBox) loginBox.classList.remove('hidden');
+        if (dashBox) dashBox.classList.add('hidden');
+        return;
+      }
+
+      if (loginBox) loginBox.classList.add('hidden');
+      if (dashBox) dashBox.classList.remove('hidden');
+
+      const initials = res.name.split(' ').slice(0, 2).map(p => p[0] || '').join('').toUpperCase() || 'VP';
+      document.getElementById('res-avatar').textContent = initials;
+      document.getElementById('res-name').textContent = res.name;
+      document.getElementById('res-cpf-label').textContent = `CPF: ${res.cpf} • WhatsApp: ${res.phone || '-'}`;
+      document.getElementById('res-points-balance').textContent = formatPts(res.pointsBalance);
+      document.getElementById('res-total-earned').textContent = `${formatPts(res.totalEarnedPts)} pts`;
+
+      const myVouchers = (state.vouchers || []).filter(v => v.residentId === res.id);
+      const activeVouchers = myVouchers.filter(v => v.status === 'active');
+      document.getElementById('res-active-vouchers-count').textContent = `${activeVouchers.length} voucher${activeVouchers.length === 1 ? '' : 's'}`;
+
+      const scanPrompt = document.getElementById('res-scan-prompt');
+      const lockedForm = document.getElementById('res-locked-purchase-form');
+      const scannedStore = state.stores.find(s => s.id === pendingScannedStoreId && !s.banned);
+      if (scannedStore) {
+        scanPrompt.classList.add('hidden');
+        lockedForm.classList.remove('hidden');
+        document.getElementById('res-purchase-store').value = scannedStore.id;
+        document.getElementById('res-locked-store-name').textContent = scannedStore.name;
+        document.getElementById('res-locked-store-min').textContent = `Compra mínima: ${formatBRL(scannedStore.minPurchaseBrl)}`;
+        previewResidentPurchasePts();
+      } else {
+        scanPrompt.classList.remove('hidden');
+        lockedForm.classList.add('hidden');
+      }
+
+      const myReqs = (state.purchaseRequests || []).filter(rq => rq.residentId === res.id).slice(0, 4);
+      const reqBox = document.getElementById('res-requests-box');
+      const reqList = document.getElementById('res-requests-list');
+      if (myReqs.length > 0) {
+        reqBox.classList.remove('hidden');
+        reqList.innerHTML = myReqs.map(rq => {
+          const badge = rq.status === 'approved'
+            ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black">✅ Aprovado</span>'
+            : rq.status === 'rejected'
+              ? '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-black">✕ Recusado</span>'
+              : '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black">⏳ Aguardando Caixa</span>';
+          return `
+            <div class="p-2.5 rounded-xl bg-slate-950/70 border border-white/10 flex items-center justify-between gap-2 text-xs">
+              <div>
+                <p class="font-bold text-white">${escapeHtml(rq.storeName)} • ${formatBRL(rq.amountBrl)}</p>
+                <p class="text-[11px] text-amber-300">+${formatPts(rq.pointsAwarded)} pts</p>
+              </div>
+              ${badge}
+            </div>
+          `;
+        }).join('');
+      } else {
+        reqBox.classList.add('hidden');
+      }
+
+      renderResidentRewardsCatalog(res);
+
+      const vList = document.getElementById('res-vouchers-list');
+      if (myVouchers.length === 0) {
+        vList.innerHTML = '<p class="text-xs text-slate-400 col-span-full">Você ainda não resgatou nenhum prêmio na vitrine.</p>';
+      } else {
+        vList.innerHTML = myVouchers.map(v => `
+          <div class="p-3.5 rounded-2xl bg-slate-950/80 border ${v.status === 'active' ? 'border-emerald-500/40' : 'border-white/10 opacity-70'} space-y-1.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-black tracking-wider">${escapeHtml(v.code)}</span>
+              <span class="text-[11px] font-bold ${v.status === 'active' ? 'text-emerald-400' : 'text-slate-400'}">
+                ${v.status === 'active' ? '● Pronto para retirar' : '✓ Já utilizado'}
+              </span>
+            </div>
+            <p class="font-extrabold text-white text-sm">${escapeHtml(v.rewardTitle)}</p>
+            <p class="text-[11px] text-slate-400">Parceiro: ${escapeHtml(v.partnerName)} • ${formatPts(v.pointsSpent)} pts</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderResidentRewardsCatalog(res) {
+      const filterBar = document.getElementById('category-filter-bar');
+      if (filterBar) {
+        filterBar.innerHTML = REWARD_CATEGORIES.map(cat => {
+          const active = selectedCategoryFilter === cat.id;
+          return `<button type="button" onclick="setRewardCategoryFilter('${cat.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 text-slate-300 border border-white/10 hover:text-white'}">${cat.label}</button>`;
+        }).join('');
+      }
+
+      const grid = document.getElementById('rewards-grid');
+      if (!grid) return;
+      const filtered = state.rewards.filter(rw => {
+        const pt = state.partners.find(p => p.id === rw.partnerId);
+        if (!pt || pt.banned) return false;
+        if (selectedCategoryFilter !== 'all' && rw.category !== selectedCategoryFilter) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="col-span-full glass-card rounded-2xl p-6 text-center text-xs text-slate-400">Nenhum prêmio disponível nesta categoria no momento.</div>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(rw => {
+        const pt = state.partners.find(p => p.id === rw.partnerId) || { name: 'Parceiro Local' };
+        const canRedeem = Number(res.pointsBalance || 0) >= Number(rw.pointsRequired || 0);
+        const photo = getSafePhoto(rw.photo || pt.photo, rw.category);
+        return `
+          <div class="glass-card rounded-3xl overflow-hidden flex flex-col justify-between border border-white/10">
+            <div>
+              <img src="${photo}" alt="${escapeHtml(rw.title)}" onerror="this.src=fallbackPhotoUrl" class="w-full h-36 object-cover bg-slate-900" />
+              <div class="p-4 space-y-1.5">
+                <span class="inline-block px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 text-[10px] font-bold">${escapeHtml(pt.name)}</span>
+                <h4 class="font-extrabold text-sm text-white leading-snug">${escapeHtml(rw.title)}</h4>
+                <p class="text-lg font-black text-amber-400">${formatPts(rw.pointsRequired)} <span class="text-xs font-bold text-slate-300">pts</span></p>
+              </div>
+            </div>
+            <div class="p-4 pt-0">
+              <button type="button" onclick="redeemReward('${rw.id}')" ${canRedeem ? '' : 'disabled'} class="w-full py-2.5 rounded-xl font-black text-xs transition ${canRedeem ? 'gold-gradient text-slate-950 hover:opacity-95' : 'bg-white/10 text-slate-500 cursor-not-allowed'}">
+                ${canRedeem ? '🎟️ Resgatar Agora' : `Faltam ${formatPts(Math.max(0, rw.pointsRequired - res.pointsBalance))} pts`}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setRewardCategoryFilter(catId) {
+      selectedCategoryFilter = catId;
+      renderResidentView();
+    }
+
+    function redeemReward(rewardId) {
+      const res = state.residents.find(r => r.id === activeResidentId && !r.banned);
+      const rw = state.rewards.find(r => r.id === rewardId);
+      if (!res || !rw) return;
+      const pt = state.partners.find(p => p.id === rw.partnerId && !p.banned);
+      if (!pt) {
+        showToast('Parceiro indisponível no momento.', 'error');
+        return;
+      }
+      if (Number(res.pointsBalance || 0) < Number(rw.pointsRequired || 0)) {
+        showToast('Saldo de pontos insuficiente para este prêmio.', 'error');
+        return;
+      }
+
+      res.pointsBalance = Math.round((res.pointsBalance - rw.pointsRequired) * 100) / 100;
+      const code = 'VP-' + Math.floor(1000 + Math.random() * 9000);
+      if (!Array.isArray(state.vouchers)) state.vouchers = [];
+      state.vouchers.unshift({
+        id: 'vc-' + Date.now(),
+        code,
+        residentId: res.id,
+        residentName: res.name,
+        partnerId: pt.id,
+        partnerName: pt.name,
+        rewardId: rw.id,
+        rewardTitle: rw.title,
+        partnerCostBrl: rw.partnerCostBrl,
+        pointsSpent: rw.pointsRequired,
+        status: 'active',
+        createdAt: new Date().toLocaleDateString('pt-BR')
+      });
+
+      saveState();
+      renderResidentView();
+      showToast(`Voucher ${code} gerado! Apresente ao parceiro ${pt.name}.`);
+    }
+
+    function openResidentQrModal() {
+      const res = state.residents.find(r => r.id === activeResidentId);
+      if (!res) return;
+      document.getElementById('qr-modal-name').textContent = res.name;
+      document.getElementById('qr-modal-cpf').textContent = 'CPF: ' + res.cpf;
+      document.getElementById('resident-qr-svg').innerHTML = buildDeterministicQR('MORADOR:' + res.cpf, 170);
+      openModal('modal-resident-qr');
+    }
+
+    function openStoreStandSelectorModal() {
+      const list = document.getElementById('stand-selector-list');
+      const activeStores = state.stores.filter(s => !s.banned);
+      if (activeStores.length === 0) {
+        list.innerHTML = '<p class="text-xs text-slate-400">Nenhuma loja credenciada ativa no momento.</p>';
+      } else {
+        list.innerHTML = activeStores.map(st => `
+          <button type="button" onclick="selectScannedStore('${st.id}')" class="w-full p-3 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-white/10 text-left flex items-center justify-between gap-2 text-xs">
+            <div>
+              <p class="font-extrabold text-white">${escapeHtml(st.name)}</p>
+              <p class="text-[11px] text-slate-400">${escapeHtml(st.code)} • Compra mínima ${formatBRL(st.minPurchaseBrl)}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-black">Ler QR</span>
+          </button>
+        `).join('');
+      }
+      openModal('modal-select-stand');
+    }
+
+    function selectScannedStore(storeId) {
+      pendingScannedStoreId = storeId;
+      closeModal('modal-select-stand');
+      renderResidentView();
+    }
+
+    function clearScannedStore() {
+      pendingScannedStoreId = null;
+      renderResidentView();
+    }
+
+    function previewResidentPurchasePts() {
+      const storeId = document.getElementById('res-purchase-store').value;
+      const st = state.stores.find(s => s.id === storeId);
+      const amount = parseFloat(document.getElementById('res-purchase-amount').value || '0');
+      const el = document.getElementById('res-purchase-preview-pts');
+      if (!st || amount <= 0) {
+        el.textContent = '0,00 pts';
+        return;
+      }
+      const commission = amount * ((st.commissionPct || 10) / 100);
+      const pts = Math.floor((commission / POINT_PRICE_BRL) * 100) / 100;
+      el.textContent = `${formatPts(pts)} pts`;
+    }
+
+    function submitResidentPurchaseRequest(e) {
+      e.preventDefault();
+      const res = state.residents.find(r => r.id === activeResidentId && !r.banned);
+      const storeId = document.getElementById('res-purchase-store').value;
+      const st = state.stores.find(s => s.id === storeId && !s.banned);
+      const amountBrl = parseFloat(document.getElementById('res-purchase-amount').value || '0');
+
+      if (!res || !st) return;
+      if (amountBrl < Number(st.minPurchaseBrl || 10)) {
+        showToast(`Compra mínima nesta loja é ${formatBRL(st.minPurchaseBrl)}.`, 'error');
+        return;
+      }
+      const commissionBrl = Math.round(amountBrl * ((st.commissionPct || 10) / 100) * 100) / 100;
+      const pointsAwarded = Math.floor((commissionBrl / POINT_PRICE_BRL) * 100) / 100;
+
+      if (!Array.isArray(state.purchaseRequests)) state.purchaseRequests = [];
+      state.purchaseRequests.unshift({
+        id: 'req-' + Date.now(),
+        residentId: res.id,
+        residentName: res.name,
+        residentCpf: res.cpf,
+        storeId: st.id,
+        storeName: st.name,
+        amountBrl,
+        commissionBrl,
+        pointsAwarded,
+        status: 'pending',
+        createdAt: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+      });
+
+      document.getElementById('res-purchase-amount').value = '';
+      pendingScannedStoreId = null;
+      saveState();
+      renderResidentView();
+      showToast('Pedido enviado ao caixa da loja! Aguarde a confirmação.');
+    }
+
+    // =========================================================
+    // 2. PORTAL DA LOJA / BALCÃO
+    // =========================================================
+    function setStoreAuthMode(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('store-form-login').classList.toggle('hidden', !isLogin);
+      document.getElementById('store-form-register').classList.toggle('hidden', isLogin);
+      const btnLogin = document.getElementById('store-mode-login-btn');
+      const btnReg = document.getElementById('store-mode-register-btn');
+      if (isLogin) {
+        btnLogin.className = 'py-2 rounded-xl bg-amber-500 text-slate-950 transition';
+        btnReg.className = 'py-2 rounded-xl text-slate-300 hover:text-white transition';
+        document.getElementById('store-auth-title').textContent = 'Abrir Balcão da Loja';
+        document.getElementById('store-auth-subtitle').textContent = 'Entre com seu código/CPF e senha ou cadastre sua loja';
+      } else {
+        btnReg.className = 'py-2 rounded-xl bg-amber-500 text-slate-950 transition';
+        btnLogin.className = 'py-2 rounded-xl text-slate-300 hover:text-white transition';
+        document.getElementById('store-auth-title').textContent = 'Cadastrar Loja no Clube';
+        document.getElementById('store-auth-subtitle').textContent = 'Preencha os dados para abrir seu balcão de fidelidade';
+      }
+    }
+
+    function loginStorePortal(e) {
+      e.preventDefault();
+      const loginRaw = String(document.getElementById('login-store-code').value || '').trim();
+      const loginUpper = loginRaw.toUpperCase();
+      const loginDigits = loginRaw.replace(/\D/g, '');
+      const pass = String(document.getElementById('login-store-pass').value || '').trim();
+
+      const st = state.stores.find(s =>
+        String(s.code || '').toUpperCase() === loginUpper ||
+        (loginDigits.length === 11 && String(s.ownerCpf || '').replace(/\D/g, '') === loginDigits)
+      );
+      if (!st) {
+        showToast('Loja não encontrada. Confira o código/CPF ou cadastre sua loja.', 'error');
+        return;
+      }
+      if (st.banned) {
+        showToast('Esta loja está suspensa. Entre em contato com a ADM.', 'error');
+        return;
+      }
+      if (pass !== String(st.password || '1234')) {
+        showToast('Senha da loja incorreta!', 'error');
+        return;
+      }
+      activeStoreId = st.id;
+      document.getElementById('login-store-pass').value = '';
+      renderStoreView();
+      showToast(`Balcão aberto: ${st.name}`);
+    }
+
+    function registerStoreAccount(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-store-name').value.trim();
+      const ownerCpf = document.getElementById('reg-store-cpf').value.trim();
+      const whatsapp = document.getElementById('reg-store-phone').value.trim();
+      const category = document.getElementById('reg-store-category').value;
+      const password = document.getElementById('reg-store-pass').value.trim();
+      const nextNum = String(state.stores.length + 1).padStart(2, '0');
+      const code = `LOJA-VP${nextNum}`;
+
+      const newStore = {
+        id: 'st-' + Date.now(),
+        code,
+        password,
+        name,
+        ownerCpf,
+        category,
+        commissionPct: 10,
+        minPurchaseBrl: 10,
+        prepaidBalanceBrl: 0,
+        totalSalesBrl: 0,
+        whatsapp,
+        photo: '',
+        banned: false
+      };
+      state.stores.push(newStore);
+      activeStoreId = newStore.id;
+      saveState();
+      renderStoreView();
+      showToast(`Loja cadastrada! Seu código é ${code}.`);
+    }
+
+    function logoutStorePortal() {
+      activeStoreId = null;
+      renderStoreView();
+      showToast('Você saiu do portal da loja.');
+    }
+
+    function renderStoreView() {
+      const loginBox = document.getElementById('store-login-box');
+      const dashBox = document.getElementById('store-dashboard-box');
+      const st = state.stores.find(s => s.id === activeStoreId && !s.banned);
+
+      if (!st) {
+        activeStoreId = null;
+        if (loginBox) loginBox.classList.remove('hidden');
+        if (dashBox) dashBox.classList.add('hidden');
+        return;
+      }
+
+      if (loginBox) loginBox.classList.add('hidden');
+      if (dashBox) dashBox.classList.remove('hidden');
+
+      document.getElementById('store-dash-photo').src = getSafePhoto(st.photo, st.category);
+      document.getElementById('store-dash-name').textContent = st.name;
+      document.getElementById('store-dash-code').textContent = st.code;
+      document.getElementById('store-dash-meta').textContent = `${getBusinessLabel(st.category)} • Comissão ${st.commissionPct}% • Compra mín. ${formatBRL(st.minPurchaseBrl)}`;
+      document.getElementById('store-dash-balance').textContent = formatBRL(st.prepaidBalanceBrl);
+      document.getElementById('store-dash-sales-total').textContent = formatBRL(st.totalSalesBrl);
+
+      const pendingRecharges = (state.rechargeRequests || []).filter(r => r.storeId === st.id && r.status === 'pending');
+      document.getElementById('store-dash-pending-recharge').textContent = pendingRecharges.length > 0
+        ? `⏳ ${pendingRecharges.length} recarga(s) aguardando confirmação ADM`
+        : 'Nenhuma recarga aguardando ADM';
+
+      const pendingReqs = (state.purchaseRequests || []).filter(r => r.storeId === st.id && r.status === 'pending');
+      document.getElementById('store-pending-count').textContent = String(pendingReqs.length);
+      const reqList = document.getElementById('store-pending-requests-list');
+      if (pendingReqs.length === 0) {
+        reqList.innerHTML = '<p class="text-xs text-slate-400">Nenhuma solicitação pendente de moradores no momento.</p>';
+      } else {
+        reqList.innerHTML = pendingReqs.map(rq => `
+          <div class="p-3.5 rounded-2xl bg-slate-950/80 border border-amber-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+            <div>
+              <p class="font-extrabold text-white">${escapeHtml(rq.residentName)} <span class="text-slate-400">(${escapeHtml(rq.residentCpf)})</span></p>
+              <p class="text-slate-300 mt-0.5">Compra: <strong>${formatBRL(rq.amountBrl)}</strong> • Pontos: <strong class="text-amber-300">${formatPts(rq.pointsAwarded)} pts</strong> • Débito pré-pago: <strong class="text-rose-300">${formatBRL(rq.commissionBrl)}</strong></p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button type="button" onclick="approveStorePurchaseRequest('${rq.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black">✅ Confirmar</button>
+              <button type="button" onclick="rejectStorePurchaseRequest('${rq.id}')" class="px-3 py-2 rounded-xl bg-rose-500/20 text-rose-300 font-bold">Recusar</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function approveStorePurchaseRequest(reqId) {
+      const rq = (state.purchaseRequests || []).find(r => r.id === reqId && r.status === 'pending');
+      if (!rq) return;
+      const st = state.stores.find(s => s.id === rq.storeId);
+      const res = state.residents.find(r => r.id === rq.residentId);
+      if (!st || !res) return;
+
+      if (Number(st.prepaidBalanceBrl || 0) < Number(rq.commissionBrl || 0)) {
+        showToast('Saldo pré-pago insuficiente! Solicite uma recarga Pix.', 'error');
+        return;
+      }
+
+      rq.status = 'approved';
+      st.prepaidBalanceBrl = Math.round((st.prepaidBalanceBrl - rq.commissionBrl) * 100) / 100;
+      st.totalSalesBrl = Math.round(((st.totalSalesBrl || 0) + rq.amountBrl) * 100) / 100;
+      res.pointsBalance = Math.round(((res.pointsBalance || 0) + rq.pointsAwarded) * 100) / 100;
+      res.totalEarnedPts = Math.round(((res.totalEarnedPts || 0) + rq.pointsAwarded) * 100) / 100;
+
+      state.financials.rewardPoolBrl = Math.round(((state.financials.rewardPoolBrl || 0) + rq.commissionBrl * POOL_SHARE) * 100) / 100;
+      state.financials.dlluxRevenueBrl = Math.round(((state.financials.dlluxRevenueBrl || 0) + rq.commissionBrl * DLLUX_SHARE) * 100) / 100;
+
+      saveState();
+      renderAll();
+      showToast(`Compra confirmada! ${formatPts(rq.pointsAwarded)} pts creditados para ${res.name}.`);
+    }
+
+    function rejectStorePurchaseRequest(reqId) {
+      const rq = (state.purchaseRequests || []).find(r => r.id === reqId);
+      if (!rq) return;
+      rq.status = 'rejected';
+      saveState();
+      renderStoreView();
+      showToast('Solicitação recusada.');
+    }
+
+    function previewPosCalculation() {
+      const st = state.stores.find(s => s.id === activeStoreId);
+      const amount = parseFloat(document.getElementById('pos-sale-amount').value || '0');
+      const el = document.getElementById('pos-preview-text');
+      if (!st || amount <= 0) {
+        el.textContent = 'Informe o valor para visualizar os pontos e o débito no saldo pré-pago.';
+        return;
+      }
+      const commission = Math.round(amount * ((st.commissionPct || 10) / 100) * 100) / 100;
+      const pts = Math.floor((commission / POINT_PRICE_BRL) * 100) / 100;
+      el.textContent = `Morador ganha ${formatPts(pts)} pts • Débito no seu saldo pré-pago: ${formatBRL(commission)}`;
+    }
+
+    function processStoreSale(e) {
+      e.preventDefault();
+      const st = state.stores.find(s => s.id === activeStoreId && !s.banned);
+      if (!st) return;
+      const cpfClean = String(document.getElementById('pos-customer-cpf').value || '').replace(/\D/g, '');
+      const amountBrl = parseFloat(document.getElementById('pos-sale-amount').value || '0');
+      const res = state.residents.find(r => String(r.cpf || '').replace(/\D/g, '') === cpfClean);
+
+      if (!res) {
+        showToast('CPF não encontrado. Peça ao morador para criar a carteira gratuita!', 'error');
+        return;
+      }
+      if (res.banned) {
+        showToast('Morador suspenso no clube.', 'error');
+        return;
+      }
+      if (amountBrl < Number(st.minPurchaseBrl || 10)) {
+        showToast(`Compra mínima da loja é ${formatBRL(st.minPurchaseBrl)}.`, 'error');
+        return;
+      }
+
+      const commissionBrl = Math.round(amountBrl * ((st.commissionPct || 10) / 100) * 100) / 100;
+      const pointsAwarded = Math.floor((commissionBrl / POINT_PRICE_BRL) * 100) / 100;
+
+      if (Number(st.prepaidBalanceBrl || 0) < commissionBrl) {
+        showToast('Saldo pré-pago insuficiente para pontuar esta venda!', 'error');
+        return;
+      }
+
+      st.prepaidBalanceBrl = Math.round((st.prepaidBalanceBrl - commissionBrl) * 100) / 100;
+      st.totalSalesBrl = Math.round(((st.totalSalesBrl || 0) + amountBrl) * 100) / 100;
+      res.pointsBalance = Math.round(((res.pointsBalance || 0) + pointsAwarded) * 100) / 100;
+      res.totalEarnedPts = Math.round(((res.totalEarnedPts || 0) + pointsAwarded) * 100) / 100;
+
+      state.financials.rewardPoolBrl = Math.round(((state.financials.rewardPoolBrl || 0) + commissionBrl * POOL_SHARE) * 100) / 100;
+      state.financials.dlluxRevenueBrl = Math.round(((state.financials.dlluxRevenueBrl || 0) + commissionBrl * DLLUX_SHARE) * 100) / 100;
+
+      document.getElementById('pos-customer-cpf').value = '';
+      document.getElementById('pos-sale-amount').value = '';
+      saveState();
+      renderAll();
+      showToast(`Venda pontuada! ${res.name} recebeu ${formatPts(pointsAwarded)} pts.`);
+    }
+
+    function openStoreRechargeModal() {
+      document.getElementById('recharge-pix-key-label').textContent = state.config.dlluxPixKey || 'pix@dllux.com.br';
+      document.getElementById('recharge-amount-input').value = '';
+      document.getElementById('recharge-note-input').value = '';
+      openModal('modal-store-recharge');
+    }
+
+    function copyRechargePixKey() {
+      const key = state.config.dlluxPixKey || 'pix@dllux.com.br';
+      const temp = document.createElement('textarea');
+      temp.value = key;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      temp.remove();
+      showToast('Chave Pix copiada!');
+    }
+
+    function submitStoreRechargeRequest(e) {
+      e.preventDefault();
+      const st = state.stores.find(s => s.id === activeStoreId);
+      if (!st) return;
+      const amountBrl = parseFloat(document.getElementById('recharge-amount-input').value || '0');
+      const note = document.getElementById('recharge-note-input').value.trim();
+      if (amountBrl < 10) {
+        showToast('Valor mínimo de recarga é R$ 10,00.', 'error');
+        return;
+      }
+
+      if (!Array.isArray(state.rechargeRequests)) state.rechargeRequests = [];
+      state.rechargeRequests.unshift({
+        id: 'rc-' + Date.now(),
+        storeId: st.id,
+        storeName: st.name,
+        storeCode: st.code,
+        amountBrl,
+        note,
+        status: 'pending',
+        createdAt: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+      });
+
+      saveState();
+      closeModal('modal-store-recharge');
+      renderAll();
+      showToast('Solicitação de recarga enviada para a ADM!');
+    }
+
+    function openCurrentStoreStandQr() {
+      if (activeStoreId) openStoreStandQrModal(activeStoreId);
+    }
+
+    let modalStandStoreId = null;
+
+    function openStoreStandQrModal(storeId) {
+      const st = state.stores.find(s => s.id === storeId);
+      if (!st) return;
+      modalStandStoreId = st.id;
+      const link = `${window.location.origin}${window.location.pathname}#comprar=${encodeURIComponent(st.code)}`;
+      document.getElementById('stand-qr-store-name').textContent = st.name;
+      document.getElementById('stand-qr-svg').innerHTML = buildDeterministicQR(link, 165);
+      document.getElementById('stand-qr-link-text').textContent = link;
+      openModal('modal-store-stand-qr');
+    }
+
+    function testScannedStoreFromModal() {
+      if (!modalStandStoreId) return;
+      pendingScannedStoreId = modalStandStoreId;
+      closeModal('modal-store-stand-qr');
+      switchRole('morador');
+      showToast('Plaquinha QR lida! Digite o valor da compra.');
+    }
+
+    function saveOwnStorePhoto(e) {
+      e.preventDefault();
+      const st = state.stores.find(s => s.id === activeStoreId);
+      if (!st) return;
+      st.photo = document.getElementById('own-store-photo-url').value.trim();
+      saveState();
+      closeModal('modal-store-photo');
+      renderStoreView();
+      showToast('Foto da loja atualizada!');
+    }
+
+    // =========================================================
+    // 3. PORTAL DO PARCEIRO DE PRÊMIOS
+    // =========================================================
+    function loginPartnerPortal(e) {
+      e.preventDefault();
+      const code = String(document.getElementById('login-partner-code').value || '').trim().toUpperCase();
+      const pass = String(document.getElementById('login-partner-pass').value || '').trim();
+      const pt = state.partners.find(p => String(p.code || '').toUpperCase() === code);
+      if (!pt) {
+        showToast('Código do parceiro não encontrado.', 'error');
+        return;
+      }
+      if (pt.banned) {
+        showToast('Parceiro suspenso. Procure a administração.', 'error');
+        return;
+      }
+      if (pass !== String(pt.password || '1234')) {
+        showToast('Senha do parceiro incorreta!', 'error');
+        return;
+      }
+      activePartnerId = pt.id;
+      document.getElementById('login-partner-pass').value = '';
+      renderPartnerView();
+      showToast(`Portal Parceiro aberto: ${pt.name}`);
+    }
+
+    function logoutPartnerPortal() {
+      activePartnerId = null;
+      renderPartnerView();
+      showToast('Você saiu do portal parceiro.');
+    }
+
+    function renderPartnerView() {
+      const loginBox = document.getElementById('partner-login-box');
+      const dashBox = document.getElementById('partner-dashboard-box');
+      const pt = state.partners.find(p => p.id === activePartnerId && !p.banned);
+
+      if (!pt) {
+        activePartnerId = null;
+        if (loginBox) loginBox.classList.remove('hidden');
+        if (dashBox) dashBox.classList.add('hidden');
+        return;
+      }
+
+      if (loginBox) loginBox.classList.add('hidden');
+      if (dashBox) dashBox.classList.remove('hidden');
+
+      document.getElementById('partner-dash-photo').src = getSafePhoto(pt.photo, pt.category);
+      document.getElementById('partner-dash-name').textContent = pt.name;
+      document.getElementById('partner-dash-code').textContent = pt.code;
+      document.getElementById('partner-dash-pix').textContent = `Chave Pix: ${pt.pixKey || 'Não informada'}`;
+      document.getElementById('partner-dash-receivable').textContent = formatBRL(pt.receivableBrl);
+      document.getElementById('partner-dash-paid').textContent = formatBRL(pt.totalPaidBrl);
+    }
+
+    function validatePartnerVoucher(e) {
+      e.preventDefault();
+      const pt = state.partners.find(p => p.id === activePartnerId && !p.banned);
+      if (!pt) return;
+      const code = String(document.getElementById('partner-voucher-code').value || '').trim().toUpperCase();
+      const vc = (state.vouchers || []).find(v => String(v.code || '').toUpperCase() === code);
+
+      if (!vc) {
+        showToast('Código de voucher não encontrado.', 'error');
+        return;
+      }
+      if (vc.partnerId !== pt.id) {
+        showToast('Este voucher pertence a outro parceiro!', 'error');
+        return;
+      }
+      if (vc.status !== 'active') {
+        showToast('Este voucher já foi validado anteriormente!', 'error');
+        return;
+      }
+
+      vc.status = 'redeemed';
+      const cost = Number(vc.partnerCostBrl || 0);
+      pt.receivableBrl = Math.round(((pt.receivableBrl || 0) + cost) * 100) / 100;
+      state.financials.rewardPoolBrl = Math.max(0, Math.round(((state.financials.rewardPoolBrl || 0) - cost) * 100) / 100);
+
+      document.getElementById('partner-voucher-code').value = '';
+      saveState();
+      renderAll();
+      showToast(`Voucher ${vc.code} validado! ${formatBRL(cost)} adicionados ao seu repasse.`);
+    }
+
+    function saveOwnPartnerPhoto(e) {
+      e.preventDefault();
+      const pt = state.partners.find(p => p.id === activePartnerId);
+      if (!pt) return;
+      pt.photo = document.getElementById('own-partner-photo-url').value.trim();
+      saveState();
+      closeModal('modal-partner-photo');
+      renderPartnerView();
+      showToast('Foto do parceiro atualizada!');
+    }
+
+    // =========================================================
+    // 4. PAINEL MASTER ADMIN
+    // =========================================================
+    let adminAuthenticated = false;
+
+    function loginAdminPortal(e) {
+      e.preventDefault();
+      const pin = String(document.getElementById('admin-pin-input').value || '').trim();
+      const expected = String((state.config && state.config.adminPin) || '1234');
+      if (pin !== expected) {
+        showToast('PIN Master incorreto!', 'error');
+        return;
+      }
+      adminAuthenticated = true;
+      document.getElementById('admin-pin-input').value = '';
+      renderAdminView();
+      showToast('Painel Master ADM desbloqueado!');
+    }
+
+    function logoutAdminPortal() {
+      adminAuthenticated = false;
+      renderAdminView();
+      showToast('Você saiu do Painel Master ADM.');
+    }
+
+    function renderAdminView() {
+      const loginBox = document.getElementById('admin-login-box');
+      const dashBox = document.getElementById('admin-dashboard-box');
+
+      if (!adminAuthenticated) {
+        if (loginBox) loginBox.classList.remove('hidden');
+        if (dashBox) dashBox.classList.add('hidden');
+        return;
+      }
+
+      if (loginBox) loginBox.classList.add('hidden');
+      if (dashBox) dashBox.classList.remove('hidden');
+
+      const totalPrepaid = state.stores.reduce((acc, s) => acc + Number(s.prepaidBalanceBrl || 0), 0);
+      document.getElementById('adm-metric-pool').textContent = formatBRL(state.financials.rewardPoolBrl);
+      document.getElementById('adm-metric-revenue').textContent = formatBRL(state.financials.dlluxRevenueBrl);
+      document.getElementById('adm-metric-prepaid').textContent = formatBRL(totalPrepaid);
+      document.getElementById('adm-metric-counts').textContent = `${state.stores.length} lojas • ${state.partners.length} parc • ${state.residents.length} mor`;
+
+      const pendingRecharges = (state.rechargeRequests || []).filter(r => r.status === 'pending');
+      document.getElementById('adm-recharges-count').textContent = String(pendingRecharges.length);
+      const rcList = document.getElementById('adm-pending-recharges-list');
+      if (pendingRecharges.length === 0) {
+        rcList.innerHTML = '<p class="text-xs text-slate-400">Nenhuma solicitação de recarga pendente.</p>';
+      } else {
+        rcList.innerHTML = pendingRecharges.map(rc => `
+          <div class="p-3 rounded-2xl bg-slate-950/80 border border-emerald-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div>
+              <p class="font-extrabold text-white">${escapeHtml(rc.storeName)} (${escapeHtml(rc.storeCode)}) • <span class="text-emerald-300">${formatBRL(rc.amountBrl)}</span></p>
+              <p class="text-[11px] text-slate-400">${escapeHtml(rc.note || 'Sem observação')} • ${escapeHtml(rc.createdAt || '')}</p>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button type="button" onclick="approveStoreRecharge('${rc.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-black">✅ Liberar Saldo</button>
+              <button type="button" onclick="rejectStoreRecharge('${rc.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 font-bold">Recusar</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('admin-stores-list').innerHTML = state.stores.length === 0
+        ? '<p class="text-xs text-slate-400">Nenhuma loja cadastrada.</p>'
+        : state.stores.map(st => {
+          const isBanned = !!st.banned;
+          return `
+            <div class="p-3 rounded-2xl bg-slate-950/75 border ${isBanned ? 'border-rose-500/40 opacity-80' : 'border-white/10'} flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <p class="font-extrabold text-white truncate">
+                  ${escapeHtml(st.name)} <span class="text-amber-300">(${escapeHtml(st.code)})</span>
+                  ${isBanned ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-black">BANIDA</span>' : ''}
+                </p>
+                <p class="text-[11px] text-slate-400">Saldo: <strong class="text-emerald-300">${formatBRL(st.prepaidBalanceBrl)}</strong> • Senha: <strong>${escapeHtml(st.password || '1234')}</strong></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1 shrink-0">
+                <button type="button" onclick="openStoreStandQrModal('${st.id}')" class="px-2 py-1.5 rounded-lg bg-amber-500/15 text-amber-300 font-bold text-[11px]" title="Plaquinha QR">QR</button>
+                <button type="button" onclick="sendAdminStoreWhatsApp('${st.id}')" class="px-2 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 font-bold text-[11px]" title="WhatsApp">WA</button>
+                <button type="button" onclick="openEditStoreModal('${st.id}')" class="px-2 py-1.5 rounded-lg bg-white/10 text-white font-bold text-[11px]">Editar</button>
+                <button type="button" onclick="toggleBanEntity('store', '${st.id}')" class="px-2 py-1.5 rounded-lg bg-amber-500/15 text-amber-300 font-bold text-[11px]">${isBanned ? 'Reativar' : 'Banir'}</button>
+                <button type="button" onclick="confirmDeleteEntity('store', '${st.id}')" class="px-2 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 font-bold text-[11px]">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      document.getElementById('admin-partners-list').innerHTML = state.partners.length === 0
+        ? '<p class="text-xs text-slate-400">Nenhum parceiro cadastrado.</p>'
+        : state.partners.map(pt => {
+          const isBanned = !!pt.banned;
+          return `
+            <div class="p-3 rounded-2xl bg-slate-950/75 border ${isBanned ? 'border-rose-500/40 opacity-80' : 'border-white/10'} flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <p class="font-extrabold text-white truncate">
+                  ${escapeHtml(pt.name)} <span class="text-purple-300">(${escapeHtml(pt.code)})</span>
+                  ${isBanned ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-black">BANIDO</span>' : ''}
+                </p>
+                <p class="text-[11px] text-slate-400">A receber: <strong class="text-emerald-300">${formatBRL(pt.receivableBrl)}</strong> • Senha: <strong>${escapeHtml(pt.password || '1234')}</strong></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1 shrink-0">
+                <button type="button" onclick="sendAdminPartnerWhatsApp('${pt.id}')" class="px-2 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 font-bold text-[11px]" title="WhatsApp">WA</button>
+                <button type="button" onclick="openEditPartnerModal('${pt.id}')" class="px-2 py-1.5 rounded-lg bg-white/10 text-white font-bold text-[11px]">Editar</button>
+                <button type="button" onclick="toggleBanEntity('partner', '${pt.id}')" class="px-2 py-1.5 rounded-lg bg-amber-500/15 text-amber-300 font-bold text-[11px]">${isBanned ? 'Reativar' : 'Banir'}</button>
+                <button type="button" onclick="confirmDeleteEntity('partner', '${pt.id}')" class="px-2 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 font-bold text-[11px]">🗑️</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      document.getElementById('admin-rewards-list').innerHTML = state.rewards.length === 0
+        ? '<p class="text-xs text-slate-400 col-span-full">Nenhum prêmio cadastrado na vitrine.</p>'
+        : state.rewards.map(rw => {
+          const pt = state.partners.find(p => p.id === rw.partnerId);
+          return `
+            <div class="p-3 rounded-2xl bg-slate-950/75 border border-white/10 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <p class="font-extrabold text-white truncate">${escapeHtml(rw.title)}</p>
+                <p class="text-[11px] text-slate-400">${escapeHtml(pt ? pt.name : 'Parceiro')} • ${formatPts(rw.pointsRequired)} pts (${formatBRL(rw.partnerCostBrl)})</p>
+              </div>
+              <button type="button" onclick="openEditRewardModal('${rw.id}')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white font-bold text-[11px] shrink-0">✏️ Editar</button>
+            </div>
+          `;
+        }).join('');
+
       document.getElementById('admin-residents-list').innerHTML = state.residents.map(r => {
         const isBanned = !!r.banned;
         return `
