@@ -1232,123 +1232,6 @@
         return false;
       }
     }
-    async function submitResidentPasswordRecovery(e) {
-      e.preventDefault();
-      const cpfClean = String(document.getElementById('rec-res-cpf').value || '').replace(/\D/g, '');
-      const last4 = String(document.getElementById('rec-res-last4').value || '').replace(/\D/g, '');
-      const answer = String(document.getElementById('rec-res-answer').value || '').trim().toLowerCase();
-      const newPass = String(document.getElementById('rec-res-new-pass').value || '').trim();
-
-      const res = state.residents.find(r => String(r.cpf || '').replace(/\D/g, '') === cpfClean);
-      if (!res) {
-        showToast('CPF não encontrado no cadastro.', 'error');
-        return;
-      }
-      const phoneDigits = String(res.phone || '').replace(/\D/g, '');
-      if (last4.length !== 4 || !phoneDigits.endsWith(last4)) {
-        showToast('Os 4 últimos números do WhatsApp não conferem.', 'error');
-        return;
-      }
-      const expectedAnswer = String(res.secretAnswer || '').trim().toLowerCase();
-      if (expectedAnswer && answer !== expectedAnswer) {
-        showToast('Resposta da pergunta secreta incorreta!', 'error');
-        return;
-      }
-      if (!expectedAnswer && !answer) {
-        showToast('Informe a resposta secreta.', 'error');
-        return;
-      }
-      res.password = newPass;
-      res.pin = newPass;
-      recordPasswordOverride('residents', res.id, newPass);
-      if (!expectedAnswer) res.secretAnswer = answer;
-      activeResidentId = res.id;
-      const savedCloud = await saveState({ force: true });
-      closeModal('modal-resident-recover');
-      renderResidentView();
-      showToast(savedCloud ? 'Nova senha salva no banco de dados!' : 'Nova senha salva localmente (verifique a conexão com /api/state).');
-    }
-    async function submitEditStore(e) {
-      e.preventDefault();
-      const id = document.getElementById('edit-store-id').value;
-      const s = state.stores.find(x => x.id === id);
-      if (!s) return;
-      s.name = document.getElementById('edit-store-name').value.trim();
-      s.cnpj = document.getElementById('edit-store-cnpj').value.trim();
-      s.whatsapp = document.getElementById('edit-store-whatsapp').value.trim();
-      s.sector = document.getElementById('edit-store-sector').value || SECTORS[0];
-      s.photo = document.getElementById('edit-store-photo').value.trim();
-      s.code = document.getElementById('edit-store-code').value.trim().toUpperCase();
-      const newStorePass = document.getElementById('edit-store-pass').value.trim();
-      if (newStorePass) {
-        s.password = newStorePass;
-        s.pin = newStorePass;
-        recordPasswordOverride('stores', s.id, newStorePass);
-      }
-      s.cashbackPercent = Number(document.getElementById('edit-store-pct').value || 10);
-      s.prepaidBalanceBrl = Number(document.getElementById('edit-store-prepaid').value || 0);
-      const savedCloud = await saveState({ force: true });
-      closeModal('modal-edit-store');
-      renderAdminView();
-      showToast(savedCloud ? 'Dados e senha da loja salvos no banco!' : 'Salvo localmente (sem retorno do banco /api/state).');
-    }
-    async function submitEditPartner(e) {
-      e.preventDefault();
-      const id = document.getElementById('edit-partner-id').value;
-      const p = state.partners.find(x => x.id === id);
-      if (!p) return;
-      p.name = document.getElementById('edit-partner-name').value.trim();
-      p.cnpj = document.getElementById('edit-partner-cnpj').value.trim();
-      p.whatsapp = document.getElementById('edit-partner-whatsapp').value.trim();
-      p.sector = document.getElementById('edit-partner-sector').value || SECTORS[0];
-      p.code = document.getElementById('edit-partner-code').value.trim().toUpperCase();
-      const newPartnerPass = document.getElementById('edit-partner-pass').value.trim();
-      if (newPartnerPass) {
-        p.password = newPartnerPass;
-        p.pin = newPartnerPass;
-        recordPasswordOverride('partners', p.id, newPartnerPass);
-      }
-      p.pixKey = document.getElementById('edit-partner-pix').value.trim();
-      p.receivableBrl = Number(document.getElementById('edit-partner-receivable').value || 0);
-      const savedCloud = await saveState({ force: true });
-      closeModal('modal-edit-partner');
-      renderAdminView();
-      showToast(savedCloud ? 'Dados e senha do parceiro salvos no banco!' : 'Salvo localmente (sem retorno do banco /api/state).');
-    }
-    async function submitEditResident(e) {
-      e.preventDefault();
-      const id = document.getElementById('edit-res-id').value;
-      const r = state.residents.find(x => x.id === id);
-      if (!r) return;
-      r.name = document.getElementById('edit-res-name').value.trim();
-      r.cpf = document.getElementById('edit-res-cpf').value.trim();
-      r.phone = document.getElementById('edit-res-phone').value.trim();
-      const newResPass = document.getElementById('edit-res-pass').value.trim();
-      if (newResPass) {
-        r.password = newResPass;
-        r.pin = newResPass;
-        recordPasswordOverride('residents', r.id, newResPass);
-      }
-      r.pointsBalance = Number(document.getElementById('edit-res-points').value || 0);
-      r.secretAnswer = document.getElementById('edit-res-secret').value.trim();
-      const savedCloud = await saveState({ force: true });
-      closeModal('modal-edit-resident');
-      renderAdminView();
-      showToast(savedCloud ? 'Cadastro e senha do morador salvos no banco!' : 'Salvo localmente (sem retorno do banco /api/state).');
-    }
-    async function saveAdminConfig(e) {
-      e.preventDefault();
-      const nextPin = document.getElementById('cfg-admin-pin').value.trim();
-      if (nextPin) {
-        state.config.adminPin = nextPin;
-        recordPasswordOverride('adminPin', 'master', nextPin);
-      }
-      state.config.adminFeePercent = Number(document.getElementById('cfg-admin-fee').value ?? 25);
-      const savedCloud = await saveState({ force: true });
-      closeModal('modal-admin-config');
-      renderAdminView();
-      showToast(savedCloud ? 'PIN e configurações salvos no banco!' : 'Salvo localmente (sem retorno do banco /api/state).');
-    }
 
     function formatPts(val) {
       return Number(val || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' pts';
@@ -1833,7 +1716,7 @@
       openModal('modal-resident-recover');
     }
 
-    function submitResidentPasswordRecovery(e) {
+    async function submitResidentPasswordRecovery(e) {
       e.preventDefault();
       const cpfClean = String(document.getElementById('rec-res-cpf').value || '').replace(/\D/g, '');
       const last4 = String(document.getElementById('rec-res-last4').value || '').replace(/\D/g, '');
@@ -1860,12 +1743,14 @@
         return;
       }
       res.password = newPass;
+      res.pin = newPass;
+      recordPasswordOverride('residents', res.id, newPass);
       if (!expectedAnswer) res.secretAnswer = answer;
       activeResidentId = res.id;
-      saveState();
+      const savedCloud = await saveState({ force: true });
       closeModal('modal-resident-recover');
       renderResidentView();
-      showToast('Nova senha salva com sucesso!');
+      showToast(savedCloud ? 'Nova senha salva no banco de dados!' : 'Nova senha salva localmente (verifique a conexão com /api/state).');
     }
 
     function renderResidentView() {
@@ -2642,30 +2527,6 @@
       showToast(savedCloud ? 'Dados e senha da loja salvos no banco!' : 'Salvo localmente (sem retorno do banco /api/state).');
     }
 
-    function submitEditStore(e) {
-      e.preventDefault();
-      const id = document.getElementById('edit-store-id').value;
-      const s = state.stores.find(x => x.id === id);
-      if (!s) return;
-      s.name = document.getElementById('edit-store-name').value.trim();
-      s.cnpj = document.getElementById('edit-store-cnpj').value.trim();
-      s.whatsapp = document.getElementById('edit-store-whatsapp').value.trim();
-      s.sector = document.getElementById('edit-store-sector').value || SECTORS[0];
-      s.photo = document.getElementById('edit-store-photo').value.trim();
-      s.code = document.getElementById('edit-store-code').value.trim().toUpperCase();
-      const newStorePass = document.getElementById('edit-store-pass').value.trim();
-      if (newStorePass) {
-        s.password = newStorePass;
-        s.pin = newStorePass;
-      }
-      s.cashbackPercent = Number(document.getElementById('edit-store-pct').value || 10);
-      s.prepaidBalanceBrl = Number(document.getElementById('edit-store-prepaid').value || 0);
-      saveState({ force: true });
-      closeModal('modal-edit-store');
-      renderAdminView();
-      showToast('Dados e senha da loja salvos!');
-    }
-
     function adminTogglePauseStore(id) {
       const s = state.stores.find(x => x.id === id);
       if (!s) return;
@@ -2731,29 +2592,6 @@
       showToast(savedCloud ? 'Dados e senha do parceiro salvos no banco!' : 'Salvo localmente (sem retorno do banco /api/state).');
     }
 
-    function submitEditPartner(e) {
-      e.preventDefault();
-      const id = document.getElementById('edit-partner-id').value;
-      const p = state.partners.find(x => x.id === id);
-      if (!p) return;
-      p.name = document.getElementById('edit-partner-name').value.trim();
-      p.cnpj = document.getElementById('edit-partner-cnpj').value.trim();
-      p.whatsapp = document.getElementById('edit-partner-whatsapp').value.trim();
-      p.sector = document.getElementById('edit-partner-sector').value || SECTORS[0];
-      p.code = document.getElementById('edit-partner-code').value.trim().toUpperCase();
-      const newPartnerPass = document.getElementById('edit-partner-pass').value.trim();
-      if (newPartnerPass) {
-        p.password = newPartnerPass;
-        p.pin = newPartnerPass;
-      }
-      p.pixKey = document.getElementById('edit-partner-pix').value.trim();
-      p.receivableBrl = Number(document.getElementById('edit-partner-receivable').value || 0);
-      saveState({ force: true });
-      closeModal('modal-edit-partner');
-      renderAdminView();
-      showToast('Dados e senha do parceiro salvos!');
-    }
-
     function adminTogglePausePartner(id) {
       const p = state.partners.find(x => x.id === id);
       if (!p) return;
@@ -2815,27 +2653,6 @@
       showToast(savedCloud ? 'Cadastro e senha do morador salvos no banco!' : 'Salvo localmente (sem retorno do banco /api/state).');
     }
 
-    function submitEditResident(e) {
-      e.preventDefault();
-      const id = document.getElementById('edit-res-id').value;
-      const r = state.residents.find(x => x.id === id);
-      if (!r) return;
-      r.name = document.getElementById('edit-res-name').value.trim();
-      r.cpf = document.getElementById('edit-res-cpf').value.trim();
-      r.phone = document.getElementById('edit-res-phone').value.trim();
-      const newResPass = document.getElementById('edit-res-pass').value.trim();
-      if (newResPass) {
-        r.password = newResPass;
-        r.pin = newResPass;
-      }
-      r.pointsBalance = Number(document.getElementById('edit-res-points').value || 0);
-      r.secretAnswer = document.getElementById('edit-res-secret').value.trim();
-      saveState({ force: true });
-      closeModal('modal-edit-resident');
-      renderAdminView();
-      showToast('Cadastro e senha do morador salvos!');
-    }
-
     function adminTogglePauseResident(id) {
       const r = state.residents.find(x => x.id === id);
       if (!r) return;
@@ -2883,18 +2700,18 @@
       renderAdminView();
       showToast('Prêmio atualizado!');
     }
-
-    function saveAdminConfig(e) {
+    async function saveAdminConfig(e) {
       e.preventDefault();
       const nextPin = document.getElementById('cfg-admin-pin').value.trim();
       if (nextPin) {
         state.config.adminPin = nextPin;
+        recordPasswordOverride('adminPin', 'master', nextPin);
       }
       state.config.adminFeePercent = Number(document.getElementById('cfg-admin-fee').value ?? 25);
-      saveState({ force: true });
+      const savedCloud = await saveState({ force: true });
       closeModal('modal-admin-config');
       renderAdminView();
-      showToast('PIN e configurações salvos!');
+      showToast(savedCloud ? 'PIN e configurações salvos no banco!' : 'Salvo localmente (sem retorno do banco /api/state).');
     }
 
     function downloadJsonBackup() {
