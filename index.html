@@ -244,7 +244,7 @@
             <button type="button" onclick="openStoreRechargeModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-emerald-300 font-bold text-xs">
               ➕ Recarga Pré-Paga
             </button>
-            <button type="button" onclick="logoutStorePortal()" class="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-300 font-bold text-xs">
+            <button type="button" onclick="logoutStorePortal()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-300 font-bold text-xs">
               Sair
             </button>
           </div>
@@ -339,7 +339,7 @@
             <button type="button" onclick="openModal('modal-partner-photo')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs">
               📸 Foto do Parceiro
             </button>
-            <button type="button" onclick="logoutPartnerPortal()" class="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-300 font-bold text-xs">
+            <button type="button" onclick="logoutPartnerPortal()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-300 font-bold text-xs">
               Sair
             </button>
           </div>
@@ -409,10 +409,10 @@
             <button type="button" onclick="openModal('modal-new-reward')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs">
               + Prêmio Avulso
             </button>
-            <button type="button" onclick="openAdminSettingsModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">
+            <button type="button" onclick="openAdminSettingsModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">
               ⚙️ Config
             </button>
-            <button type="button" onclick="logoutAdminPortal()" class="px-3 py-2 rounded-xl bg-rose-500/15 text-rose-300 font-bold text-xs">
+            <button type="button" onclick="logoutAdminPortal()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-300 font-bold text-xs">
               Sair
             </button>
           </div>
@@ -997,6 +997,24 @@
         </div>
         <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm">Salvar Configurações</button>
       </form>
+
+      <!-- ZONA DE RESET DE CADASTROS COM CONFIRMAÇÃO EM DUAS ETAPAS -->
+      <div class="pt-4 border-t border-white/10 space-y-2.5 text-xs">
+        <p class="font-black text-rose-300">⚠️ Resetar Todos os Cadastros</p>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Restaura lojas, parceiros, prêmios, moradores e saldos para o estado inicial padrão. Use com cautela.
+        </p>
+        <button type="button" id="btn-reset-step-1" onclick="armResetRegistrations()" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-extrabold transition">
+          🗑️ Resetar Todos os Cadastros
+        </button>
+        <div id="reset-confirm-box" class="hidden p-3 rounded-2xl bg-rose-950/60 border border-rose-500/50 space-y-2">
+          <p class="font-black text-rose-200">Tem certeza que deseja resetar todos os cadastros e saldos?</p>
+          <div class="flex gap-2">
+            <button type="button" onclick="cancelResetRegistrations()" class="flex-1 py-2 rounded-xl bg-white/10 text-white font-bold">Cancelar</button>
+            <button type="button" onclick="executeResetRegistrations()" class="flex-1 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black">Sim, Resetar Tudo</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1032,20 +1050,20 @@
     ];
 
     const CATEGORY_PHOTOS = {
-      acai: 'https://images.unsplash.com/photo-1590301157890-4810ed352733?auto=format&fit=crop&w=600&q=80',
-      lanches: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80',
-      pizzaria: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80',
-      salgados: 'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=600&q=80',
-      padaria: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80',
-      mercado: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=600&q=80',
-      acougue: 'https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?auto=format&fit=crop&w=600&q=80',
-      beleza: 'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=600&q=80',
-      automotivo: 'https://images.unsplash.com/photo-1527018601619-a508a2be00cd?auto=format&fit=crop&w=600&q=80',
-      farmacia_pet: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=600&q=80',
-      vales_servicos: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=600&q=80'
+      acai: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4c1d95"/><stop offset="100%" stop-color="#831843"/></linearGradient></defs><rect width="600" height="360" fill="url(#g)"/><circle cx="300" cy="155" r="78" fill="#1e1b4b" stroke="#f59e0b" stroke-width="5"/><circle cx="275" cy="140" r="14" fill="#f43f5e"/><circle cx="325" cy="138" r="12" fill="#fbbf24"/><circle cx="305" cy="172" r="15" fill="#fde047"/><text x="300" y="278" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="28" font-weight="800">Açaí &amp; Sorvetes</text></svg>`),
+      lanches: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7c2d12"/><stop offset="100%" stop-color="#991b1b"/></linearGradient></defs><rect width="600" height="360" fill="url(#g)"/><rect x="205" y="105" width="190" height="34" rx="17" fill="#fbbf24"/><rect x="200" y="146" width="200" height="22" rx="11" fill="#ef4444"/><rect x="208" y="175" width="184" height="24" rx="12" fill="#451a03"/><rect x="205" y="206" width="190" height="24" rx="12" fill="#f59e0b"/><text x="300" y="282" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="28" font-weight="800">Lanches &amp; Burgers</text></svg>`),
+      pizzaria: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#991b1b"/><stop offset="100%" stop-color="#78350f"/></linearGradient></defs><rect width="600" height="360" fill="url(#g)"/><polygon points="300,82 210,232 390,232" fill="#fbbf24" stroke="#f59e0b" stroke-width="6"/><circle cx="295" cy="155" r="11" fill="#dc2626"/><circle cx="325" cy="185" r="11" fill="#dc2626"/><circle cx="272" cy="198" r="10" fill="#16a34a"/><text x="300" y="282" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="28" font-weight="800">Pizzaria &amp; Esfihas</text></svg>`),
+      salgados: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#92400e"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><rect width="600" height="360" fill="url(#g)"/><ellipse cx="300" cy="162" rx="95" ry="58" fill="#fcd34d" stroke="#f59e0b" stroke-width="5"/><line x1="225" y1="162" x2="375" y2="162" stroke="#d97706" stroke-width="4" stroke-dasharray="10 8"/><text x="300" y="282" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="28" font-weight="800">Pastéis &amp; Salgados</text></svg>`),
+      padaria: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#78350f"/><stop offset="100%" stop-color="#451a03"/></linearGradient></defs><rect width="600" height="360" fill="url(#g)"/><ellipse cx="300" cy="164" rx="102" ry="52" fill="#f59e0b"/><path d="M245 130 Q255 155 245 180 M300 124 Q310 155 300 186 M355 130 Q365 155 355 180" stroke="#78350f" stroke-width="5" fill="none"/><text x="300" y="282" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="28" font-weight="800">Padaria &amp; Café</text></svg>`),
+      mercado: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#065f46"/><stop offset="100%" stop-color="#0f766e"/></linearGradient></defs><rect width="600" height="360" fill="url(#g)"/><path d="M210 120 H245 L270 205 H370 L395 140 H255" stroke="#fbbf24" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="282" cy="228" r="12" fill="#ffffff"/><circle cx="358" cy="228" r="12" fill="#ffffff"/><text x="300" y="282" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="28" font-weight="800">Mercado &amp; Bairro</text></svg>`),
+      acougue: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#881337"/><stop offset="100%" stop-color="#4c0519"/></linearGradient></defs><rect width="600" height="360" fill="url(#g)"/><ellipse cx="300" cy="162" rx="92" ry="56" fill="#e11d48" stroke="#fda4af" stroke-width="5"/><circle cx="322" cy="160" r="18" fill="#fff1f2"/><text x="300" y="282" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="28" font-weight="800">Açougue &amp; Frescos</text></svg>`),
+      beleza: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#312e81"/></linearGradient></defs><rect width="600" height="360" fill="url(#g)"/><rect x="272" y="96" width="56" height="132" rx="28" fill="#f8fafc" stroke="#f59e0b" stroke-width="5"/><line x1="276" y1="126" x2="324" y2="152" stroke="#ef4444" stroke-width="8"/><line x1="276" y1="164" x2="324" y2="190" stroke="#2563eb" stroke-width="8"/><text x="300" y="282" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="28" font-weight="800">Barbearia &amp; Beleza</text></svg>`),
+      automotivo: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs><rect width="600" height="360" fill="url(#g)"/><rect x="255" y="102" width="84" height="126" rx="14" fill="#fbbf24"/><rect x="270" y="118" width="54" height="38" rx="6" fill="#0f172a"/><text x="300" y="282" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="28" font-weight="800">Combustível &amp; Auto</text></svg>`),
+      farmacia_pet: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#115e59"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs><rect width="600" height="360" fill="url(#g)"/><circle cx="300" cy="160" r="62" fill="#0f172a" stroke="#34d399" stroke-width="5"/><rect x="290" y="126" width="20" height="68" rx="5" fill="#34d399"/><rect x="266" y="150" width="68" height="20" rx="5" fill="#34d399"/><text x="300" y="282" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="28" font-weight="800">Farmácia &amp; Pet</text></svg>`),
+      vales_servicos: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#78350f"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs><rect width="600" height="360" fill="url(#g)"/><rect x="195" y="116" width="210" height="106" rx="18" fill="#fbbf24"/><text x="300" y="178" text-anchor="middle" fill="#020617" font-family="Inter,sans-serif" font-size="26" font-weight="900">VOUCHER VIP</text><text x="300" y="282" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="28" font-weight="800">Vales &amp; Serviços</text></svg>`)
     };
 
-    const fallbackPhotoUrl = 'https://placehold.co/400x300/0f172a/fbbf24?text=Clube+VP';
+    const fallbackPhotoUrl = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#0f172a"/><rect x="16" y="16" width="368" height="268" rx="20" fill="none" stroke="#f59e0b" stroke-width="3"/><text x="200" y="142" text-anchor="middle" fill="#fbbf24" font-family="Inter,sans-serif" font-size="34" font-weight="900">CLUBE VP</text><text x="200" y="178" text-anchor="middle" fill="#e2e8f0" font-family="Inter,sans-serif" font-size="16" font-weight="600">Prêmios &amp; Fidelidade Local</text></svg>`);
 
     function getSafePhoto(url, cat) {
       if (url && String(url).trim().length > 5) return String(url).trim();
@@ -1061,10 +1079,10 @@
     // ESTADO INICIAL DO PROTÓTIPO (1,00 PT = R$ 1,50 LOJA)
     // =========================================================
     const STORAGE_KEY = 'clube_vp_solange_v5';
-    const POINT_PRICE_BRL = 1.50;      // 1,00 ponto = R$ 1,50 cobrados da loja
-    const POOL_SHARE = 0.75;           // 75% Fundo Lastro = R$ 1,125 por ponto
-    const DLLUX_SHARE = 0.25;          // 25% Receita Dllux = R$ 0,375 por ponto
-    const POOL_VALUE_PER_PT = 1.125;   // R$ 1,50 * 0,75
+    const POINT_PRICE_BRL = 1.50;
+    const POOL_SHARE = 0.75;
+    const DLLUX_SHARE = 0.25;
+    const POOL_VALUE_PER_PT = 1.125;
 
     const defaultState = {
       config: {
@@ -1103,6 +1121,8 @@
     let activeStoreId = null;
     let activePartnerId = null;
     let adminUnlocked = false;
+    let currentRoleView = 'morador';
+    let userManuallySwitchedRole = false;
     let selectedCategoryFilter = 'all';
     let currentStandModalStoreId = null;
     let pendingAdminAction = null;
@@ -1141,6 +1161,7 @@
           const row = data.rows[0];
           if (row.state_json) {
             const cloudState = JSON.parse(row.state_json);
+            const previousResidentId = activeResidentId;
             state = {
               ...state,
               ...cloudState,
@@ -1149,9 +1170,13 @@
               purchaseRequests: cloudState.purchaseRequests || [],
               rechargeRequests: cloudState.rechargeRequests || []
             };
+            if (previousResidentId && state.residents.some(r => r.id === previousResidentId)) {
+              activeResidentId = previousResidentId;
+            }
             const badge = document.getElementById('cloud-badge');
             if (badge) badge.classList.remove('hidden');
             renderAll();
+            if (!userManuallySwitchedRole) checkUrlHash();
           }
         }
       } catch (e) {}
@@ -1266,24 +1291,27 @@
       for (let r = 0; r < cells; r++) {
         for (let c = 0; c < cells; c++) {
           const isFinder = (r < 7 && c < 7) || (r < 7 && c >= cells - 7) || (r >= cells - 7 && c < 7);
-          let fill = false;
+          let dark = false;
           if (isFinder) {
             const lr = r >= cells - 7 ? r - (cells - 7) : r;
             const lc = c >= cells - 7 ? c - (cells - 7) : c;
-            fill = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+            dark = lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
           } else {
-            const bit = Math.abs(Math.sin((r * 31 + c * 17 + hash) * 12.9898) * 43758.5453) % 1;
-            fill = bit > 0.48;
+            const bit = Math.abs(hash ^ (r * 31 + c * 17)) % 3 === 0;
+            dark = bit;
           }
-          if (fill) {
-            rects += `<rect x="${c * cellSize}" y="${r * cellSize}" width="${cellSize}" height="${cellSize}" fill="#020617" />`;
+          if (dark) {
+            rects += `<rect x="${c * cellSize}" y="${r * cellSize}" width="${cellSize}" height="${cellSize}" fill="#020617"/>`;
           }
         }
       }
-      return `<svg width="${cells * cellSize}" height="${cells * cellSize}" viewBox="0 0 ${cells * cellSize} ${cells * cellSize}" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+      const total = cells * cellSize;
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${total}" height="${total}" viewBox="0 0 ${total} ${total}">${rects}</svg>`;
     }
 
-    function switchRole(role) {
+    function switchRole(role, fromUserClick = true) {
+      if (fromUserClick) userManuallySwitchedRole = true;
+      currentRoleView = role;
       ['morador', 'loja', 'parceiro', 'admin'].forEach(r => {
         const view = document.getElementById(`view-${r}`);
         const tab = document.getElementById(`tab-${r}`);
@@ -1303,12 +1331,30 @@
     // 1. LÓGICA DO MORADOR & PLAQUINHA QR DA LOJA
     // =========================================================
     function checkUrlHash() {
-      const hash = window.location.hash || '';
+      const hash = (window.location.hash || '').trim().toLowerCase();
+      if (!hash) return;
+
+      if (hash === '#loja' || hash === '#balcao') {
+        switchRole('loja', false);
+        return;
+      }
+      if (hash === '#parceiro' || hash === '#parceiros') {
+        switchRole('parceiro', false);
+        return;
+      }
+      if (hash === '#admin' || hash === '#adm') {
+        switchRole('admin', false);
+        return;
+      }
+      if (hash === '#morador') {
+        switchRole('morador', false);
+        return;
+      }
       if (hash.startsWith('#comprar=')) {
-        const code = decodeURIComponent(hash.replace('#comprar=', '')).trim().toUpperCase();
+        const code = decodeURIComponent((window.location.hash || '').replace(/^#comprar=/i, '')).trim().toUpperCase();
         const st = state.stores.find(s => s.code.toUpperCase() === code && !s.banned);
         if (st) {
-          switchRole('morador');
+          switchRole('morador', false);
           activateScannedStore(st.id);
         }
       }
@@ -1430,7 +1476,6 @@
       const activeCount = myVouchers.filter(v => v.status === 'active').length;
       document.getElementById('res-active-vouchers-count').textContent = `${activeCount} ativo(s)`;
 
-      // Solicitações recentes do morador
       const myRequests = (state.purchaseRequests || []).filter(rq => rq.residentId === res.id).slice(0, 4);
       const reqBox = document.getElementById('res-requests-box');
       if (myRequests.length > 0) {
@@ -1455,7 +1500,6 @@
         reqBox.classList.add('hidden');
       }
 
-      // Barra de categorias (quebra linha naturalmente para nunca cortar botões)
       document.getElementById('category-filter-bar').innerHTML = REWARD_CATEGORIES.map(cat => {
         const active = selectedCategoryFilter === cat.id;
         return `
@@ -1465,7 +1509,6 @@
         `;
       }).join('');
 
-      // Vitrine limpa (sem métricas financeiras internas)
       const activePartnerIds = new Set(state.partners.filter(p => !p.banned).map(p => p.id));
       const availableRewards = state.rewards.filter(r => activePartnerIds.has(r.partnerId));
       const filtered = selectedCategoryFilter === 'all'
@@ -1508,7 +1551,6 @@
         }).join('');
       }
 
-      // Lista de vouchers do morador
       const vList = document.getElementById('res-vouchers-list');
       if (myVouchers.length === 0) {
         vList.innerHTML = '<p class="text-xs text-slate-400 col-span-full">Você ainda não resgatou nenhum voucher.</p>';
@@ -1992,7 +2034,6 @@
       document.getElementById('adm-metric-prepaid').textContent = formatBRL(totalPrepaid);
       document.getElementById('adm-metric-counts').textContent = `${state.stores.length} lojas • ${state.partners.length} parc • ${state.residents.length} mor`;
 
-      // Recargas pré-pagas pendentes de aprovação ADM
       const pendingRecharges = (state.rechargeRequests || []).filter(rc => rc.status === 'pending');
       document.getElementById('adm-recharges-count').textContent = pendingRecharges.length;
       const rcList = document.getElementById('adm-pending-recharges-list');
@@ -2013,7 +2054,6 @@
         `).join('');
       }
 
-      // Lista de Lojas
       document.getElementById('admin-stores-list').innerHTML = state.stores.map(st => {
         const photoUrl = getSafePhoto(st.photo, st.category);
         const isBanned = !!st.banned;
@@ -2048,7 +2088,6 @@
         `;
       }).join('');
 
-      // Lista de Parceiros
       document.getElementById('admin-partners-list').innerHTML = state.partners.map(pt => {
         const photoUrl = getSafePhoto(pt.photo, pt.category);
         const isBanned = !!pt.banned;
@@ -2082,7 +2121,6 @@
         `;
       }).join('');
 
-      // Lista de Prêmios na Vitrine (Editável)
       document.getElementById('admin-rewards-list').innerHTML = state.rewards.map(rw => {
         const pt = state.partners.find(p => p.id === rw.partnerId);
         const photoUrl = getSafePhoto(rw.photo || (pt && pt.photo), rw.category);
@@ -2102,7 +2140,6 @@
         `;
       }).join('');
 
-      // Lista de Moradores
       document.getElementById('admin-residents-list').innerHTML = state.residents.map(r => {
         const isBanned = !!r.banned;
         return `
@@ -2126,7 +2163,6 @@
         `;
       }).join('');
 
-      // Atualiza select de parceiros nos modais de prêmio
       const partnerOpts = state.partners.map(p => `<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.code)})</option>`).join('');
       const nrp = document.getElementById('new-reward-partner');
       const erp = document.getElementById('edit-reward-partner');
@@ -2556,7 +2592,41 @@
     function openAdminSettingsModal() {
       document.getElementById('cfg-dllux-pix').value = state.config.dlluxPixKey || 'pix@dllux.com.br';
       document.getElementById('cfg-admin-pin').value = state.config.adminPin || '1234';
+      cancelResetRegistrations();
       openModal('modal-admin-settings');
+    }
+
+    function armResetRegistrations() {
+      document.getElementById('btn-reset-step-1').classList.add('hidden');
+      document.getElementById('reset-confirm-box').classList.remove('hidden');
+    }
+
+    function cancelResetRegistrations() {
+      const btn1 = document.getElementById('btn-reset-step-1');
+      const box = document.getElementById('reset-confirm-box');
+      if (btn1) btn1.classList.remove('hidden');
+      if (box) box.classList.add('hidden');
+    }
+
+    function executeResetRegistrations() {
+      try {
+        const currentPin = state.config.adminPin || '1234';
+        const currentPix = state.config.dlluxPixKey || 'pix@dllux.com.br';
+        state = JSON.parse(JSON.stringify(defaultState));
+        state.config.adminPin = currentPin;
+        state.config.dlluxPixKey = currentPix;
+        activeResidentId = state.residents[0]?.id || null;
+        activeStoreId = null;
+        activePartnerId = null;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        saveState();
+        cancelResetRegistrations();
+        closeModal('modal-admin-settings');
+        renderAll();
+        showToast('Todos os cadastros foram resetados para o padrão inicial.');
+      } catch (err) {
+        showToast('Não foi possível resetar os cadastros agora.', 'error');
+      }
     }
 
     function saveAdminSettings(e) {
@@ -2569,18 +2639,22 @@
     }
 
     function renderAll() {
-      renderResidentView();
-      renderStoreView();
-      renderPartnerView();
-      renderAdminView();
+      if (currentRoleView === 'morador') renderResidentView();
+      if (currentRoleView === 'loja') renderStoreView();
+      if (currentRoleView === 'parceiro') renderPartnerView();
+      if (currentRoleView === 'admin') renderAdminView();
     }
 
     window.onload = function () {
       populateSectorSelects();
-      renderAll();
       checkUrlHash();
+      renderAll();
       loadFromCloudIfAvailable();
     };
+    window.addEventListener('hashchange', function () {
+      userManuallySwitchedRole = false;
+      checkUrlHash();
+    });
   </script>
 </body>
 </html>
