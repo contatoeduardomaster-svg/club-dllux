@@ -48,7 +48,7 @@
       <!-- INDICADOR DO PORTAL ISOLADO ATUAL (SEM TROCA DE PERFIS) -->
       <div id="isolated-portal-pill" class="px-3 py-1.5 rounded-2xl bg-slate-950/90 border border-white/10 text-xs font-extrabold text-amber-300">
         👤 Portal do Morador
-      <!-- MENU DE TROCA DE PERFIS REMOVIDO: CADA LINK ABRE SOMENTE O SEU PORTAL -->
+      </div>
     </div>
   </header>
 
@@ -1036,73 +1036,12 @@
       return SECTOR_AUTO_PHOTOS[sector] || SECTOR_AUTO_PHOTOS[SECTORS[1]];
     }
 
-    // =========================================================
-    // NAVEGAÇÃO ENTRE PORTAIS E URL HASH (100% ISOLADA)
-    // =========================================================
     const PORTAL_PILL_LABELS = {
       morador: '👤 Portal do Morador',
       loja: '🏪 Portal Loja / Balcão',
       parceiro: '🎁 Portal do Parceiro',
       admin: '🛡️ Painel Master ADM'
     };
-
-    function setRoleView(role, updateHash = false) {
-      activeView = role;
-      isolatedPortalMode = true;
-      ['morador', 'loja', 'parceiro', 'admin'].forEach(r => {
-        const sec = document.getElementById(`view-${r}`);
-        if (sec) sec.classList.toggle('hidden', r !== role);
-      });
-
-      const pill = document.getElementById('isolated-portal-pill');
-      if (pill) {
-        pill.textContent = PORTAL_PILL_LABELS[role] || PORTAL_PILL_LABELS.morador;
-      }
-
-      if (updateHash) {
-        history.replaceState(null, '', `?portal=${role}`);
-      }
-      renderCurrentView();
-    }
-
-    function applyInitialRouteFromUrl() {
-      const params = new URLSearchParams(window.location.search);
-      const portalParam = (params.get('portal') || '').toLowerCase().trim();
-      const hashRole = window.location.hash.replace('#', '').toLowerCase().trim();
-      const pathSlug = window.location.pathname.replace(/\/+$/, '').split('/').pop().toLowerCase();
-      const storeCodeParam = params.get('loja');
-
-      let resolvedRole = 'morador';
-      if (['morador', 'loja', 'parceiro', 'admin'].includes(portalParam)) {
-        resolvedRole = portalParam;
-      } else if (['morador', 'loja', 'parceiro', 'admin'].includes(hashRole)) {
-        resolvedRole = hashRole;
-      } else if (['morador', 'loja', 'parceiro', 'admin'].includes(pathSlug)) {
-        resolvedRole = pathSlug;
-      }
-
-      isolatedPortalMode = true;
-      setRoleView(resolvedRole, false);
-
-      if (storeCodeParam) {
-        const st = state.stores.find(s => String(s.code).toUpperCase() === storeCodeParam.toUpperCase());
-        if (st) {
-          const sel = document.getElementById('res-purchase-store');
-          if (sel) sel.value = st.id;
-        }
-      }
-    }
-
-    function copyIsolatedPortalLink(role) {
-      const url = `${window.location.origin}${window.location.pathname}?portal=${role}`;
-      const temp = document.createElement('textarea');
-      temp.value = url;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      temp.remove();
-      showToast(`Link exclusivo (${PORTAL_PILL_LABELS[role]}) copiado!`, 'success');
-    }
 
     function calcPurchaseBreakdown(amountBrl, storeCashbackPercent = 10) {
       const amount = Number(amountBrl || 0);
@@ -1500,24 +1439,45 @@
     }
 
     function applyInitialRouteFromUrl() {
+      const fullHref = String(window.location.href || '').toLowerCase();
       const params = new URLSearchParams(window.location.search);
-      const portalParam = (params.get('portal') || '').toLowerCase();
-      const hashRole = window.location.hash.replace('#', '').toLowerCase();
-      const pathLast = window.location.pathname.split('/').filter(Boolean).pop()?.toLowerCase() || '';
+      const portalParam = (params.get('portal') || params.get('p') || '').toLowerCase().trim();
+      const hashRole = window.location.hash.replace(/^#\/?/, '').toLowerCase().trim();
+      const pathSegments = window.location.pathname.split('/').filter(Boolean).map(s => s.toLowerCase());
       const storeCodeParam = params.get('loja');
 
       let resolvedRole = 'morador';
       if (['morador', 'loja', 'parceiro', 'admin'].includes(portalParam)) {
         resolvedRole = portalParam;
+      } else if (portalParam === 'adm') {
+        resolvedRole = 'admin';
       } else if (['morador', 'loja', 'parceiro', 'admin'].includes(hashRole)) {
         resolvedRole = hashRole;
-      } else if (['loja', 'parceiro', 'admin'].includes(pathLast)) {
-        resolvedRole = pathLast;
+      } else if (hashRole === 'adm') {
+        resolvedRole = 'admin';
+      } else if (params.has('loja') && !storeCodeParam) {
+        resolvedRole = 'loja';
+      } else if (params.has('parceiro')) {
+        resolvedRole = 'parceiro';
+      } else if (params.has('admin') || params.has('adm')) {
+        resolvedRole = 'admin';
+      } else if (pathSegments.includes('loja')) {
+        resolvedRole = 'loja';
+      } else if (pathSegments.includes('parceiro')) {
+        resolvedRole = 'parceiro';
+      } else if (pathSegments.includes('admin') || pathSegments.includes('adm')) {
+        resolvedRole = 'admin';
+      } else if (fullHref.includes('portal=loja') || fullHref.includes('#loja')) {
+        resolvedRole = 'loja';
+      } else if (fullHref.includes('portal=parceiro') || fullHref.includes('#parceiro')) {
+        resolvedRole = 'parceiro';
+      } else if (fullHref.includes('portal=admin') || fullHref.includes('#admin')) {
+        resolvedRole = 'admin';
       }
 
       setRoleView(resolvedRole, false);
 
-      if (storeCodeParam) {
+      if (storeCodeParam && resolvedRole === 'morador') {
         const st = state.stores.find(s => String(s.code).toUpperCase() === storeCodeParam.toUpperCase());
         if (st) {
           const sel = document.getElementById('res-purchase-store');
