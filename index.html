@@ -234,7 +234,8 @@
           <div class="text-right">
             <p class="text-[11px] text-slate-400">Saldo Pré-Pago para Pontuar</p>
             <p id="store-prepaid-balance" class="text-2xl font-black text-emerald-400">R$ 0,00</p>
-            <div class="mt-2 flex gap-2 justify-end">
+            <div class="mt-2 flex flex-wrap gap-2 justify-end">
+              <button onclick="openStoreRechargeModal()" class="px-3 py-1.5 rounded-xl gold-gradient text-slate-950 text-xs font-black shadow">💰 Recarregar Saldo (Pix)</button>
               <button onclick="openStorePlaqueModal(activeStoreId)" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold text-white">🪪 Plaquinha QR</button>
               <button onclick="logoutStorePortal()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 text-xs font-bold">Sair</button>
             </div>
@@ -262,18 +263,27 @@
             <div id="store-pending-purchases" class="space-y-2 text-xs"></div>
           </div>
         </div>
+
+        <!-- HISTÓRICO DE RECARGAS PIX DA LOJA -->
+        <div class="glass-card rounded-3xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-white">💳 Minhas Solicitações de Recarga (Pix)</h3>
+            <button onclick="openStoreRechargeModal()" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold">+ Nova Recarga</button>
+          </div>
+          <div id="store-recharges-history" class="space-y-2 text-xs"></div>
+        </div>
       </div>
     </section>
 
     <!-- ========================================================= -->
-    <!-- PORTAL 3: PARCEIRO DE PRÊMIOS                             -->
+    <!-- PORTAL 3: PARCEIRO DE RESGATE                             -->
     <!-- ========================================================= -->
     <section id="view-parceiro" class="hidden space-y-6 animate-fade">
       <div id="partner-auth-screen" class="max-w-md mx-auto glass-card rounded-3xl p-6 space-y-5">
         <div class="text-center space-y-1">
           <span class="px-3 py-1 rounded-full bg-purple-500/15 text-purple-300 text-[11px] font-bold">Portal do Parceiro</span>
-          <h2 class="text-xl font-black text-white pt-1">Validar Vouchers de Prêmios</h2>
-          <p class="text-xs text-slate-400">Entre com seu código de parceiro e senha</p>
+          <h2 class="text-xl font-black text-white pt-1">Validar Vouchers & Prêmios</h2>
+          <p class="text-xs text-slate-400">Entre com o código do parceiro e senha para dar baixa nos prêmios</p>
         </div>
 
         <form onsubmit="loginPartnerInline(event)" class="space-y-3 text-xs">
@@ -295,35 +305,29 @@
       <div id="partner-dashboard-screen" class="hidden space-y-6">
         <div class="glass-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 border border-purple-500/20">
           <div>
-            <span id="partner-badge-code" class="px-2.5 py-0.5 rounded-lg bg-purple-500/20 text-purple-300 text-[11px] font-bold">PARCEIRO</span>
-            <h2 id="partner-title-name" class="text-lg font-black text-white mt-1">Nome do Parceiro</h2>
-            <p class="text-xs text-slate-400">Ramo: <strong id="partner-sector-label" class="text-white">-</strong> • Pix: <strong id="partner-pix-display" class="text-white">-</strong></p>
+            <span id="partner-badge-code" class="px-2.5 py-0.5 rounded-lg bg-purple-500/20 text-purple-300 text-[11px] font-bold">PARC</span>
+            <h2 id="partner-title-name" class="text-lg font-black text-white mt-1">Parceiro</h2>
+            <p class="text-xs text-slate-400">Chave Pix cadastrada: <strong id="partner-pix-label" class="text-white">-</strong></p>
+            <p id="partner-cnpj-whatsapp-label" class="text-[11px] text-slate-400 mt-0.5"></p>
           </div>
           <div class="text-right">
-            <p class="text-[11px] text-slate-400">Saldo a Receber (Repasse)</p>
-            <p id="partner-receivable-balance" class="text-2xl font-black text-purple-300">R$ 0,00</p>
+            <p class="text-[11px] text-slate-400">Repasse a Receber (Pix)</p>
+            <p id="partner-receivable-brl" class="text-2xl font-black text-purple-300">R$ 0,00</p>
             <button onclick="logoutPartnerPortal()" class="mt-2 px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 text-xs font-bold">Sair</button>
           </div>
         </div>
 
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="glass-card rounded-3xl p-5 space-y-3">
-            <h3 class="text-sm font-extrabold text-white">✅ Validar Código de Voucher do Morador</h3>
-            <form onsubmit="validatePartnerVoucher(event)" class="flex flex-col sm:flex-row gap-3 text-xs">
-              <input type="text" id="partner-voucher-input" required placeholder="Ex: VP-8492" class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border border-white/10 text-white text-sm uppercase font-bold" />
-              <button type="submit" class="px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-sm">Validar Voucher</button>
-            </form>
-            <div id="partner-vouchers-history" class="pt-2 space-y-2 text-xs"></div>
-          </div>
+        <div class="glass-card rounded-3xl p-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-white">✅ Validar Código de Voucher do Morador</h3>
+          <form onsubmit="validatePartnerVoucher(event)" class="flex flex-col sm:flex-row gap-2 text-xs">
+            <input type="text" id="partner-voucher-code" required placeholder="Ex: VP-8492" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm uppercase font-bold" />
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-sm">Entregar Prêmio e Validar</button>
+          </form>
+        </div>
 
-          <!-- FOTOS DOS PRÊMIOS DO PARCEIRO (SEM NEGOCIAÇÃO DE VALORES) -->
-          <div class="glass-card rounded-3xl p-5 space-y-3">
-            <div>
-              <h3 class="text-sm font-extrabold text-white">📸 Fotos dos Meus Prêmios na Vitrine</h3>
-              <p class="text-[11px] text-slate-400">Escolha ou atualize a foto real do seu prêmio (valores e estoque são gerenciados pela ADM)</p>
-            </div>
-            <div id="partner-own-rewards-list" class="pt-2 space-y-2 text-xs"></div>
-          </div>
+        <div class="glass-card rounded-3xl p-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-white">📋 Vouchers deste Parceiro</h3>
+          <div id="partner-vouchers-list" class="space-y-2 text-xs"></div>
         </div>
       </div>
     </section>
@@ -356,7 +360,7 @@
         <div class="glass-card rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-base font-black text-white">🛡️ Controle Geral do Clube</h2>
-            <p class="text-[11px] text-slate-400">Acordo da Loja (%) $\rightarrow$ 25% Dllux / 75% Pontos do Morador (1 pt = R$ 1,50, com fração)</p>
+            <p class="text-[11px] text-slate-400">Acordo da Loja (%) &rarr; 25% Dllux / 75% Pontos do Morador (1 pt = R$ 1,50, com fração)</p>
           </div>
           <div class="flex flex-wrap gap-2 text-xs">
             <button onclick="openNewStoreModal()" class="px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 font-bold">+ Nova Loja</button>
@@ -386,6 +390,18 @@
             <p class="text-[11px] text-slate-400">Lojas & Parceiros</p>
             <p id="adm-network-count" class="text-xl font-black text-sky-300 mt-1">0 / 0</p>
           </div>
+        </div>
+
+        <!-- SOLICITAÇÕES DE RECARGA PIX DAS LOJAS -->
+        <div class="glass-card rounded-3xl p-5 space-y-3 border border-amber-500/25">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">💰 Solicitações de Recarga Pix das Lojas</h3>
+              <p class="text-[11px] text-slate-400">Confira o comprovante enviado pela loja e libere o saldo pré-pago</p>
+            </div>
+            <button onclick="openModal('modal-admin-config')" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold text-amber-300">🔑 Configurar Pix do Clube</button>
+          </div>
+          <div id="adm-recharge-requests-list" class="space-y-2 text-xs"></div>
         </div>
 
         <!-- CENTRAL DE MENSAGENS PUSH / AVISOS -->
@@ -516,7 +532,7 @@
     </div>
   </div>
 
-  <!-- MODAL NOVA LOJA (CNPJ, WHATSAPP, FOTO, CÓDIGO/SENHA AUTOMÁTICOS E REGRA % LOJA -> 25% DLLUX / 75% PONTOS) -->
+  <!-- MODAL NOVA LOJA -->
   <div id="modal-new-store" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="glass-card max-w-md w-full rounded-3xl p-6 space-y-3 my-auto">
       <div class="flex items-center justify-between">
@@ -531,11 +547,11 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-bold text-slate-300 mb-1">CNPJ da Loja</label>
-            <input type="text" id="new-store-cnpj" required oninput="formatCnpjInput(this)" placeholder="00.000.000/0001-00" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+            <input type="text" id="new-store-cnpj" required oninput="formatCnpjInput(this)" placeholder="00.000.000/0001-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
           </div>
           <div>
             <label class="block font-bold text-slate-300 mb-1">WhatsApp da Loja</label>
-            <input type="tel" id="new-store-whatsapp" required oninput="formatPhoneInput(this)" placeholder="(11) 99999-8888" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+            <input type="tel" id="new-store-whatsapp" required oninput="formatPhoneInput(this)" placeholder="(11) 99999-8888" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
           </div>
         </div>
         <div>
@@ -575,14 +591,13 @@
             <input type="number" id="new-store-prepaid" required min="0" step="0.01" value="100" oninput="updateStoreMathPreview('new')" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white font-bold" />
           </div>
         </div>
-        <!-- PREVIEW AUTOMÁTICO DA MATEMÁTICA DO ACORDO DA LOJA -> 25% DLLUX / 75% PONTOS (1 PT = R$ 1,50) -->
         <div id="new-store-math-preview" class="p-3 rounded-2xl bg-slate-950/90 border border-emerald-500/25 text-[11px] space-y-1 text-slate-300"></div>
         <button type="submit" class="w-full py-3 rounded-xl emerald-gradient text-white font-black text-sm">Salvar Loja e Enviar Acesso WhatsApp</button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL NOVO PARCEIRO (CNPJ, WHATSAPP, CADASTRO UNIFICADO + CÓDIGO E SENHA AUTOMÁTICOS) -->
+  <!-- MODAL NOVO PARCEIRO -->
   <div id="modal-new-partner" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="glass-card max-w-md w-full rounded-3xl p-6 space-y-3 my-auto">
       <div class="flex items-center justify-between">
@@ -597,11 +612,11 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-bold text-slate-300 mb-1">CNPJ do Parceiro</label>
-            <input type="text" id="new-partner-cnpj" required oninput="formatCnpjInput(this)" placeholder="00.000.000/0001-00" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+            <input type="text" id="new-partner-cnpj" required oninput="formatCnpjInput(this)" placeholder="00.000.000/0001-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
           </div>
           <div>
             <label class="block font-bold text-slate-300 mb-1">WhatsApp do Parceiro</label>
-            <input type="tel" id="new-partner-whatsapp" required oninput="formatPhoneInput(this)" placeholder="(11) 99999-8888" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+            <input type="tel" id="new-partner-whatsapp" required oninput="formatPhoneInput(this)" placeholder="(11) 99999-8888" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
           </div>
         </div>
         <div>
@@ -626,7 +641,6 @@
           <input type="text" id="new-partner-pix" required placeholder="CPF, CNPJ, Celular ou E-mail Pix" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
         </div>
 
-        <!-- BLOCO INTEGRADO DO PRÊMIO INICIAL DO PARCEIRO -->
         <div class="p-3 rounded-2xl bg-slate-950/90 border border-purple-500/30 space-y-2.5">
           <p class="font-extrabold text-purple-300">🏆 Prêmio Inicial deste Parceiro na Vitrine</p>
           <input type="text" id="new-partner-reward-title" required placeholder="Nome do Prêmio (ex: 1 Lanche Artesanal)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-white" />
@@ -690,6 +704,16 @@
           <label class="block font-bold text-slate-300 mb-1">Fatia da Dllux sobre o repasse da loja (% — Padrão 25% / 75% Pontos)</label>
           <input type="number" id="cfg-admin-fee" required min="0" max="50" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
         </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-amber-300 mb-1">🔑 Chave Pix do Clube</label>
+            <input type="text" id="cfg-club-pix-key" placeholder="CPF, CNPJ, Celular ou E-mail" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Nome Favorecido Pix</label>
+            <input type="text" id="cfg-club-pix-name" placeholder="Ex: Clube Dllux" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+          </div>
+        </div>
         <button type="submit" class="w-full py-2.5 rounded-xl gold-gradient text-slate-950 font-black">Salvar Configurações</button>
       </form>
 
@@ -709,6 +733,60 @@
           🗑️ Zerar Todos os Cadastros Agora
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL RECARGA PIX DA LOJA + ENVIO DE COMPROVANTE -->
+  <div id="modal-store-recharge" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-card max-w-md w-full rounded-3xl p-6 space-y-4 my-auto border border-amber-500/30">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white">💰 Recarregar Saldo Pré-Pago (Pix)</h3>
+        <button onclick="closeModal('modal-store-recharge')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-emerald-500/30 space-y-2 text-xs">
+        <p class="font-extrabold text-emerald-300">1️⃣ Faça o Pix para a conta oficial do Clube:</p>
+        <p class="text-slate-300">Favorecido: <strong id="recharge-club-pix-name" class="text-white">Clube Vila Princesa Isabel & Vila Solange</strong></p>
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900 border border-white/10">
+          <span id="recharge-club-pix-key" class="font-black text-amber-300 break-all">Chave Pix não configurada</span>
+          <button type="button" onclick="copyClubPixKey()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-black whitespace-nowrap">📋 Copiar Pix</button>
+        </div>
+      </div>
+
+      <form onsubmit="submitStoreRechargeRequest(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">2️⃣ Valor da Recarga (R$)</label>
+          <input type="number" id="store-recharge-amount" required min="10" step="0.01" placeholder="Ex: 100,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm font-bold" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">3️⃣ Anexar Comprovante do Pix (Foto ou Print)</label>
+          <div class="flex items-center gap-2">
+            <label class="px-3.5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold cursor-pointer whitespace-nowrap">
+              📎 Escolher Comprovante
+              <input type="file" accept="image/*" onchange="handleStoreRechargeReceiptFile(event)" class="hidden" />
+            </label>
+            <span id="store-recharge-receipt-status" class="text-[11px] text-slate-400">Nenhum arquivo selecionado</span>
+          </div>
+          <input type="hidden" id="store-recharge-receipt-data" />
+          <img id="store-recharge-receipt-preview" src="" alt="Prévia do comprovante" class="hidden mt-2 max-h-36 rounded-xl border border-white/10 object-contain" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-300 mb-1">Observação / ID da Transação (opcional)</label>
+          <input type="text" id="store-recharge-note" placeholder="Ex: Pago às 14:30 via Nubank" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm">Enviar Solicitação e Comprovante</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL VISUALIZAR COMPROVANTE PIX (ADM) -->
+  <div id="modal-view-receipt" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card max-w-md w-full rounded-3xl p-5 space-y-3 text-center">
+      <div class="flex items-center justify-between">
+        <h3 id="view-receipt-title" class="text-sm font-black text-white">🧾 Comprovante Pix</h3>
+        <button onclick="closeModal('modal-view-receipt')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+      </div>
+      <img id="view-receipt-img" src="" alt="Comprovante Pix" class="w-full max-h-[65vh] object-contain rounded-2xl border border-white/10 bg-slate-950" />
     </div>
   </div>
 
@@ -919,14 +997,15 @@
   <script>
     const STORAGE_KEY = 'clube_vp_solange_state_v7';
     const NEIGHBORHOOD_ID = 'clube-vp-solange';
-    const SECTORS = ['Alimentação & Lanches', 'Padaria & Café', 'Beleza & Estética', 'Saúde & Bem-Estar', 'Serviços & Utilidades'];
+    const SECTORS = ['Alimentação & Lanches', 'Padaria & Café', 'Beleza & Estética', 'Saúde & Bem-Estar', 'Serviços & Utilidades', 'Posto & Combustível'];
 
     const SECTOR_AUTO_PHOTOS = {
       'Alimentação & Lanches': 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=640&q=80',
       'Padaria & Café': 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=640&q=80',
       'Beleza & Estética': 'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=640&q=80',
       'Saúde & Bem-Estar': 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=640&q=80',
-      'Serviços & Utilidades': 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=640&q=80'
+      'Serviços & Utilidades': 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=640&q=80',
+      'Posto & Combustível': 'https://images.unsplash.com/photo-1527018601619-a508a2be00cd?auto=format&fit=crop&w=640&q=80'
     };
 
     function getAutoPhotoForReward(reward, partner) {
@@ -983,672 +1062,441 @@
     }
 
     const defaultState = {
-      config: { adminPin: '1234', adminFeePercent: 25, pointValueBrl: POINT_VALUE_BRL },
+      config: {
+        adminPin: '1234',
+        adminFeePercent: 25,
+        pointValueBrl: POINT_VALUE_BRL,
+        clubPixKey: '11999990000',
+        clubPixName: 'Clube Vila Princesa Isabel & Vila Solange'
+      },
       rewardPoolBrl: 150.0,
-      dlluxRevenueBrl: 50.0,
+      adminRevenueBrl: 45.0,
+      stores: [
+        { id: 'st-1', code: 'LOJA-VP01', password: '1234', name: 'Padaria Estrela da Princesa', cnpj: '12.345.678/0001-90', whatsapp: '(11) 98888-1111', sector: 'Padaria & Café', photo: '', cashbackPercent: 10, prepaidBalanceBrl: 200.0, active: true },
+        { id: 'st-2', code: 'LOJA-VS02', password: '1234', name: 'Mercadinho Vila Solange', cnpj: '98.765.432/0001-10', whatsapp: '(11) 97777-2222', sector: 'Serviços & Utilidades', photo: '', cashbackPercent: 8, prepaidBalanceBrl: 180.0, active: true }
+      ],
+      partners: [
+        { id: 'pt-1', code: 'PARC-01', password: '1234', name: 'Lanchonete Sabor do Bairro', cnpj: '11.222.333/0001-44', whatsapp: '(11) 96666-3333', sector: 'Alimentação & Lanches', pixKey: '11988887777', receivableBrl: 0, active: true },
+        { id: 'pt-2', code: 'PARC-02', password: '1234', name: 'Studio Beleza & Estilo', cnpj: '44.555.666/0001-88', whatsapp: '(11) 95555-4444', sector: 'Beleza & Estética', pixKey: 'studio@pix.com.br', receivableBrl: 0, active: true }
+      ],
       residents: [
         {
           id: 'res-1',
           name: 'Ana Paula Silva',
           cpf: '321.654.987-00',
-          phone: '(11) 98888-7777',
+          phone: '(11) 99999-7777',
           password: '1234',
           secretQuestion: 'Nome do primeiro animal de estimação',
           secretAnswer: 'rex',
-          pointsBalance: 45,
-          totalEarnedPts: 45,
-          paused: false,
-          banned: false
-        }
-      ],
-      stores: [
+          points: 20,
+          active: true
+        },
         {
-          id: 'store-1',
-          name: 'Padaria Estrela da Vila',
-          cnpj: '12.345.678/0001-90',
-          whatsapp: '(11) 99999-1111',
-          sector: 'Padaria & Café',
-          photo: '',
-          code: 'LOJA-VP01',
+          id: 'res-2',
+          name: 'Carlos Eduardo Souza',
+          cpf: '111.222.333-44',
+          phone: '(11) 98888-5555',
           password: '1234',
-          cashbackPercent: 10,
-          prepaidBalanceBrl: 250,
-          paused: false,
-          banned: false
-        }
-      ],
-      partners: [
-        {
-          id: 'part-1',
-          name: 'Lanchonete Sabor do Bairro',
-          cnpj: '98.765.432/0001-10',
-          whatsapp: '(11) 99999-2222',
-          sector: 'Alimentação & Lanches',
-          code: 'PARC-01',
-          password: '1234',
-          pixKey: '11999990000',
-          receivableBrl: 0,
-          paused: false,
-          banned: false
+          secretQuestion: 'Nome da sua mãe',
+          secretAnswer: 'ana',
+          points: 10,
+          active: true
         }
       ],
       rewards: [
-        {
-          id: 'rew-1',
-          title: 'Combo X-Salada + Refri Lata',
-          partnerId: 'part-1',
-          sector: 'Alimentação & Lanches',
-          costBrl: 25,
-          stock: 15,
-          photo: ''
-        }
+        { id: 'rw-1', partnerId: 'pt-1', sector: 'Alimentação & Lanches', title: 'Combo X-Burger + Refri Lata', costBrl: 24.0, stock: 12, photo: '' },
+        { id: 'rw-2', partnerId: 'pt-2', sector: 'Beleza & Estética', title: 'Corte Masculino ou Escova Express', costBrl: 30.0, stock: 10, photo: '' }
       ],
       vouchers: [],
       purchaseRequests: [],
+      rechargeRequests: [],
       pushMessages: []
     };
 
-    let state = loadLocalState();
-    let activeRole = 'morador';
+    const PASSWORD_OVERRIDES_KEY = 'clube_vp_solange_pwd_overrides_v1';
+    let manualPasswordOverrides = { adminPin: null, residents: {}, stores: {}, partners: {} };
+    try {
+      const savedOverrides = localStorage.getItem(PASSWORD_OVERRIDES_KEY);
+      if (savedOverrides) {
+        const parsedOv = JSON.parse(savedOverrides);
+        manualPasswordOverrides = {
+          adminPin: parsedOv.adminPin || null,
+          residents: parsedOv.residents || {},
+          stores: parsedOv.stores || {},
+          partners: parsedOv.partners || {}
+        };
+      }
+    } catch (e) {}
+
+    function persistPasswordOverrides() {
+      try {
+        localStorage.setItem(PASSWORD_OVERRIDES_KEY, JSON.stringify(manualPasswordOverrides));
+      } catch (e) {}
+    }
+
+    function applyManualPasswordOverridesToState(targetState) {
+      if (!targetState) return;
+      if (!targetState.config) targetState.config = {};
+      if (manualPasswordOverrides.adminPin) {
+        targetState.config.adminPin = manualPasswordOverrides.adminPin;
+      }
+      if (Array.isArray(targetState.residents)) {
+        targetState.residents.forEach(r => {
+          if (manualPasswordOverrides.residents && manualPasswordOverrides.residents[r.id]) {
+            r.password = manualPasswordOverrides.residents[r.id];
+            r.pin = manualPasswordOverrides.residents[r.id];
+          }
+        });
+      }
+      if (Array.isArray(targetState.stores)) {
+        targetState.stores.forEach(s => {
+          if (manualPasswordOverrides.stores && manualPasswordOverrides.stores[s.id]) {
+            s.password = manualPasswordOverrides.stores[s.id];
+            s.pin = manualPasswordOverrides.stores[s.id];
+          }
+        });
+      }
+      if (Array.isArray(targetState.partners)) {
+        targetState.partners.forEach(p => {
+          if (manualPasswordOverrides.partners && manualPasswordOverrides.partners[p.id]) {
+            p.password = manualPasswordOverrides.partners[p.id];
+            p.pin = manualPasswordOverrides.partners[p.id];
+          }
+        });
+      }
+    }
+
+    let state = JSON.parse(JSON.stringify(defaultState));
+    try {
+      const savedLocal = localStorage.getItem(STORAGE_KEY);
+      if (savedLocal) {
+        state = { ...JSON.parse(JSON.stringify(defaultState)), ...JSON.parse(savedLocal) };
+        applyManualPasswordOverridesToState(state);
+      }
+    } catch (e) {}
+
+    let activeView = 'morador';
+    let isolatedPortalMode = false;
     let activeResidentId = null;
     let activeStoreId = null;
     let activePartnerId = null;
     let adminAuthenticated = false;
     let cloudInitialSyncCompleted = false;
     let lastSyncedStateHash = '';
-    let isCloudSyncInFlight = false;
-    let isCloudWriteInFlight = false;
-    let manualPasswordOverrides = { residents: {}, stores: {}, partners: {} };
+    let cloudSyncInProgress = false;
 
     function updateCloudSyncBadge(status, label) {
       const badge = document.getElementById('cloud-sync-badge');
       if (!badge) return;
-      if (status === 'ok') {
-        badge.className = 'cursor-pointer px-2 py-0.5 rounded-full bg-emerald-500/20 text-[10px] font-bold text-emerald-300 border border-emerald-500/30';
-        badge.textContent = label || ('🟢 Ao vivo • ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
-      } else if (status === 'error') {
-        badge.className = 'cursor-pointer px-2 py-0.5 rounded-full bg-rose-500/20 text-[10px] font-bold text-rose-300 border border-rose-500/30';
-        badge.textContent = label || '🔴 Offline (Local)';
-      } else {
-        badge.className = 'cursor-pointer px-2 py-0.5 rounded-full bg-amber-500/20 text-[10px] font-bold text-amber-300 border border-amber-500/30';
-        badge.textContent = label || '⏳ Sincronizando...';
-      }
+      badge.textContent = label;
+      badge.className = 'cursor-pointer px-2 py-0.5 rounded-full text-[10px] font-bold border ' + (
+        status === 'ok'
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+          : status === 'syncing'
+            ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+            : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+      );
     }
 
-    async function forceManualCloudRefresh() {
-      updateCloudSyncBadge('syncing', '🔄 Atualizando...');
-      await loadFromCloudIfAvailable(false, true);
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
     }
 
-    function loadPasswordOverridesFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY + '_pass_overrides');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            manualPasswordOverrides = {
-              adminPin: parsed.adminPin ? String(parsed.adminPin) : '',
-              residents: parsed.residents && typeof parsed.residents === 'object' ? parsed.residents : {},
-              stores: parsed.stores && typeof parsed.stores === 'object' ? parsed.stores : {},
-              partners: parsed.partners && typeof parsed.partners === 'object' ? parsed.partners : {}
-            };
-          }
-        }
-      } catch (e) {}
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
     }
 
-    function persistPasswordOverridesToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY + '_pass_overrides', JSON.stringify(manualPasswordOverrides));
-      } catch (e) {}
-    }
-
-    loadPasswordOverridesFromStorage();
-
-    function formatBRL(val) {
-      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    }
-
-    function showToast(message, type = 'success') {
+    function showToast(message, type = 'info') {
       const box = document.getElementById('toast-box');
       if (!box) return;
-      const el = document.createElement('div');
-      const isError = type === 'error';
-      el.className = `px-4 py-3 rounded-2xl text-xs font-extrabold shadow-xl border animate-fade pointer-events-auto ${
-        isError
-          ? 'bg-rose-950/95 border-rose-500/40 text-rose-200'
-          : 'bg-slate-900/95 border-emerald-500/40 text-emerald-200'
-      }`;
-      el.textContent = String(message || '');
-      box.appendChild(el);
+      const item = document.createElement('div');
+      const palette =
+        type === 'success'
+          ? 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200'
+          : type === 'error'
+            ? 'bg-rose-950/95 border-rose-500/40 text-rose-200'
+            : 'bg-slate-900/95 border-amber-500/40 text-amber-100';
+      item.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold leading-snug animate-fade ${palette}`;
+      item.textContent = message;
+      box.appendChild(item);
       setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => el.remove(), 260);
+        item.style.opacity = '0';
+        item.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => item.remove(), 260);
       }, 3600);
     }
 
-    function openModal(modalId) {
-      const modal = document.getElementById(modalId);
-      if (modal) {
-        modal.classList.remove('hidden');
-      }
+    function formatBRL(value) {
+      return Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
-    function closeModal(modalId) {
-      const modal = document.getElementById(modalId);
-      if (modal) {
-        modal.classList.add('hidden');
-      }
-    }
-
-    function loadLocalState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          return { ...JSON.parse(JSON.stringify(defaultState)), ...parsed };
-        }
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(defaultState));
-    }
-
-    function applyManualPasswordOverrides() {
-      if (!manualPasswordOverrides || typeof manualPasswordOverrides !== 'object') return;
-      if (manualPasswordOverrides.adminPin && state.config) {
-        state.config.adminPin = String(manualPasswordOverrides.adminPin);
-      }
-      if (Array.isArray(state.residents) && manualPasswordOverrides.residents) {
-        state.residents.forEach(r => {
-          const ov = manualPasswordOverrides.residents[r.id];
-          if (ov) {
-            r.password = String(ov);
-            r.pin = String(ov);
-          }
-        });
-      }
-      if (Array.isArray(state.stores) && manualPasswordOverrides.stores) {
-        state.stores.forEach(s => {
-          const ov = manualPasswordOverrides.stores[s.id];
-          if (ov) {
-            s.password = String(ov);
-            s.pin = String(ov);
-          }
-        });
-      }
-      if (Array.isArray(state.partners) && manualPasswordOverrides.partners) {
-        state.partners.forEach(p => {
-          const ov = manualPasswordOverrides.partners[p.id];
-          if (ov) {
-            p.password = String(ov);
-            p.pin = String(ov);
-          }
-        });
-      }
-    }
-
-    function recordPasswordOverride(bucket, id, newPass) {
-      if (!newPass) return;
-      if (!manualPasswordOverrides || typeof manualPasswordOverrides !== 'object') {
-        manualPasswordOverrides = { adminPin: '', residents: {}, stores: {}, partners: {} };
-      }
-      if (bucket === 'adminPin') {
-        manualPasswordOverrides.adminPin = String(newPass);
-        persistPasswordOverridesToStorage();
-        return;
-      }
-      if (!manualPasswordOverrides[bucket]) manualPasswordOverrides[bucket] = {};
-      manualPasswordOverrides[bucket][id] = String(newPass);
-      persistPasswordOverridesToStorage();
-    }
-
-    async function saveState(opts = {}) {
-      applyManualPasswordOverrides();
-      const serialized = JSON.stringify(state);
-      lastSyncedStateHash = serialized;
-      try {
-        localStorage.setItem(STORAGE_KEY, serialized);
-      } catch (e) {}
-      return await syncToCloudIfAvailable(opts);
-    }
-
-    function captureActiveInputDrafts() {
-      const drafts = {};
-      document.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => {
-        if (el.type === 'file' || el.type === 'hidden') return;
-        if (el.id === 'res-sector-filter') return;
-        if (document.activeElement === el || (el.value && String(el.value).trim() !== '')) {
-          drafts[el.id] = {
-            value: el.value,
-            focused: document.activeElement === el
-          };
-        }
-      });
-      return drafts;
-    }
-
-    function restoreActiveInputDrafts(drafts) {
-      if (!drafts || typeof drafts !== 'object') return;
-      Object.keys(drafts).forEach(id => {
-        const el = document.getElementById(id);
-        const item = drafts[id];
-        if (!el || !item) return;
-        if (el.tagName === 'SELECT') {
-          const hasOption = Array.from(el.options).some(o => o.value === item.value);
-          if (hasOption) el.value = item.value;
-        } else {
-          el.value = item.value;
-        }
-        if (item.focused) {
-          try { el.focus(); } catch (e) {}
-        }
-      });
-    }
-
-    function isUserTypingOrModalOpen() {
-      const anyModalOpen = Array.from(document.querySelectorAll('[id^="modal-"]')).some(
-        m => !m.classList.contains('hidden')
-      );
-      if (anyModalOpen) return true;
-      const active = document.activeElement;
-      return !!(active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA'));
-    }
-
-    async function loadFromCloudIfAvailable(silent = false, forceRender = false) {
-      if (isCloudSyncInFlight || isCloudWriteInFlight) return;
-      isCloudSyncInFlight = true;
-      try {
-        const resp = await fetch('/api/state?t=' + Date.now(), { cache: 'no-store' });
-        if (!resp.ok) {
-          cloudInitialSyncCompleted = true;
-          updateCloudSyncBadge('error', '🔴 Erro API (' + resp.status + ')');
-          return;
-        }
-        const data = await resp.json();
-        if (!data || !data.ok) {
-          updateCloudSyncBadge('error', '🔴 Sem banco D1');
-          return;
-        }
-        updateCloudSyncBadge('ok');
-        if (Array.isArray(data.rows)) {
-          const row = data.rows.find(r => r.id === NEIGHBORHOOD_ID) || data.rows[0];
-          if (row && row.state_json) {
-            const remote = JSON.parse(row.state_json);
-            const nextState = { ...JSON.parse(JSON.stringify(defaultState)), ...remote };
-            state = nextState;
-            applyManualPasswordOverrides();
-            const newHash = JSON.stringify(state);
-
-            if (forceRender || newHash !== lastSyncedStateHash) {
-              lastSyncedStateHash = newHash;
-              localStorage.setItem(STORAGE_KEY, newHash);
-              const anyModalOpen = Array.from(document.querySelectorAll('[id^="modal-"]')).some(
-                m => !m.classList.contains('hidden')
-              );
-              if (!silent || forceRender || !anyModalOpen) {
-                const drafts = captureActiveInputDrafts();
-                renderCurrentView();
-                restoreActiveInputDrafts(drafts);
-              }
-            }
-          }
-        }
-      } catch (e) {
-        updateCloudSyncBadge('error', '🔴 Sem conexão');
-      } finally {
-        isCloudSyncInFlight = false;
-        cloudInitialSyncCompleted = true;
-      }
-    }
-
-    async function syncToCloudIfAvailable(opts = {}) {
-      if (!cloudInitialSyncCompleted && !opts.force) return false;
-      isCloudWriteInFlight = true;
-      updateCloudSyncBadge('syncing', '⬆️ Salvando...');
-      applyManualPasswordOverrides();
-      try {
-        const resp = await fetch('/api/state?t=' + Date.now(), {
-          method: 'POST',
-          cache: 'no-store',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: opts.reset ? 'reset' : 'save',
-            reset: !!opts.reset,
-            id: NEIGHBORHOOD_ID,
-            name: 'Clube Vila Princesa Isabel & Vila Solange',
-            region: 'Rede Dllux',
-            sigla: 'VP',
-            passwordOverrides: manualPasswordOverrides,
-            state
-          })
-        });
-        const json = await resp.json().catch(() => null);
-        const ok = !!(resp.ok && json && json.ok);
-        if (ok) {
-          lastSyncedStateHash = JSON.stringify(state);
-          updateCloudSyncBadge('ok');
-        } else {
-          updateCloudSyncBadge('error', '🔴 Falha ao salvar');
-        }
-        return ok;
-      } catch (e) {
-        updateCloudSyncBadge('error', '🔴 Sem conexão');
-        return false;
-      } finally {
-        isCloudWriteInFlight = false;
-      }
-    }
-
-    function formatPts(val) {
-      return Number(val || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' pts';
+    function formatPoints(value) {
+      return Number(value || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function escapeHtml(str) {
-      return String(str || '')
+      return String(str ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
     }
 
-    function calcPointsForReward(costBrl) {
-      const ptVal = Number(state.config?.pointValueBrl || POINT_VALUE_BRL);
-      return ptVal > 0 ? Number((Number(costBrl || 0) / ptVal).toFixed(2)) : Number(costBrl || 0);
+    function cleanDigits(str) {
+      return String(str || '').replace(/\D/g, '');
     }
 
     function formatCpfInput(input) {
-      let digits = String(input.value || '').replace(/\D/g, '').slice(0, 11);
-      if (digits.length > 9) {
-        digits = digits.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
-      } else if (digits.length > 6) {
-        digits = digits.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
-      } else if (digits.length > 3) {
-        digits = digits.replace(/(\d{3})(\d{1,3})/, '$1.$2');
-      }
-      input.value = digits;
+      let v = cleanDigits(input.value).slice(0, 11);
+      v = v.replace(/(\d{3})(\d)/, '$1.$2');
+      v = v.replace(/(\d{3})(\d)/, '$1.$2');
+      v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+      input.value = v;
     }
 
     function formatCnpjInput(input) {
-      let digits = String(input.value || '').replace(/\D/g, '').slice(0, 14);
-      if (digits.length > 12) {
-        digits = digits.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{1,2})/, '$1.$2.$3/$4-$5');
-      } else if (digits.length > 8) {
-        digits = digits.replace(/(\d{2})(\d{3})(\d{3})(\d{1,4})/, '$1.$2.$3/$4');
-      } else if (digits.length > 5) {
-        digits = digits.replace(/(\d{2})(\d{3})(\d{1,3})/, '$1.$2.$3');
-      } else if (digits.length > 2) {
-        digits = digits.replace(/(\d{2})(\d{1,3})/, '$1.$2');
-      }
-      input.value = digits;
+      let v = cleanDigits(input.value).slice(0, 14);
+      v = v.replace(/^(\d{2})(\d)/, '$1.$2');
+      v = v.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+      v = v.replace(/\.(\d{3})(\d)/, '.$1/$2');
+      v = v.replace(/(\d{4})(\d)/, '$1-$2');
+      input.value = v;
     }
 
     function formatPhoneInput(input) {
-      let digits = String(input.value || '').replace(/\D/g, '').slice(0, 11);
-      if (digits.length > 10) {
-        digits = digits.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
-      } else if (digits.length > 6) {
-        digits = digits.replace(/(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
-      } else if (digits.length > 2) {
-        digits = digits.replace(/(\d{2})(\d{0,5})/, '($1) $2');
+      let v = cleanDigits(input.value).slice(0, 11);
+      if (v.length > 6) {
+        v = v.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, '($1) $2-$3');
+      } else if (v.length > 2) {
+        v = v.replace(/^(\d{2})(\d{0,5})/, '($1) $2');
       }
-      input.value = digits;
-    }
-
-    function normalizeWhatsappNumber(phoneStr) {
-      const digits = String(phoneStr || '').replace(/\D/g, '');
-      if (!digits) return '';
-      if (digits.startsWith('55') && digits.length >= 12) return digits;
-      return '55' + digits;
+      input.value = v;
     }
 
     function togglePasswordVisibility(inputId, btn) {
       const inp = document.getElementById(inputId);
       if (!inp) return;
-      const show = inp.type === 'password';
-      inp.type = show ? 'text' : 'password';
-      if (btn) btn.textContent = show ? '🙈' : '👁️';
+      const isPass = inp.type === 'password';
+      inp.type = isPass ? 'text' : 'password';
+      if (btn) btn.textContent = isPass ? '🙈' : '👁️';
     }
 
-    function handlePhotoFileToInput(event, targetInputId) {
-      const file = event.target && event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxW = 480;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressed = canvas.toDataURL('image/jpeg', 0.75);
-          const target = document.getElementById(targetInputId);
-          if (target) target.value = compressed;
-          showToast('Foto carregada e otimizada!');
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
+    function calcPointsForReward(costBrl) {
+      const ptVal = Math.max(0.01, Number(state.config?.pointValueBrl || POINT_VALUE_BRL));
+      return Number((Number(costBrl || 0) / ptVal).toFixed(2));
     }
 
-    function buildDeterministicQR(containerId, seedText) {
-      const box = document.getElementById(containerId);
-      if (!box) return;
-      const str = String(seedText || 'VP');
-      let hash = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        hash ^= str.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
+    // =========================================================
+    // SINCRONIZAÇÃO COM CLOUDFLARE D1 (/api/state)
+    // =========================================================
+    async function saveState(opts = {}) {
+      applyManualPasswordOverridesToState(state);
+      const serialized = JSON.stringify(state);
+      try {
+        localStorage.setItem(STORAGE_KEY, serialized);
+      } catch (e) {}
+
+      if (!cloudInitialSyncCompleted && !opts.force) {
+        return false;
       }
-      let cells = '';
-      for (let idx = 0; idx < 81; idx++) {
-        const bit = ((hash >>> (idx % 24)) ^ (idx * 7)) & 1;
-        cells += `<div class="${bit ? 'qr-cell-dark' : 'qr-cell-light'}"></div>`;
-      }
-      box.innerHTML = cells;
-    }
 
-    function loadResidentSecretQuestionPreview() {
-      const cpfClean = String(document.getElementById('rec-res-cpf')?.value || '').replace(/\D/g, '');
-      const label = document.getElementById('rec-res-question-label');
-      if (!label) return;
-      const res = state.residents.find(r => String(r.cpf || '').replace(/\D/g, '') === cpfClean);
-      label.textContent = res && res.secretQuestion
-        ? '🔐 Pergunta Secreta: ' + res.secretQuestion
-        : '🔐 Pergunta Secreta';
-    }
-
-    // =========================================================
-    // CÁLCULO AUTOMÁTICO DO ACORDO DA LOJA -> 25% DLLUX / 75% PONTOS (1 PT = R$ 1,50)
-    // =========================================================
-    function updateStoreMathPreview(prefix) {
-      const pctEl = document.getElementById(prefix + '-store-pct');
-      const box = document.getElementById(prefix + '-store-math-preview');
-      if (!pctEl || !box) return;
-
-      const storePct = Math.max(0, Number(pctEl.value || 10));
-      const calc = calcPurchaseBreakdown(100, storePct);
-
-      box.innerHTML = `
-        <p class="font-extrabold text-emerald-300">📊 Simulação (Compra de R$ 100,00 • Acordo ${storePct}% da Loja • 1 pt = ${formatBRL(calc.ptVal)})</p>
-        <p>• Loja paga para o clube: <strong>${formatBRL(calc.storeRepasseBrl)}</strong> (${storePct}% de R$ 100,00).</p>
-        <p>• Dllux fica com <strong>${calc.admFeePct}%</strong> = <strong>${formatBRL(calc.dlluxShareBrl)}</strong> • Sobram <strong>${calc.residentSharePct}%</strong> = <strong>${formatBRL(calc.residentPointsValueBrl)}</strong> em pontos.</p>
-        <p>• Dividindo <strong>${formatBRL(calc.residentPointsValueBrl)}</strong> por <strong>${formatBRL(calc.ptVal)}</strong>: o morador ganha <strong>${formatPts(calc.pointsEarned)}</strong> (com fração exata).</p>
-      `;
-    }
-
-    // =========================================================
-    // GERAÇÃO AUTOMÁTICA DE CÓDIGO E SENHA PARA LOJA E PARCEIRO
-    // =========================================================
-    function generateRandomPassword(length = 6) {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let pass = '';
-      for (let i = 0; i < length; i++) {
-        pass += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      return pass;
-    }
-
-    function generateNextStoreCode() {
-      let num = state.stores.length + 1;
-      while (true) {
-        const candidate = 'LOJA-VP' + String(num).padStart(2, '0');
-        if (!state.stores.some(s => String(s.code || '').toUpperCase() === candidate)) {
-          return candidate;
+      updateCloudSyncBadge('syncing', '⏳ Salvando...');
+      try {
+        const res = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: opts.action || 'sync',
+            reset: !!opts.reset,
+            id: NEIGHBORHOOD_ID,
+            name: 'Clube Vila Princesa Isabel e Vila Solange',
+            region: 'Rede Dllux • Guaianases',
+            sigla: 'VP',
+            state,
+            passwordOverrides: manualPasswordOverrides
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          updateCloudSyncBadge('error', '🔴 Erro ao salvar');
+          if (!opts.silent) showToast('Aviso: ' + (data.error || 'falha ao salvar na nuvem'), 'error');
+          return false;
         }
-        num++;
+        cloudInitialSyncCompleted = true;
+        lastSyncedStateHash = serialized;
+        const hhmmss = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        updateCloudSyncBadge('ok', `🟢 Ao vivo • ${hhmmss}`);
+        return true;
+      } catch (err) {
+        updateCloudSyncBadge('error', '🔴 Sem conexão');
+        if (!opts.silent) showToast('Sem conexão com o banco na nuvem. Verifique sua internet.', 'error');
+        return false;
       }
     }
 
-    function generateNextPartnerCode() {
-      let num = state.partners.length + 1;
-      while (true) {
-        const candidate = 'PARC-' + String(num).padStart(2, '0');
-        if (!state.partners.some(p => String(p.code || '').toUpperCase() === candidate)) {
-          return candidate;
+    const TRACKED_DRAFT_INPUT_IDS = [
+      'inline-res-cpf', 'inline-res-pass', 'reg-res-name', 'reg-res-cpf', 'reg-res-phone', 'reg-res-pass', 'reg-res-secret-answer',
+      'res-purchase-store', 'res-purchase-amount', 'res-sector-filter',
+      'inline-store-code', 'inline-store-pass', 'store-direct-cpf', 'store-direct-amount',
+      'inline-partner-code', 'inline-partner-pass', 'partner-voucher-code',
+      'inline-admin-pin', 'push-target-audience', 'push-message-text'
+    ];
+
+    function captureActiveInputDrafts() {
+      const drafts = { values: {}, activeId: null, selStart: null, selEnd: null };
+      const activeEl = document.activeElement;
+      if (activeEl && activeEl.id) {
+        drafts.activeId = activeEl.id;
+        try {
+          drafts.selStart = activeEl.selectionStart;
+          drafts.selEnd = activeEl.selectionEnd;
+        } catch (e) {}
+      }
+      TRACKED_DRAFT_INPUT_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && typeof el.value !== 'undefined') {
+          drafts.values[id] = el.value;
         }
-        num++;
+      });
+      return drafts;
+    }
+
+    function restoreActiveInputDrafts(drafts) {
+      if (!drafts || !drafts.values) return;
+      Object.entries(drafts.values).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el && val !== '' && el.value !== val) {
+          el.value = val;
+        }
+      });
+      if (drafts.activeId) {
+        const target = document.getElementById(drafts.activeId);
+        if (target && typeof target.focus === 'function') {
+          target.focus();
+          try {
+            if (drafts.selStart !== null && drafts.selEnd !== null) {
+              target.setSelectionRange(drafts.selStart, drafts.selEnd);
+            }
+          } catch (e) {}
+        }
       }
     }
 
-    function fillAutoStoreCredentials() {
-      const codeEl = document.getElementById('new-store-code');
-      const passEl = document.getElementById('new-store-pass');
-      if (codeEl) codeEl.value = generateNextStoreCode();
-      if (passEl) passEl.value = generateRandomPassword(6);
+    function isUserTypingOrModalOpen() {
+      const openModals = document.querySelectorAll('[id^="modal-"]:not(.hidden)');
+      if (openModals.length > 0) return true;
+      const activeEl = document.activeElement;
+      return !!(activeEl && ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName));
     }
 
-    function fillAutoPartnerCredentials() {
-      const codeEl = document.getElementById('new-partner-code');
-      const passEl = document.getElementById('new-partner-pass');
-      if (codeEl) codeEl.value = generateNextPartnerCode();
-      if (passEl) passEl.value = generateRandomPassword(6);
+    async function loadFromCloudIfAvailable(silent = true) {
+      if (cloudSyncInProgress) return false;
+      cloudSyncInProgress = true;
+      try {
+        const res = await fetch('/api/state?t=' + Date.now(), { cache: 'no-store' });
+        const data = await res.json();
+        if (!res.ok || !data || !data.ok) {
+          updateCloudSyncBadge('error', '🔴 ' + ((data && data.error) || 'Erro API'));
+          return false;
+        }
+        cloudInitialSyncCompleted = true;
+        const hhmmss = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        updateCloudSyncBadge('ok', `🟢 Ao vivo • ${hhmmss}`);
+
+        if (Array.isArray(data.rows) && data.rows.length > 0) {
+          const row = data.rows.find(r => r.id === NEIGHBORHOOD_ID) || data.rows[0];
+          if (row && row.state_json) {
+            const parsed = typeof row.state_json === 'string' ? JSON.parse(row.state_json) : row.state_json;
+            if (parsed && typeof parsed === 'object') {
+              const incomingHash = JSON.stringify(parsed);
+              if (incomingHash !== lastSyncedStateHash) {
+                lastSyncedStateHash = incomingHash;
+                state = {
+                  ...JSON.parse(JSON.stringify(defaultState)),
+                  ...parsed,
+                  config: { ...defaultState.config, ...(parsed.config || {}) },
+                  rechargeRequests: Array.isArray(parsed.rechargeRequests) ? parsed.rechargeRequests : []
+                };
+                applyManualPasswordOverridesToState(state);
+                try {
+                  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {}
+
+                const drafts = captureActiveInputDrafts();
+                renderCurrentView();
+                restoreActiveInputDrafts(drafts);
+              }
+              return true;
+            }
+          }
+        }
+        return false;
+      } catch (e) {
+        updateCloudSyncBadge('error', '🔴 Sem conexão');
+        if (!silent) showToast('Não foi possível conectar à nuvem agora.', 'error');
+        return false;
+      } finally {
+        cloudSyncInProgress = false;
+      }
     }
 
-    function openNewStoreModal() {
-      fillAutoStoreCredentials();
-      updateStoreMathPreview('new');
-      openModal('modal-new-store');
-    }
-
-    function openNewPartnerModal() {
-      fillAutoPartnerCredentials();
-      openModal('modal-new-partner');
+    async function forceManualCloudRefresh() {
+      updateCloudSyncBadge('syncing', '⏳ Atualizando...');
+      const ok = await loadFromCloudIfAvailable(false);
+      if (ok) {
+        renderCurrentView();
+        showToast('Dados atualizados da nuvem!', 'success');
+      }
     }
 
     // =========================================================
-    // ENVIO DE CREDENCIAIS POR WHATSAPP (DIRECIONADO AO NÚMERO CADASTRADO)
+    // NAVEGAÇÃO ENTRE PORTAIS E URL HASH
     // =========================================================
-    function openWhatsappCredentialsModal(type, id) {
-      const baseUrl = `${window.location.origin}${window.location.pathname}`;
-      let entity = null;
-      let roleLabel = '';
-      let portalHash = '';
-
-      if (type === 'store') {
-        entity = state.stores.find(s => s.id === id);
-        roleLabel = 'Loja Conveniada / Balcão';
-        portalHash = '#loja';
-      } else {
-        entity = state.partners.find(p => p.id === id);
-        roleLabel = 'Parceiro de Resgate';
-        portalHash = '#parceiro';
-      }
-      if (!entity) return;
-
-      const accessLink = `${baseUrl}${portalHash}`;
-      const waNumber = normalizeWhatsappNumber(entity.whatsapp || entity.phone || '');
-      const message = [
-        `Olá, *${entity.name}*! 👋`,
-        `Seja bem-vindo(a) ao *Clube Vila Princesa Isabel & Vila Solange* (${roleLabel}).`,
-        entity.cnpj ? `🏢 *CNPJ:* ${entity.cnpj}` : '',
-        ``,
-        `🔗 *Link exclusivo de acesso:* ${accessLink}`,
-        `🔑 *Código / Login:* ${entity.code}`,
-        `🔒 *Senha de acesso:* ${entity.password || '1234'}`,
-        ``,
-        `⚠️ *AVISO DE CONFIDENCIALIDADE:* Estas credenciais são pessoais, sigilosas e intransferíveis. Não compartilhe seu código ou senha com terceiros.`
-      ].filter(Boolean).join('\n');
-
-      const targetInfoEl = document.getElementById('wa-credentials-target-info');
-      const previewEl = document.getElementById('wa-credentials-preview');
-      const linkEl = document.getElementById('wa-credentials-direct-link');
-      if (targetInfoEl) {
-        targetInfoEl.textContent = waNumber
-          ? `📱 Destinatário: ${entity.whatsapp} (${entity.name})`
-          : `⚠️ Sem WhatsApp cadastrado — o WhatsApp abrirá para você escolher o contato.`;
-      }
-      if (previewEl) previewEl.value = message;
-      if (linkEl) {
-        linkEl.href = waNumber
-          ? `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`
-          : `https://wa.me/?text=${encodeURIComponent(message)}`;
-      }
-      openModal('modal-whatsapp-credentials');
-    }
-
-    function copyWhatsappCredentialsText() {
-      const previewEl = document.getElementById('wa-credentials-preview');
-      if (!previewEl) return;
-      previewEl.select();
-      navigator.clipboard?.writeText(previewEl.value);
-      showToast('Mensagem copiada! Agora é só colar no WhatsApp.');
-    }
-
-    // =========================================================
-    // ROTEAMENTO ISOLADO POR HASH (#morador, #loja, #parceiro, #admin)
-    // =========================================================
-    function resolvePortalTargetFromHash() {
-      const raw = String(window.location.hash || '').replace(/^#/, '').trim().toLowerCase();
-      if (!raw) return { role: 'morador', isolated: false, storeCode: null };
-      if (raw.startsWith('comprar=')) {
-        const code = decodeURIComponent(raw.split('=')[1] || '').toUpperCase();
-        return { role: 'morador', isolated: true, storeCode: code };
-      }
-      if (raw === 'admin' || raw === 'adm' || raw.includes('perfil=admin') || raw.includes('perfil=adm')) {
-        return { role: 'admin', isolated: true, storeCode: null };
-      }
-      if (raw === 'loja' || raw.includes('perfil=loja')) {
-        return { role: 'loja', isolated: true, storeCode: null };
-      }
-      if (raw === 'parceiro' || raw.includes('perfil=parceiro')) {
-        return { role: 'parceiro', isolated: true, storeCode: null };
-      }
-      if (raw === 'morador' || raw.includes('perfil=morador')) {
-        return { role: 'morador', isolated: true, storeCode: null };
-      }
-      return { role: 'morador', isolated: false, storeCode: null };
-    }
-
     function setRoleView(role, updateHash = false) {
-      activeRole = role;
+      activeView = role;
       ['morador', 'loja', 'parceiro', 'admin'].forEach(r => {
-        const sec = document.getElementById('view-' + r);
+        const sec = document.getElementById(`view-${r}`);
         if (sec) sec.classList.toggle('hidden', r !== role);
-        const btn = document.getElementById('nav-' + r);
+        const btn = document.getElementById(`nav-${r}`);
         if (btn) {
           btn.className = r === role
             ? 'px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap bg-amber-500 text-slate-950'
             : 'px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap text-slate-300 hover:bg-white/5';
         }
       });
+
+      const nav = document.getElementById('role-switcher-nav');
+      if (nav) {
+        nav.classList.toggle('hidden', isolatedPortalMode);
+      }
+
       if (updateHash) {
-        history.replaceState(null, '', '#' + role);
+        history.replaceState(null, '', `#${role}`);
       }
       renderCurrentView();
     }
 
-    function checkUrlHash() {
-      const target = resolvePortalTargetFromHash();
-      const nav = document.getElementById('role-switcher-nav');
-      if (nav) {
-        nav.classList.toggle('hidden', target.isolated);
+    function applyInitialRouteFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const portalParam = (params.get('portal') || '').toLowerCase();
+      const hashRole = window.location.hash.replace('#', '').toLowerCase();
+      const storeCodeParam = params.get('loja');
+
+      if (['morador', 'loja', 'parceiro', 'admin'].includes(portalParam)) {
+        isolatedPortalMode = true;
+        setRoleView(portalParam, false);
+      } else if (['morador', 'loja', 'parceiro', 'admin'].includes(hashRole)) {
+        isolatedPortalMode = false;
+        setRoleView(hashRole, false);
+      } else {
+        isolatedPortalMode = false;
+        setRoleView('morador', false);
       }
-      setRoleView(target.role, false);
-      if (target.storeCode) {
-        const st = state.stores.find(s => String(s.code || '').toUpperCase() === target.storeCode);
+
+      if (storeCodeParam) {
+        const st = state.stores.find(s => String(s.code).toUpperCase() === storeCodeParam.toUpperCase());
         if (st) {
           const sel = document.getElementById('res-purchase-store');
           if (sel) sel.value = st.id;
@@ -1656,165 +1504,95 @@
       }
     }
 
-    function renderPushBanner() {
-      const banner = document.getElementById('global-push-banner');
-      if (!banner) return;
-      const msgs = (state.pushMessages || []).filter(m => m.audience === 'all' || m.audience === activeRole);
-      if (!msgs.length) {
-        banner.classList.add('hidden');
-        banner.innerHTML = '';
-        return;
-      }
-      const latest = msgs[0];
-      banner.classList.remove('hidden');
-      banner.innerHTML = `
-        <div class="px-4 py-2.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-200 text-xs flex items-center justify-between gap-2">
-          <span>📣 <strong>Aviso do Clube:</strong> ${escapeHtml(latest.text)}</span>
-          <span class="text-[10px] text-amber-400/80 whitespace-nowrap">${escapeHtml(latest.date || '')}</span>
-        </div>
-      `;
-    }
-
     function renderCurrentView() {
       renderPushBanner();
-      if (activeRole === 'morador') renderResidentView();
-      if (activeRole === 'loja') renderStoreView();
-      if (activeRole === 'parceiro') renderPartnerView();
-      if (activeRole === 'admin') renderAdminView();
+      if (activeView === 'morador') renderResidentPortal();
+      if (activeView === 'loja') renderStorePortal();
+      if (activeView === 'parceiro') renderPartnerPortal();
+      if (activeView === 'admin') renderAdminPortal();
     }
 
     // =========================================================
-    // LÓGICA DO MORADOR (CADASTRO COM PERGUNTA SECRETA E RECUPERAÇÃO)
+    // PORTAL 1: MORADOR
     // =========================================================
     function setResidentAuthMode(mode) {
+      const loginForm = document.getElementById('form-res-login');
+      const regForm = document.getElementById('form-res-register');
+      const tabLogin = document.getElementById('tab-res-login');
+      const tabReg = document.getElementById('tab-res-register');
       const isLogin = mode === 'login';
-      document.getElementById('form-res-login').classList.toggle('hidden', !isLogin);
-      document.getElementById('form-res-register').classList.toggle('hidden', isLogin);
-      document.getElementById('tab-res-login').className = isLogin
+      loginForm.classList.toggle('hidden', !isLogin);
+      regForm.classList.toggle('hidden', isLogin);
+      tabLogin.className = isLogin
         ? 'py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition'
         : 'py-2 rounded-xl text-xs font-bold text-slate-300 transition';
-      document.getElementById('tab-res-register').className = !isLogin
+      tabReg.className = !isLogin
         ? 'py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition'
         : 'py-2 rounded-xl text-xs font-bold text-slate-300 transition';
     }
 
     function loginResidentInline(e) {
       e.preventDefault();
-      applyManualPasswordOverrides();
-      const cpfClean = String(document.getElementById('inline-res-cpf').value || '').replace(/\D/g, '');
-      const pass = String(document.getElementById('inline-res-pass').value || '').trim();
-      const res = state.residents.find(r => String(r.cpf || '').replace(/\D/g, '') === cpfClean);
+      const cpf = cleanDigits(document.getElementById('inline-res-cpf').value);
+      const pass = document.getElementById('inline-res-pass').value.trim();
+      const res = state.residents.find(r => cleanDigits(r.cpf) === cpf && String(r.password || r.pin) === pass);
       if (!res) {
-        showToast('CPF não encontrado. Crie seu cadastro ao lado!', 'error');
+        showToast('CPF ou senha incorretos.', 'error');
         return;
       }
-      if (res.banned) {
-        showToast('Este cadastro está suspenso pela administração.', 'error');
-        return;
-      }
-      if (res.paused) {
-        showToast('Este cadastro está pausado temporariamente.', 'error');
-        return;
-      }
-      const currentPass = String(res.password ?? res.pin ?? '1234').trim();
-      if (currentPass !== pass) {
-        showToast('Senha incorreta!', 'error');
+      if (res.active === false) {
+        showToast('Cadastro bloqueado. Procure a administração do clube.', 'error');
         return;
       }
       activeResidentId = res.id;
-      renderResidentView();
-      showToast('Bem-vindo(a), ' + res.name + '!');
+      document.getElementById('inline-res-pass').value = '';
+      renderResidentPortal();
+      showToast(`Bem-vindo(a), ${res.name}!`, 'success');
     }
 
-    function registerResidentAccount(e) {
+    async function registerResidentAccount(e) {
       e.preventDefault();
-      const cpfRaw = document.getElementById('reg-res-cpf').value.trim();
-      const cpfClean = cpfRaw.replace(/\D/g, '');
       const name = document.getElementById('reg-res-name').value.trim();
+      const cpfFormatted = document.getElementById('reg-res-cpf').value.trim();
+      const cpfDigits = cleanDigits(cpfFormatted);
       const phone = document.getElementById('reg-res-phone').value.trim();
       const password = document.getElementById('reg-res-pass').value.trim();
       const secretQuestion = document.getElementById('reg-res-secret-question').value;
-      const secretAnswer = document.getElementById('reg-res-secret-answer').value.trim();
+      const secretAnswer = document.getElementById('reg-res-secret-answer').value.trim().toLowerCase();
 
-      if (cpfClean.length !== 11) {
-        showToast('Informe um CPF válido com 11 números.', 'error');
+      if (cpfDigits.length !== 11) {
+        showToast('Informe um CPF válido com 11 dígitos.', 'error');
         return;
       }
-      if (!secretAnswer) {
-        showToast('Preencha a resposta da pergunta secreta.', 'error');
-        return;
-      }
-      if (state.residents.some(r => String(r.cpf || '').replace(/\D/g, '') === cpfClean)) {
-        showToast('Este CPF já possui cadastro! Faça login na aba ao lado.', 'error');
+      if (state.residents.some(r => cleanDigits(r.cpf) === cpfDigits)) {
+        showToast('Este CPF já possui cadastro. Faça login.', 'error');
         setResidentAuthMode('login');
-        document.getElementById('inline-res-cpf').value = cpfRaw;
         return;
       }
 
       const newRes = {
         id: 'res-' + Date.now(),
         name,
-        cpf: cpfRaw,
+        cpf: cpfFormatted,
         phone,
         password,
         secretQuestion,
         secretAnswer,
-        pointsBalance: 0,
-        totalEarnedPts: 0,
-        paused: false,
-        banned: false
+        points: 0,
+        active: true
       };
       state.residents.push(newRes);
+      manualPasswordOverrides.residents[newRes.id] = password;
+      persistPasswordOverrides();
       activeResidentId = newRes.id;
-      saveState({ force: true });
-      renderResidentView();
-      showToast('Cadastro concluído! Sua carteira já está ativa.');
-    }
-
-    function logoutResidentPortal() {
-      activeResidentId = null;
-      renderResidentView();
-    }
-
-    function populateSectorSelects() {
-      const optionsHtml = SECTORS.map(s => `<option value="${s}">${s}</option>`).join('');
-      const filterEl = document.getElementById('res-sector-filter');
-      if (filterEl) {
-        filterEl.innerHTML = `<option value="all">Todos os Setores</option>` + optionsHtml;
-      }
-      [
-        'new-reward-sector',
-        'edit-reward-sector',
-        'new-store-sector',
-        'edit-store-sector',
-        'new-partner-sector',
-        'edit-partner-sector'
-      ].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.innerHTML = optionsHtml;
-      });
-    }
-
-    function syncNewRewardSectorFromPartner() {
-      const partnerId = document.getElementById('new-reward-partner')?.value;
-      const partner = state.partners.find(p => p.id === partnerId);
-      const secEl = document.getElementById('new-reward-sector');
-      if (partner && partner.sector && secEl) {
-        secEl.value = partner.sector;
-      }
-    }
-
-    function openNewRewardModal() {
-      const partnerSel = document.getElementById('new-reward-partner');
-      if (partnerSel) {
-        partnerSel.innerHTML = state.partners.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
-      }
-      syncNewRewardSectorFromPartner();
-      openModal('modal-new-reward');
+      await saveState({ force: true });
+      renderResidentPortal();
+      showToast('Cadastro concluído com sucesso!', 'success');
     }
 
     function openResidentPasswordRecoveryModal() {
-      document.getElementById('rec-res-cpf').value = document.getElementById('inline-res-cpf').value || '';
+      const typedCpf = document.getElementById('inline-res-cpf')?.value || '';
+      document.getElementById('rec-res-cpf').value = typedCpf;
       document.getElementById('rec-res-last4').value = '';
       document.getElementById('rec-res-answer').value = '';
       document.getElementById('rec-res-new-pass').value = '';
@@ -1822,137 +1600,174 @@
       openModal('modal-resident-recover');
     }
 
-    async function submitResidentPasswordRecovery(e) {
-      e.preventDefault();
-      const cpfClean = String(document.getElementById('rec-res-cpf').value || '').replace(/\D/g, '');
-      const last4 = String(document.getElementById('rec-res-last4').value || '').replace(/\D/g, '');
-      const answer = String(document.getElementById('rec-res-answer').value || '').trim().toLowerCase();
-      const newPass = String(document.getElementById('rec-res-new-pass').value || '').trim();
-
-      const res = state.residents.find(r => String(r.cpf || '').replace(/\D/g, '') === cpfClean);
-      if (!res) {
-        showToast('CPF não encontrado no cadastro.', 'error');
-        return;
-      }
-      const phoneDigits = String(res.phone || '').replace(/\D/g, '');
-      if (last4.length !== 4 || !phoneDigits.endsWith(last4)) {
-        showToast('Os 4 últimos números do WhatsApp não conferem.', 'error');
-        return;
-      }
-      const expectedAnswer = String(res.secretAnswer || '').trim().toLowerCase();
-      if (expectedAnswer && answer !== expectedAnswer) {
-        showToast('Resposta da pergunta secreta incorreta!', 'error');
-        return;
-      }
-      if (!expectedAnswer && !answer) {
-        showToast('Informe a resposta secreta.', 'error');
-        return;
-      }
-      res.password = newPass;
-      res.pin = newPass;
-      recordPasswordOverride('residents', res.id, newPass);
-      if (!expectedAnswer) res.secretAnswer = answer;
-      activeResidentId = res.id;
-      const savedCloud = await saveState({ force: true });
-      closeModal('modal-resident-recover');
-      renderResidentView();
-      showToast(savedCloud ? 'Nova senha salva no banco de dados!' : 'Nova senha salva localmente (verifique a conexão com /api/state).');
+    function loadResidentSecretQuestionPreview() {
+      const cpfDigits = cleanDigits(document.getElementById('rec-res-cpf').value);
+      const label = document.getElementById('rec-res-question-label');
+      const res = state.residents.find(r => cleanDigits(r.cpf) === cpfDigits);
+      label.textContent = res && res.secretQuestion
+        ? `🔐 ${res.secretQuestion}?`
+        : '🔐 Pergunta Secreta';
     }
 
-    function renderResidentView() {
+    async function submitResidentPasswordRecovery(e) {
+      e.preventDefault();
+      const cpfDigits = cleanDigits(document.getElementById('rec-res-cpf').value);
+      const last4 = cleanDigits(document.getElementById('rec-res-last4').value);
+      const answer = document.getElementById('rec-res-answer').value.trim().toLowerCase();
+      const newPass = document.getElementById('rec-res-new-pass').value.trim();
+
+      const res = state.residents.find(r => cleanDigits(r.cpf) === cpfDigits);
+      if (!res) {
+        showToast('CPF não encontrado.', 'error');
+        return;
+      }
+      const phoneDigits = cleanDigits(res.phone);
+      if (phoneDigits.slice(-4) !== last4) {
+        showToast('Os 4 últimos dígitos do WhatsApp não conferem.', 'error');
+        return;
+      }
+      if (String(res.secretAnswer || '').trim().toLowerCase() !== answer) {
+        showToast('Resposta da pergunta secreta incorreta.', 'error');
+        return;
+      }
+
+      res.password = newPass;
+      res.pin = newPass;
+      manualPasswordOverrides.residents[res.id] = newPass;
+      persistPasswordOverrides();
+      activeResidentId = res.id;
+      await saveState({ force: true });
+      closeModal('modal-resident-recover');
+      renderResidentPortal();
+      showToast('Senha redefinida com sucesso!', 'success');
+    }
+
+    function logoutResidentPortal() {
+      activeResidentId = null;
+      renderResidentPortal();
+    }
+
+    function renderResidentPortal() {
+      const authScreen = document.getElementById('resident-auth-screen');
+      const dashScreen = document.getElementById('resident-dashboard-screen');
       const res = state.residents.find(r => r.id === activeResidentId);
-      document.getElementById('resident-auth-screen').classList.toggle('hidden', !!res);
-      document.getElementById('resident-dashboard-screen').classList.toggle('hidden', !res);
-      if (!res) return;
+
+      if (!res) {
+        authScreen.classList.remove('hidden');
+        dashScreen.classList.add('hidden');
+        return;
+      }
+
+      authScreen.classList.add('hidden');
+      dashScreen.classList.remove('hidden');
 
       document.getElementById('res-greeting-name').textContent = res.name;
-      document.getElementById('res-greeting-cpf').textContent = 'CPF: ' + res.cpf;
-      document.getElementById('res-points-balance').textContent = formatPts(res.pointsBalance);
+      document.getElementById('res-greeting-cpf').textContent = `CPF: ${res.cpf}`;
+      document.getElementById('res-points-balance').textContent = `${formatPoints(res.points)} pts`;
       document.getElementById('modal-qr-res-name').textContent = res.name;
       document.getElementById('modal-qr-res-cpf').textContent = res.cpf;
-      buildDeterministicQR('resident-qr-grid', res.cpf);
+      renderFakeQrMatrix('resident-qr-grid', res.cpf);
 
       const storeSel = document.getElementById('res-purchase-store');
-      storeSel.innerHTML = state.stores
-        .filter(s => !s.banned && !s.paused)
-        .map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${s.cashbackPercent}% da loja)</option>`)
-        .join('');
+      const prevStoreVal = storeSel.value;
+      const activeStores = state.stores.filter(s => s.active !== false);
+      storeSel.innerHTML = activeStores.length
+        ? activeStores.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${s.cashbackPercent}% acordo)</option>`).join('')
+        : '<option value="">Nenhuma loja ativa</option>';
+      if (prevStoreVal && activeStores.some(s => s.id === prevStoreVal)) {
+        storeSel.value = prevStoreVal;
+      }
+
+      const sectorFilter = document.getElementById('res-sector-filter');
+      const prevSectorVal = sectorFilter.value;
+      sectorFilter.innerHTML = `<option value="all">Todos os setores</option>` + SECTORS.map(s => `<option value="${s}">${s}</option>`).join('');
+      if (prevSectorVal) sectorFilter.value = prevSectorVal;
 
       renderResidentRewards();
 
       const myVouchers = state.vouchers.filter(v => v.residentId === res.id);
       document.getElementById('resident-vouchers-list').innerHTML = myVouchers.length
         ? myVouchers.map(v => `
-            <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center justify-between">
+            <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center justify-between gap-2">
               <div>
                 <p class="font-bold text-white">${escapeHtml(v.rewardTitle)}</p>
-                <p class="text-[11px] text-amber-300 font-black">Código: ${escapeHtml(v.code)}</p>
+                <p class="text-[11px] text-slate-400">Parceiro: ${escapeHtml(v.partnerName || '-')} • Código: <strong class="text-amber-300">${escapeHtml(v.code)}</strong></p>
               </div>
-              <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${v.redeemed ? 'bg-slate-800 text-slate-400' : 'bg-emerald-500/20 text-emerald-300'}">
-                ${v.redeemed ? 'Já utilizado' : 'Pronto p/ retirar'}
+              <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${v.status === 'used' ? 'bg-slate-800 text-slate-400' : 'bg-emerald-500/20 text-emerald-300'}">
+                ${v.status === 'used' ? 'Já utilizado' : 'Pronto p/ retirar'}
               </span>
             </div>
           `).join('')
-        : '<p class="text-slate-500">Nenhum voucher resgatado ainda.</p>';
+        : '<p class="text-slate-500">Você ainda não resgatou nenhum prêmio.</p>';
 
       const myPurchases = state.purchaseRequests.filter(p => p.residentId === res.id);
       document.getElementById('resident-purchases-list').innerHTML = myPurchases.length
         ? myPurchases.map(p => `
-            <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center justify-between">
+            <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center justify-between gap-2">
               <div>
                 <p class="font-bold text-white">${escapeHtml(p.storeName)} • ${formatBRL(p.amountBrl)}</p>
-                <p class="text-[11px] text-slate-400">+${formatPts(p.pointsEarned)}</p>
+                <p class="text-[11px] text-slate-400">+${formatPoints(p.points)} pts • ${escapeHtml(p.date || '')}</p>
               </div>
               <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${p.status === 'approved' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
-                ${p.status === 'approved' ? 'Aprovado' : 'Aguardando Loja'}
+                ${p.status === 'approved' ? 'Aprovado' : 'Aguardando loja'}
               </span>
             </div>
           `).join('')
-        : '<p class="text-slate-500">Nenhuma compra registrada.</p>';
+        : '<p class="text-slate-500">Nenhuma compra registrada ainda.</p>';
     }
 
     function renderResidentRewards() {
-      const sector = document.getElementById('res-sector-filter')?.value || 'all';
-      const list = state.rewards.filter(r => r.stock > 0 && (sector === 'all' || r.sector === sector));
       const grid = document.getElementById('resident-rewards-grid');
-      grid.innerHTML = list.length
-        ? list.map(r => {
-            const partner = state.partners.find(p => p.id === r.partnerId);
-            const pts = calcPointsForReward(r.costBrl);
-            const photoUrl = getAutoPhotoForReward(r, partner);
-            const sectorLabel = r.sector || (partner && partner.sector) || SECTORS[0];
-            return `
-              <div class="glass-card rounded-3xl p-4 flex flex-col justify-between space-y-3">
-                <div class="space-y-2">
-                  <div class="relative">
-                    <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(r.title)}" class="w-full h-36 object-cover rounded-2xl border border-white/10 bg-slate-900" />
-                    <span class="absolute bottom-2 left-2 px-2.5 py-0.5 rounded-full bg-slate-950/85 backdrop-blur text-[10px] font-bold text-amber-300 border border-white/10">${escapeHtml(sectorLabel)}</span>
-                  </div>
-                  <h4 class="text-sm font-black text-white">${escapeHtml(r.title)}</h4>
-                  <p class="text-[11px] text-slate-400">Parceiro: ${escapeHtml(partner ? partner.name : 'Clube')}</p>
-                </div>
-                <div class="pt-2 border-t border-white/10 flex items-center justify-between">
-                  <div>
-                    <p class="text-sm font-black text-amber-400">${formatPts(pts)}</p>
-                    <p class="text-[10px] text-slate-500">Restam ${r.stock}</p>
-                  </div>
-                  <button onclick="redeemReward('${r.id}')" class="px-3.5 py-2 rounded-xl gold-gradient text-slate-950 font-black text-xs">Resgatar</button>
+      const res = state.residents.find(r => r.id === activeResidentId);
+      const filter = document.getElementById('res-sector-filter')?.value || 'all';
+      const list = state.rewards.filter(rw => filter === 'all' || rw.sector === filter);
+
+      if (!list.length) {
+        grid.innerHTML = '<p class="text-xs text-slate-400 col-span-full">Nenhum prêmio disponível nesta categoria.</p>';
+        return;
+      }
+
+      grid.innerHTML = list.map(rw => {
+        const partner = state.partners.find(p => p.id === rw.partnerId);
+        const ptsNeeded = calcPointsForReward(rw.costBrl);
+        const canRedeem = res && Number(res.points) >= ptsNeeded && Number(rw.stock) > 0;
+        const photoUrl = getAutoPhotoForReward(rw, partner);
+        return `
+          <div class="glass-card rounded-3xl overflow-hidden flex flex-col justify-between border border-white/10">
+            <div>
+              <div class="relative h-36 bg-slate-900">
+                <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(rw.title)}" class="w-full h-full object-cover" />
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-slate-950/85 text-[10px] font-bold text-amber-300">${escapeHtml(rw.sector)}</span>
+              </div>
+              <div class="p-4 space-y-1">
+                <h4 class="text-sm font-extrabold text-white">${escapeHtml(rw.title)}</h4>
+                <p class="text-[11px] text-slate-400">Retirar em: <strong class="text-slate-200">${escapeHtml(partner ? partner.name : 'Parceiro')}</strong></p>
+                <div class="pt-2 flex items-center justify-between">
+                  <span class="text-base font-black text-amber-400">${formatPoints(ptsNeeded)} pts</span>
+                  <span class="text-[11px] text-slate-400">Estoque: ${rw.stock}</span>
                 </div>
               </div>
-            `;
-          }).join('')
-        : '<p class="text-xs text-slate-400 col-span-full">Nenhum prêmio disponível neste setor no momento.</p>';
+            </div>
+            <div class="px-4 pb-4">
+              <button onclick="redeemReward('${rw.id}')" ${canRedeem ? '' : 'disabled'} class="w-full py-2.5 rounded-xl text-xs font-black transition ${canRedeem ? 'gold-gradient text-slate-950 shadow-md' : 'bg-slate-800 text-slate-500 cursor-not-allowed'}">
+                ${Number(rw.stock) <= 0 ? 'Esgotado' : canRedeem ? 'Resgatar Agora' : `Faltam ${formatPoints(Math.max(0, ptsNeeded - (res ? res.points : 0)))} pts`}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    function submitResidentPurchase(e) {
+    async function submitResidentPurchase(e) {
       e.preventDefault();
       const res = state.residents.find(r => r.id === activeResidentId);
       const storeId = document.getElementById('res-purchase-store').value;
+      const amountBrl = Number(document.getElementById('res-purchase-amount').value);
       const store = state.stores.find(s => s.id === storeId);
-      const amount = Number(document.getElementById('res-purchase-amount').value || 0);
-      if (!res || !store || amount <= 0) return;
 
-      const calc = calcPurchaseBreakdown(amount, store.cashbackPercent);
+      if (!res || !store || amountBrl <= 0) return;
+
+      const breakdown = calcPurchaseBreakdown(amountBrl, store.cashbackPercent);
       state.purchaseRequests.unshift({
         id: 'pur-' + Date.now(),
         residentId: res.id,
@@ -1960,650 +1775,945 @@
         residentCpf: res.cpf,
         storeId: store.id,
         storeName: store.name,
-        amountBrl: amount,
-        pointsEarned: calc.pointsEarned,
-        status: 'pending'
+        amountBrl,
+        points: breakdown.pointsEarned,
+        repasseBrl: breakdown.storeRepasseBrl,
+        dlluxShareBrl: breakdown.dlluxShareBrl,
+        poolShareBrl: breakdown.residentPointsValueBrl,
+        status: 'pending',
+        date: new Date().toLocaleDateString('pt-BR')
       });
+
       document.getElementById('res-purchase-amount').value = '';
-      saveState({ force: true });
-      renderResidentView();
-      showToast('Solicitação enviada! Peça ao caixa da loja para confirmar.');
+      await saveState({ force: true });
+      renderResidentPortal();
+      showToast(`Solicitação de ${formatPoints(breakdown.pointsEarned)} pts enviada para ${store.name}!`, 'success');
     }
 
-    function redeemReward(rewardId) {
+    async function redeemReward(rewardId) {
       const res = state.residents.find(r => r.id === activeResidentId);
-      const reward = state.rewards.find(r => r.id === rewardId);
-      if (!res || !reward || reward.stock <= 0) return;
-      const ptsCost = calcPointsForReward(reward.costBrl);
-      if (res.pointsBalance < ptsCost) {
-        showToast('Saldo de pontos insuficiente para este prêmio.', 'error');
+      const rw = state.rewards.find(item => item.id === rewardId);
+      if (!res || !rw) return;
+
+      const ptsNeeded = calcPointsForReward(rw.costBrl);
+      if (Number(res.points) < ptsNeeded || Number(rw.stock) <= 0) {
+        showToast('Saldo insuficiente ou prêmio sem estoque.', 'error');
         return;
       }
-      res.pointsBalance = Number((res.pointsBalance - ptsCost).toFixed(2));
-      reward.stock -= 1;
-      const code = 'VP-' + Math.floor(1000 + Math.random() * 9000);
+
+      const partner = state.partners.find(p => p.id === rw.partnerId);
+      const voucherCode = 'VP-' + Math.floor(1000 + Math.random() * 9000);
+
+      res.points = Number((Number(res.points) - ptsNeeded).toFixed(2));
+      rw.stock = Math.max(0, Number(rw.stock) - 1);
       state.vouchers.unshift({
         id: 'vch-' + Date.now(),
-        code,
+        code: voucherCode,
         residentId: res.id,
         residentName: res.name,
-        partnerId: reward.partnerId,
-        rewardTitle: reward.title,
-        costBrl: Number(reward.costBrl),
-        redeemed: false
+        partnerId: rw.partnerId,
+        partnerName: partner ? partner.name : 'Parceiro',
+        rewardId: rw.id,
+        rewardTitle: rw.title,
+        costBrl: Number(rw.costBrl),
+        pointsSpent: ptsNeeded,
+        status: 'pending',
+        date: new Date().toLocaleDateString('pt-BR')
       });
-      saveState({ force: true });
-      renderResidentView();
-      showToast('Prêmio resgatado! Código do voucher: ' + code);
+
+      await saveState({ force: true });
+      renderResidentPortal();
+      showToast(`Prêmio resgatado! Código: ${voucherCode}`, 'success');
     }
 
     // =========================================================
-    // LÓGICA DA LOJA / BALCÃO
-    // Acordo da loja (%) -> 25% Dllux / 75% Pontos (1 pt = R$ 1,50, com fração)
+    // PORTAL 2: LOJA / BALCÃO
     // =========================================================
     function loginStoreInline(e) {
       e.preventDefault();
-      applyManualPasswordOverrides();
-      const code = String(document.getElementById('inline-store-code').value || '').trim().toUpperCase();
-      const pass = String(document.getElementById('inline-store-pass').value || '').trim();
-      const store = state.stores.find(s => String(s.code || '').toUpperCase() === code);
-      const currentPass = store ? String(store.password ?? store.pin ?? '1234').trim() : '';
-      if (!store || currentPass !== pass) {
-        showToast('Código da loja ou senha incorretos.', 'error');
-        return;
-      }
-      if (store.banned) {
-        showToast('Esta loja foi banida pela administração.', 'error');
-        return;
-      }
-      if (store.paused) {
-        showToast('Esta loja está pausada temporariamente pela administração.', 'error');
+      const code = document.getElementById('inline-store-code').value.trim().toUpperCase();
+      const pass = document.getElementById('inline-store-pass').value.trim();
+      const store = state.stores.find(s => String(s.code).toUpperCase() === code && String(s.password || s.pin) === pass);
+      if (!store) {
+        showToast('Código ou senha da loja inválidos.', 'error');
         return;
       }
       activeStoreId = store.id;
-      renderStoreView();
-      showToast('Balcão conectado: ' + store.name);
+      document.getElementById('inline-store-pass').value = '';
+      renderStorePortal();
+      showToast(`Balcão liberado: ${store.name}`, 'success');
     }
 
     function logoutStorePortal() {
       activeStoreId = null;
-      renderStoreView();
+      renderStorePortal();
     }
 
-    function renderStoreView() {
+    function renderStorePortal() {
+      const authScreen = document.getElementById('store-auth-screen');
+      const dashScreen = document.getElementById('store-dashboard-screen');
       const store = state.stores.find(s => s.id === activeStoreId);
-      document.getElementById('store-auth-screen').classList.toggle('hidden', !!store);
-      document.getElementById('store-dashboard-screen').classList.toggle('hidden', !store);
-      if (!store) return;
+
+      if (!store) {
+        authScreen.classList.remove('hidden');
+        dashScreen.classList.add('hidden');
+        return;
+      }
+
+      authScreen.classList.add('hidden');
+      dashScreen.classList.remove('hidden');
 
       document.getElementById('store-header-photo').src = getAutoPhotoForStore(store);
       document.getElementById('store-badge-code').textContent = store.code;
       document.getElementById('store-title-name').textContent = store.name;
-      document.getElementById('store-sector-label').textContent = store.sector || SECTORS[0];
-      document.getElementById('store-cashback-pct').textContent = store.cashbackPercent + '%';
-      document.getElementById('store-cnpj-whatsapp-label').textContent = [
-        store.cnpj ? 'CNPJ: ' + store.cnpj : '',
-        store.whatsapp ? 'WhatsApp: ' + store.whatsapp : ''
-      ].filter(Boolean).join(' • ');
+      document.getElementById('store-sector-label').textContent = store.sector || 'Comércio Local';
+      document.getElementById('store-cashback-pct').textContent = `${store.cashbackPercent}%`;
+      document.getElementById('store-cnpj-whatsapp-label').textContent = `CNPJ: ${store.cnpj || '-'} • WhatsApp: ${store.whatsapp || '-'}`;
       document.getElementById('store-prepaid-balance').textContent = formatBRL(store.prepaidBalanceBrl);
 
       const pending = state.purchaseRequests.filter(p => p.storeId === store.id && p.status === 'pending');
       document.getElementById('store-pending-purchases').innerHTML = pending.length
         ? pending.map(p => {
-            const ptsPreview = calcPointsFromAmount(p.amountBrl, store.cashbackPercent);
+            const b = calcPurchaseBreakdown(p.amountBrl, store.cashbackPercent);
             return `
               <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center justify-between gap-2">
                 <div>
-                  <p class="font-bold text-white">${escapeHtml(p.residentName)}</p>
-                  <p class="text-[11px] text-slate-400">Compra: ${formatBRL(p.amountBrl)} • ${formatPts(ptsPreview)}</p>
+                  <p class="font-bold text-white">${escapeHtml(p.residentName)} • ${formatBRL(p.amountBrl)}</p>
+                  <p class="text-[11px] text-amber-300">+${formatPoints(b.pointsEarned)} pts (Repasse ${formatBRL(b.storeRepasseBrl)})</p>
                 </div>
-                <button onclick="approveStorePurchase('${p.id}')" class="px-3 py-1.5 rounded-xl emerald-gradient text-white font-bold">Aprovar</button>
+                <button onclick="approveStorePurchase('${p.id}')" class="px-3 py-1.5 rounded-xl emerald-gradient text-white font-black text-xs">Aprovar</button>
               </div>
             `;
           }).join('')
         : '<p class="text-slate-500">Nenhuma solicitação aguardando confirmação.</p>';
+
+      const myRecharges = (state.rechargeRequests || []).filter(r => r.storeId === store.id);
+      const rechargesBox = document.getElementById('store-recharges-history');
+      if (rechargesBox) {
+        rechargesBox.innerHTML = myRecharges.length
+          ? myRecharges.map(r => `
+              <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-bold text-white">Recarga de ${formatBRL(r.amountBrl)} <span class="text-[11px] text-slate-400">• ${escapeHtml(r.date || '')}</span></p>
+                  ${r.note ? `<p class="text-[11px] text-slate-400">${escapeHtml(r.note)}</p>` : ''}
+                </div>
+                <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${
+                  r.status === 'approved'
+                    ? 'bg-emerald-500/20 text-emerald-300'
+                    : r.status === 'rejected'
+                      ? 'bg-rose-500/20 text-rose-300'
+                      : 'bg-amber-500/20 text-amber-300'
+                }">
+                  ${r.status === 'approved' ? '✅ Creditado' : r.status === 'rejected' ? '❌ Recusado' : '⏳ Aguardando ADM'}
+                </span>
+              </div>
+            `).join('')
+          : '<p class="text-slate-500">Nenhuma solicitação de recarga enviada ainda.</p>';
+      }
     }
 
-    function applyStorePurchaseSettlement(store, res, amountBrl) {
-      const calc = calcPurchaseBreakdown(amountBrl, store.cashbackPercent);
-      if (store.prepaidBalanceBrl < calc.storeRepasseBrl) {
-        return { ok: false, error: 'Saldo pré-pago da loja insuficiente para o repasse de ' + formatBRL(calc.storeRepasseBrl) };
-      }
-      store.prepaidBalanceBrl = Number((store.prepaidBalanceBrl - calc.storeRepasseBrl).toFixed(2));
-      state.dlluxRevenueBrl = Number((state.dlluxRevenueBrl + calc.dlluxShareBrl).toFixed(2));
-      state.rewardPoolBrl = Number((state.rewardPoolBrl + calc.residentPointsValueBrl).toFixed(2));
-      if (res) {
-        res.pointsBalance = Number((res.pointsBalance + calc.pointsEarned).toFixed(2));
-        res.totalEarnedPts = Number(((res.totalEarnedPts || 0) + calc.pointsEarned).toFixed(2));
-      }
-      return { ok: true, calc };
-    }
-
-    function approveStorePurchase(purchaseId) {
+    function openStoreRechargeModal() {
       const store = state.stores.find(s => s.id === activeStoreId);
-      const req = state.purchaseRequests.find(p => p.id === purchaseId);
-      if (!store || !req) return;
-      const res = state.residents.find(r => r.id === req.residentId);
-      const result = applyStorePurchaseSettlement(store, res, req.amountBrl);
-      if (!result.ok) {
-        showToast(result.error, 'error');
+      if (!store) return;
+      document.getElementById('recharge-club-pix-name').textContent = state.config.clubPixName || 'Clube Vila Princesa Isabel & Vila Solange';
+      document.getElementById('recharge-club-pix-key').textContent = state.config.clubPixKey || 'Chave Pix não configurada';
+      document.getElementById('store-recharge-amount').value = '';
+      document.getElementById('store-recharge-note').value = '';
+      document.getElementById('store-recharge-receipt-data').value = '';
+      document.getElementById('store-recharge-receipt-status').textContent = 'Nenhum arquivo selecionado';
+      const prev = document.getElementById('store-recharge-receipt-preview');
+      prev.src = '';
+      prev.classList.add('hidden');
+      openModal('modal-store-recharge');
+    }
+
+    function copyClubPixKey() {
+      const key = String(state.config.clubPixKey || '').trim();
+      if (!key) {
+        showToast('A administração ainda não cadastrou a chave Pix.', 'error');
         return;
       }
-      req.pointsEarned = result.calc.pointsEarned;
-      req.status = 'approved';
-      saveState({ force: true });
-      renderStoreView();
-      showToast(`+${formatPts(result.calc.pointsEarned)} liberados para ${req.residentName}!`);
+      const temp = document.createElement('textarea');
+      temp.value = key;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      temp.remove();
+      showToast('Chave Pix do Clube copiada!', 'success');
     }
 
-    function storeLaunchDirectPoints(e) {
+    function handleStoreRechargeReceiptFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const maxW = 720;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('store-recharge-receipt-data').value = compressed;
+          document.getElementById('store-recharge-receipt-status').textContent = `✅ ${file.name}`;
+          const prev = document.getElementById('store-recharge-receipt-preview');
+          prev.src = compressed;
+          prev.classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitStoreRechargeRequest(e) {
       e.preventDefault();
       const store = state.stores.find(s => s.id === activeStoreId);
-      const cpfClean = String(document.getElementById('store-direct-cpf').value || '').replace(/\D/g, '');
-      const amount = Number(document.getElementById('store-direct-amount').value || 0);
-      const res = state.residents.find(r => String(r.cpf || '').replace(/\D/g, '') === cpfClean);
-      if (!store || !res || amount <= 0) {
-        showToast('Verifique o CPF do morador e o valor da compra.', 'error');
+      if (!store) return;
+
+      const amountBrl = Number(document.getElementById('store-recharge-amount').value);
+      const receiptData = document.getElementById('store-recharge-receipt-data').value;
+      const note = document.getElementById('store-recharge-note').value.trim();
+
+      if (amountBrl <= 0) {
+        showToast('Informe um valor válido para a recarga.', 'error');
         return;
       }
-      const result = applyStorePurchaseSettlement(store, res, amount);
-      if (!result.ok) {
-        showToast(result.error, 'error');
+      if (!receiptData) {
+        showToast('Anexe a foto ou print do comprovante Pix antes de enviar.', 'error');
         return;
       }
+
+      if (!Array.isArray(state.rechargeRequests)) state.rechargeRequests = [];
+      state.rechargeRequests.unshift({
+        id: 'rec-' + Date.now(),
+        storeId: store.id,
+        storeName: store.name,
+        storeCode: store.code,
+        amountBrl,
+        receiptData,
+        note,
+        status: 'pending',
+        date: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+      });
+
+      await saveState({ force: true });
+      closeModal('modal-store-recharge');
+      renderStorePortal();
+      showToast('Solicitação e comprovante enviados! Aguardando liberação da ADM.', 'success');
+    }
+
+    async function approveStorePurchase(purchaseId) {
+      const store = state.stores.find(s => s.id === activeStoreId);
+      const pur = state.purchaseRequests.find(p => p.id === purchaseId);
+      if (!store || !pur || pur.status !== 'pending') return;
+
+      const res = state.residents.find(r => r.id === pur.residentId);
+      if (!res) return;
+
+      const breakdown = calcPurchaseBreakdown(pur.amountBrl, store.cashbackPercent);
+      if (Number(store.prepaidBalanceBrl) < breakdown.storeRepasseBrl) {
+        showToast('Saldo pré-pago da loja insuficiente para esta compra.', 'error');
+        return;
+      }
+
+      store.prepaidBalanceBrl = Number((Number(store.prepaidBalanceBrl) - breakdown.storeRepasseBrl).toFixed(2));
+      state.adminRevenueBrl = Number((Number(state.adminRevenueBrl) + breakdown.dlluxShareBrl).toFixed(2));
+      state.rewardPoolBrl = Number((Number(state.rewardPoolBrl) + breakdown.residentPointsValueBrl).toFixed(2));
+      res.points = Number((Number(res.points) + breakdown.pointsEarned).toFixed(2));
+      pur.points = breakdown.pointsEarned;
+      pur.status = 'approved';
+
+      await saveState({ force: true });
+      renderStorePortal();
+      showToast(`Compra aprovada! +${formatPoints(breakdown.pointsEarned)} pts creditados.`, 'success');
+    }
+
+    async function storeLaunchDirectPoints(e) {
+      e.preventDefault();
+      const store = state.stores.find(s => s.id === activeStoreId);
+      const cpfDigits = cleanDigits(document.getElementById('store-direct-cpf').value);
+      const amountBrl = Number(document.getElementById('store-direct-amount').value);
+      const res = state.residents.find(r => cleanDigits(r.cpf) === cpfDigits);
+
+      if (!store || !res) {
+        showToast('Morador não encontrado com este CPF.', 'error');
+        return;
+      }
+
+      const breakdown = calcPurchaseBreakdown(amountBrl, store.cashbackPercent);
+      if (Number(store.prepaidBalanceBrl) < breakdown.storeRepasseBrl) {
+        showToast('Saldo pré-pago da loja insuficiente.', 'error');
+        return;
+      }
+
+      store.prepaidBalanceBrl = Number((Number(store.prepaidBalanceBrl) - breakdown.storeRepasseBrl).toFixed(2));
+      state.adminRevenueBrl = Number((Number(state.adminRevenueBrl) + breakdown.dlluxShareBrl).toFixed(2));
+      state.rewardPoolBrl = Number((Number(state.rewardPoolBrl) + breakdown.residentPointsValueBrl).toFixed(2));
+      res.points = Number((Number(res.points) + breakdown.pointsEarned).toFixed(2));
+
+      state.purchaseRequests.unshift({
+        id: 'pur-' + Date.now(),
+        residentId: res.id,
+        residentName: res.name,
+        residentCpf: res.cpf,
+        storeId: store.id,
+        storeName: store.name,
+        amountBrl,
+        points: breakdown.pointsEarned,
+        status: 'approved',
+        date: new Date().toLocaleDateString('pt-BR')
+      });
+
       document.getElementById('store-direct-cpf').value = '';
       document.getElementById('store-direct-amount').value = '';
-      saveState({ force: true });
-      renderStoreView();
-      showToast(`+${formatPts(result.calc.pointsEarned)} enviados para ${res.name}!`);
+      await saveState({ force: true });
+      renderStorePortal();
+      showToast(`+${formatPoints(breakdown.pointsEarned)} pts enviados para ${res.name}!`, 'success');
     }
 
     function openStorePlaqueModal(storeId) {
       const store = state.stores.find(s => s.id === storeId);
       if (!store) return;
-      const link = `${window.location.origin}${window.location.pathname}#comprar=${store.code}`;
+      const link = `${window.location.origin}${window.location.pathname}?portal=morador&loja=${encodeURIComponent(store.code)}`;
       document.getElementById('plaque-store-name').textContent = store.name;
       document.getElementById('plaque-store-code').textContent = store.code;
       document.getElementById('plaque-store-link').textContent = link;
-      buildDeterministicQR('store-plaque-qr', link);
+      renderFakeQrMatrix('store-plaque-qr', link);
       openModal('modal-store-plaque');
     }
 
     // =========================================================
-    // LÓGICA DO PARCEIRO (APENAS FOTOS DOS PRÊMIOS + VOUCHERS)
+    // PORTAL 3: PARCEIRO DE RESGATE
     // =========================================================
     function loginPartnerInline(e) {
       e.preventDefault();
-      applyManualPasswordOverrides();
-      const code = String(document.getElementById('inline-partner-code').value || '').trim().toUpperCase();
-      const pass = String(document.getElementById('inline-partner-pass').value || '').trim();
-      const partner = state.partners.find(p => String(p.code || '').toUpperCase() === code);
-      const currentPass = partner ? String(partner.password ?? partner.pin ?? '1234').trim() : '';
-      if (!partner || currentPass !== pass) {
+      const code = document.getElementById('inline-partner-code').value.trim().toUpperCase();
+      const pass = document.getElementById('inline-partner-pass').value.trim();
+      const partner = state.partners.find(p => String(p.code).toUpperCase() === code && String(p.password || p.pin) === pass);
+      if (!partner) {
         showToast('Código ou senha do parceiro inválidos.', 'error');
         return;
       }
-      if (partner.banned) {
-        showToast('Este parceiro foi banido pela administração.', 'error');
-        return;
-      }
-      if (partner.paused) {
-        showToast('Este parceiro está pausado temporariamente pela administração.', 'error');
-        return;
-      }
       activePartnerId = partner.id;
-      renderPartnerView();
-      showToast('Portal Parceiro ativo: ' + partner.name);
+      document.getElementById('inline-partner-pass').value = '';
+      renderPartnerPortal();
+      showToast(`Portal Parceiro: ${partner.name}`, 'success');
     }
 
     function logoutPartnerPortal() {
       activePartnerId = null;
-      renderPartnerView();
+      renderPartnerPortal();
     }
 
-    function renderPartnerView() {
+    function renderPartnerPortal() {
+      const authScreen = document.getElementById('partner-auth-screen');
+      const dashScreen = document.getElementById('partner-dashboard-screen');
       const partner = state.partners.find(p => p.id === activePartnerId);
-      document.getElementById('partner-auth-screen').classList.toggle('hidden', !!partner);
-      document.getElementById('partner-dashboard-screen').classList.toggle('hidden', !partner);
-      if (!partner) return;
+
+      if (!partner) {
+        authScreen.classList.remove('hidden');
+        dashScreen.classList.add('hidden');
+        return;
+      }
+
+      authScreen.classList.add('hidden');
+      dashScreen.classList.remove('hidden');
 
       document.getElementById('partner-badge-code').textContent = partner.code;
       document.getElementById('partner-title-name').textContent = partner.name;
-      document.getElementById('partner-sector-label').textContent = partner.sector || SECTORS[0];
-      document.getElementById('partner-pix-display').textContent = partner.pixKey || '-';
-      document.getElementById('partner-receivable-balance').textContent = formatBRL(partner.receivableBrl);
+      document.getElementById('partner-pix-label').textContent = partner.pixKey || '-';
+      document.getElementById('partner-cnpj-whatsapp-label').textContent = `CNPJ: ${partner.cnpj || '-'} • WhatsApp: ${partner.whatsapp || '-'}`;
+      document.getElementById('partner-receivable-brl').textContent = formatBRL(partner.receivableBrl);
 
       const list = state.vouchers.filter(v => v.partnerId === partner.id);
-      document.getElementById('partner-vouchers-history').innerHTML = list.length
+      document.getElementById('partner-vouchers-list').innerHTML = list.length
         ? list.map(v => `
-            <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center justify-between">
+            <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center justify-between gap-2">
               <div>
                 <p class="font-bold text-white">${escapeHtml(v.code)} • ${escapeHtml(v.rewardTitle)}</p>
-                <p class="text-[11px] text-slate-400">Cliente: ${escapeHtml(v.residentName)} • Repasse: ${formatBRL(v.costBrl)}</p>
+                <p class="text-[11px] text-slate-400">Morador: ${escapeHtml(v.residentName)} • Repasse: ${formatBRL(v.costBrl)}</p>
               </div>
-              <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${v.redeemed ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
-                ${v.redeemed ? 'Validado' : 'Aguardando retirada'}
+              <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${v.status === 'used' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+                ${v.status === 'used' ? 'Validado' : 'Aguardando retirada'}
               </span>
             </div>
           `).join('')
-        : '<p class="text-slate-500">Nenhum voucher registrado para este parceiro.</p>';
-
-      const myRewards = state.rewards.filter(r => r.partnerId === partner.id);
-      const ownRewardsBox = document.getElementById('partner-own-rewards-list');
-      if (ownRewardsBox) {
-        ownRewardsBox.innerHTML = myRewards.length
-          ? myRewards.map(r => {
-              const photoUrl = getAutoPhotoForReward(r, partner);
-              return `
-                <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-2.5">
-                    <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(r.title)}" class="w-12 h-12 rounded-xl object-cover border border-white/10 shrink-0" />
-                    <div>
-                      <p class="font-bold text-white">${escapeHtml(r.title)}</p>
-                      <p class="text-[11px] text-slate-400">${r.photo ? 'Foto personalizada ativa' : 'Foto automática do ramo'}</p>
-                    </div>
-                  </div>
-                  <label class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold cursor-pointer whitespace-nowrap text-center">
-                    📷 Trocar Foto
-                    <input type="file" accept="image/*" onchange="partnerUploadRewardPhoto(event, '${r.id}')" class="hidden" />
-                  </label>
-                </div>
-              `;
-            }).join('')
-          : '<p class="text-slate-500">Nenhum prêmio vinculado ao seu cadastro pela ADM ainda.</p>';
-      }
+        : '<p class="text-slate-500">Nenhum voucher emitido para este parceiro ainda.</p>';
     }
 
-    function partnerUploadRewardPhoto(event, rewardId) {
-      const partner = state.partners.find(p => p.id === activePartnerId);
-      const reward = state.rewards.find(r => r.id === rewardId && r.partnerId === activePartnerId);
-      const file = event.target && event.target.files && event.target.files[0];
-      if (!partner || !reward || !file) return;
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxW = 480;
-          const scale = img.width > maxW ? maxW / img.width : 1;
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          reward.photo = canvas.toDataURL('image/jpeg', 0.75);
-          saveState();
-          renderPartnerView();
-          showToast('Foto do prêmio atualizada na vitrine!');
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function validatePartnerVoucher(e) {
+    async function validatePartnerVoucher(e) {
       e.preventDefault();
       const partner = state.partners.find(p => p.id === activePartnerId);
-      const code = String(document.getElementById('partner-voucher-input').value || '').trim().toUpperCase();
-      const voucher = state.vouchers.find(v => String(v.code || '').toUpperCase() === code && v.partnerId === partner.id);
+      const code = document.getElementById('partner-voucher-code').value.trim().toUpperCase();
+      const voucher = state.vouchers.find(v => v.partnerId === partner.id && String(v.code).toUpperCase() === code);
+
       if (!voucher) {
         showToast('Voucher não encontrado para este parceiro.', 'error');
         return;
       }
-      if (voucher.redeemed) {
-        showToast('Este voucher já foi utilizado!', 'error');
+      if (voucher.status === 'used') {
+        showToast('Este voucher já foi validado anteriormente.', 'error');
         return;
       }
-      voucher.redeemed = true;
-      partner.receivableBrl = Number(((partner.receivableBrl || 0) + Number(voucher.costBrl || 0)).toFixed(2));
-      state.rewardPoolBrl = Math.max(0, Number((state.rewardPoolBrl - Number(voucher.costBrl || 0)).toFixed(2)));
-      document.getElementById('partner-voucher-input').value = '';
-      saveState({ force: true });
-      renderPartnerView();
-      showToast('Voucher validado e repasse creditado!');
+
+      voucher.status = 'used';
+      state.rewardPoolBrl = Math.max(0, Number((Number(state.rewardPoolBrl) - Number(voucher.costBrl)).toFixed(2)));
+      partner.receivableBrl = Number((Number(partner.receivableBrl) + Number(voucher.costBrl)).toFixed(2));
+
+      document.getElementById('partner-voucher-code').value = '';
+      await saveState({ force: true });
+      renderPartnerPortal();
+      showToast(`Voucher ${voucher.code} validado! +${formatBRL(voucher.costBrl)} em repasse.`, 'success');
     }
 
     // =========================================================
-    // LÓGICA MASTER ADM
+    // PORTAL 4: MASTER ADM
     // =========================================================
     function loginAdminInline(e) {
       e.preventDefault();
-      applyManualPasswordOverrides();
-      const pin = String(document.getElementById('inline-admin-pin').value || '').trim();
-      const expected = String(state.config?.adminPin || '1234').trim();
-      if (pin !== expected) {
-        showToast('PIN administrativo incorreto!', 'error');
+      const pin = document.getElementById('inline-admin-pin').value.trim();
+      if (pin !== String(state.config.adminPin)) {
+        showToast('PIN Master ADM incorreto.', 'error');
         return;
       }
       adminAuthenticated = true;
-      renderAdminView();
-      showToast('Painel Master ADM desbloqueado.');
+      document.getElementById('inline-admin-pin').value = '';
+      renderAdminPortal();
+      showToast('Painel Master ADM desbloqueado!', 'success');
     }
 
     function logoutAdminPortal() {
       adminAuthenticated = false;
-      renderAdminView();
+      renderAdminPortal();
     }
 
-    function renderAdminView() {
-      document.getElementById('admin-auth-screen').classList.toggle('hidden', adminAuthenticated);
-      document.getElementById('admin-dashboard-screen').classList.toggle('hidden', !adminAuthenticated);
-      if (!adminAuthenticated) return;
-
-      document.getElementById('adm-pool-brl').textContent = formatBRL(state.rewardPoolBrl);
-      document.getElementById('adm-revenue-brl').textContent = formatBRL(state.dlluxRevenueBrl);
-      document.getElementById('adm-residents-count').textContent = state.residents.length;
-      document.getElementById('adm-network-count').textContent = `${state.stores.length} / ${state.partners.length}`;
-      document.getElementById('cfg-admin-pin').value = state.config?.adminPin || '1234';
-      document.getElementById('cfg-admin-fee').value = state.config?.adminFeePercent ?? 25;
-
-      const partnerSel = document.getElementById('new-reward-partner');
-      if (partnerSel) {
-        partnerSel.innerHTML = state.partners.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+    function generateRandomPassword(length = 6) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < length; i++) {
+        out += chars.charAt(Math.floor(Math.random() * chars.length));
       }
-      const editPartnerSel = document.getElementById('edit-reward-partner');
-      if (editPartnerSel) {
-        editPartnerSel.innerHTML = state.partners.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+      return out;
+    }
+
+    function fillAutoStoreCredentials() {
+      const nextNum = String(state.stores.length + 1).padStart(2, '0');
+      let candidateCode = `LOJA-VP${nextNum}`;
+      let counter = state.stores.length + 1;
+      while (state.stores.some(s => String(s.code).toUpperCase() === candidateCode)) {
+        counter++;
+        candidateCode = `LOJA-VP${String(counter).padStart(2, '0')}`;
       }
-
-      document.getElementById('adm-stores-list').innerHTML = state.stores.length
-        ? state.stores.map(s => {
-            const storePhoto = getAutoPhotoForStore(s);
-            const statusBadge = s.banned
-              ? '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">Banida</span>'
-              : s.paused
-                ? '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">Pausada</span>'
-                : '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Ativa</span>';
-            return `
-              <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 space-y-2">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="flex items-center gap-2.5">
-                    <img src="${escapeHtml(storePhoto)}" alt="${escapeHtml(s.name)}" class="w-11 h-11 rounded-xl object-cover border border-white/10 shrink-0" />
-                    <div>
-                      <p class="font-bold text-white">${escapeHtml(s.name)} <span class="text-emerald-300">(${escapeHtml(s.code)})</span> ${statusBadge}</p>
-                      <p class="text-[11px] text-slate-400">CNPJ: ${escapeHtml(s.cnpj || '-')} • WhatsApp: ${escapeHtml(s.whatsapp || '-')}</p>
-                      <p class="text-[11px] text-slate-400">Ramo: ${escapeHtml(s.sector || SECTORS[0])} • Saldo: ${formatBRL(s.prepaidBalanceBrl)} • Acordo: ${s.cashbackPercent}%</p>
-                    </div>
-                  </div>
-                  <div class="flex flex-col sm:flex-row gap-1 shrink-0">
-                    <button onclick="openWhatsappCredentialsModal('store', '${s.id}')" class="px-2 py-1 rounded-lg bg-emerald-500/25 text-emerald-200 font-bold" title="Enviar login e senha no WhatsApp">📲 WhatsApp</button>
-                    <button onclick="openStorePlaqueModal('${s.id}')" class="px-2 py-1 rounded-lg bg-white/10 text-white font-bold">QR</button>
-                    <button onclick="adminAddStoreCredit('${s.id}')" class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">+R$50</button>
-                  </div>
-                </div>
-                <div class="flex flex-wrap gap-1.5 pt-1 border-t border-white/5 text-[11px]">
-                  <button onclick="openEditStoreModal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 font-bold">✏️ Editar</button>
-                  <button onclick="adminTogglePauseStore('${s.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">${s.paused ? '▶️ Despausar' : '⏸️ Pausar'}</button>
-                  <button onclick="adminToggleBanStore('${s.id}')" class="px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-300 font-bold">${s.banned ? '🔓 Desbanir' : '🚫 Banir'}</button>
-                  <button onclick="adminDeleteStore('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">🗑️ Excluir</button>
-                </div>
-              </div>
-            `;
-          }).join('')
-        : '<p class="text-slate-500">Nenhuma loja cadastrada.</p>';
-
-      document.getElementById('adm-partners-list').innerHTML = state.partners.length
-        ? state.partners.map(p => {
-            const statusBadge = p.banned
-              ? '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">Banido</span>'
-              : p.paused
-                ? '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">Pausado</span>'
-                : '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Ativo</span>';
-            return `
-              <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 space-y-2">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <p class="font-bold text-white">${escapeHtml(p.name)} <span class="text-purple-300">(${escapeHtml(p.code)})</span> ${statusBadge}</p>
-                    <p class="text-[11px] text-slate-400">CNPJ: ${escapeHtml(p.cnpj || '-')} • WhatsApp: ${escapeHtml(p.whatsapp || '-')}</p>
-                    <p class="text-[11px] text-slate-400">Ramo: ${escapeHtml(p.sector || SECTORS[0])} • Pix: ${escapeHtml(p.pixKey || '-')} • A receber: ${formatBRL(p.receivableBrl)}</p>
-                  </div>
-                  <div class="flex flex-col sm:flex-row gap-1 shrink-0">
-                    <button onclick="openWhatsappCredentialsModal('partner', '${p.id}')" class="px-2 py-1 rounded-lg bg-emerald-500/25 text-emerald-200 font-bold" title="Enviar login e senha no WhatsApp">📲 WhatsApp</button>
-                    <button onclick="adminClearPartnerReceivable('${p.id}')" class="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 font-bold">Pagar Pix</button>
-                  </div>
-                </div>
-                <div class="flex flex-wrap gap-1.5 pt-1 border-t border-white/5 text-[11px]">
-                  <button onclick="openEditPartnerModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 font-bold">✏️ Editar</button>
-                  <button onclick="adminTogglePausePartner('${p.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">${p.paused ? '▶️ Despausar' : '⏸️ Pausar'}</button>
-                  <button onclick="adminToggleBanPartner('${p.id}')" class="px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-300 font-bold">${p.banned ? '🔓 Desbanir' : '🚫 Banir'}</button>
-                  <button onclick="adminDeletePartner('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">🗑️ Excluir</button>
-                </div>
-              </div>
-            `;
-          }).join('')
-        : '<p class="text-slate-500">Nenhum parceiro cadastrado.</p>';
-
-      document.getElementById('adm-residents-list').innerHTML = state.residents.length
-        ? state.residents.map(r => {
-            const statusBadge = r.banned
-              ? '<span class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">Banido</span>'
-              : r.paused
-                ? '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">Pausado</span>'
-                : '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Ativo</span>';
-            return `
-              <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 space-y-2">
-                <div>
-                  <p class="font-bold text-white">${escapeHtml(r.name)} ${statusBadge}</p>
-                  <p class="text-[11px] text-slate-400">CPF: ${escapeHtml(r.cpf)} • WhatsApp: ${escapeHtml(r.phone || '-')} • ${formatPts(r.pointsBalance)}</p>
-                </div>
-                <div class="flex flex-wrap gap-1.5 pt-1 border-t border-white/5 text-[11px]">
-                  <button onclick="openEditResidentModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 font-bold">✏️ Editar</button>
-                  <button onclick="adminTogglePauseResident('${r.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">${r.paused ? '▶️ Despausar' : '⏸️ Pausar'}</button>
-                  <button onclick="adminToggleBanResident('${r.id}')" class="px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-300 font-bold">${r.banned ? '🔓 Desbanir' : '🚫 Banir'}</button>
-                  <button onclick="adminDeleteResident('${r.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">🗑️ Excluir</button>
-                </div>
-              </div>
-            `;
-          }).join('')
-        : '<p class="text-slate-500">Nenhum morador cadastrado.</p>';
-
-      document.getElementById('adm-rewards-list').innerHTML = state.rewards.length
-        ? state.rewards.map(r => {
-            const partner = state.partners.find(p => p.id === r.partnerId);
-            const photoUrl = getAutoPhotoForReward(r, partner);
-            const isAuto = !(r.photo && String(r.photo).trim());
-            return `
-              <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                  <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(r.title)}" class="w-11 h-11 rounded-xl object-cover border border-white/10 shrink-0" />
-                  <div>
-                    <p class="font-bold text-white">${escapeHtml(r.title)}</p>
-                    <p class="text-[11px] text-slate-400">${formatBRL(r.costBrl)} (${formatPts(calcPointsForReward(r.costBrl))}) • Estoque: ${r.stock} • ${isAuto ? 'Foto automática' : 'Foto manual'}</p>
-                  </div>
-                </div>
-                <div class="flex gap-1.5">
-                  <button onclick="openEditRewardModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 font-bold">✏️ Editar</button>
-                  <button onclick="adminDeleteReward('${r.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Remover</button>
-                </div>
-              </div>
-            `;
-          }).join('')
-        : '<p class="text-slate-500">Nenhum prêmio na vitrine.</p>';
-
-      document.getElementById('adm-push-history').innerHTML = (state.pushMessages || []).slice(0, 4).map(m => `
-        <div class="px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 flex items-center justify-between">
-          <span class="text-slate-200">[${escapeHtml(m.audience)}] ${escapeHtml(m.text)}</span>
-          <span class="text-[10px] text-slate-500">${escapeHtml(m.date || '')}</span>
-        </div>
-      `).join('');
+      document.getElementById('new-store-code').value = candidateCode;
+      document.getElementById('new-store-pass').value = generateRandomPassword(6);
+      updateStoreMathPreview('new');
     }
 
-    function sendPushBroadcast(e) {
-      e.preventDefault();
-      const audience = document.getElementById('push-target-audience').value;
-      const text = document.getElementById('push-message-text').value.trim();
-      if (!text) return;
-      if (!Array.isArray(state.pushMessages)) state.pushMessages = [];
-      state.pushMessages.unshift({
-        id: 'push-' + Date.now(),
-        audience,
-        text,
-        date: new Date().toLocaleDateString('pt-BR')
-      });
-      document.getElementById('push-message-text').value = '';
-      saveState();
-      renderAdminView();
-      showToast('Aviso publicado!');
+    function fillAutoPartnerCredentials() {
+      const nextNum = String(state.partners.length + 1).padStart(2, '0');
+      let candidateCode = `PARC-${nextNum}`;
+      let counter = state.partners.length + 1;
+      while (state.partners.some(p => String(p.code).toUpperCase() === candidateCode)) {
+        counter++;
+        candidateCode = `PARC-${String(counter).padStart(2, '0')}`;
+      }
+      document.getElementById('new-partner-code').value = candidateCode;
+      document.getElementById('new-partner-pass').value = generateRandomPassword(6);
     }
 
-    async function adminCreateStore(e) {
-      e.preventDefault();
-      const storeId = 'store-' + Date.now();
-      const code = document.getElementById('new-store-code').value.trim().toUpperCase() || generateNextStoreCode();
-      const password = document.getElementById('new-store-pass').value.trim() || generateRandomPassword(6);
-      state.stores.push({
-        id: storeId,
-        name: document.getElementById('new-store-name').value.trim(),
-        cnpj: document.getElementById('new-store-cnpj').value.trim(),
-        whatsapp: document.getElementById('new-store-whatsapp').value.trim(),
-        sector: document.getElementById('new-store-sector').value || SECTORS[0],
-        photo: document.getElementById('new-store-photo').value.trim(),
-        code,
-        password,
-        pin: password,
-        cashbackPercent: Number(document.getElementById('new-store-pct').value || 10),
-        prepaidBalanceBrl: Number(document.getElementById('new-store-prepaid').value || 0),
-        paused: false,
-        banned: false
-      });
-      recordPasswordOverride('stores', storeId, password);
+    function updateStoreMathPreview(mode) {
+      const pctInput = document.getElementById(`${mode}-store-pct`);
+      const prepaidInput = document.getElementById(`${mode}-store-prepaid`);
+      const box = document.getElementById(`${mode}-store-math-preview`);
+      if (!pctInput || !prepaidInput || !box) return;
+
+      const storePct = Number(pctInput.value || 10);
+      const prepaid = Number(prepaidInput.value || 0);
+      const sample100 = calcPurchaseBreakdown(100, storePct);
+      const maxSalesCapacity = storePct > 0 ? prepaid / (storePct / 100) : 0;
+
+      box.innerHTML = `
+        <p class="font-bold text-emerald-300">📊 Simulação em compra de R$ 100,00 (Acordo ${storePct}%):</p>
+        <p>• Repasse da Loja: <strong class="text-white">${formatBRL(sample100.storeRepasseBrl)}</strong> (descontado do saldo pré-pago)</p>
+        <p>• Fatia Dllux (${sample100.admFeePct}%): <strong class="text-amber-300">${formatBRL(sample100.dlluxShareBrl)}</strong> | Fundo Pontos (${sample100.residentSharePct}%): <strong class="text-emerald-300">${formatBRL(sample100.residentPointsValueBrl)}</strong></p>
+        <p>• Morador ganha: <strong class="text-amber-300">${formatPoints(sample100.pointsEarned)} pts</strong> (1 pt = ${formatBRL(sample100.ptVal)}) • Capacidade do saldo: <strong class="text-white">${formatBRL(maxSalesCapacity)}</strong> em vendas</p>
+      `;
+    }
+
+    function handlePhotoFileToInput(event, targetInputId) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const maxW = 420;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.72);
+          const target = document.getElementById(targetInputId);
+          if (target) target.value = compressed;
+          showToast('Foto carregada com sucesso!', 'success');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function buildWhatsappCredentialMessage({ roleLabel, entityName, code, password, portalSlug, extraLine }) {
+      const portalUrl = `${window.location.origin}${window.location.pathname}?portal=${portalSlug}`;
+      return [
+        `Olá, *${entityName}*! Seja bem-vindo(a) ao *Clube Vila Princesa Isabel & Vila Solange — Dllux*! 🎉`,
+        ``,
+        `Segue abaixo o seu acesso exclusivo do *${roleLabel}*:`,
+        `🔗 *Link de Acesso:* ${portalUrl}`,
+        `🆔 *Código de Acesso:* ${code}`,
+        `🔑 *Senha Inicial:* ${password}`,
+        extraLine ? extraLine : null,
+        ``,
+        `🔒 *AVISO DE CONFIDENCIALIDADE E SEGURANÇA:*`,
+        `Estas credenciais são *pessoais, confidenciais e intransferíveis*. Não compartilhe sua senha com terceiros e mantenha este acesso sob responsabilidade exclusiva do titular/responsável pelo estabelecimento.`
+      ].filter(Boolean).join('\n');
+    }
+
+    function openWhatsappCredentialsModal({ roleLabel, entityName, whatsapp, code, password, portalSlug, extraLine }) {
+      const msg = buildWhatsappCredentialMessage({ roleLabel, entityName, code, password, portalSlug, extraLine });
+      const digits = cleanDigits(whatsapp);
+      const waPhone = digits.startsWith('55') ? digits : (digits ? '55' + digits : '');
+      const waUrl = waPhone
+        ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+
+      document.getElementById('wa-credentials-target-info').textContent = `Destinatário: ${entityName} • WhatsApp: ${whatsapp || 'Não informado'}`;
+      document.getElementById('wa-credentials-preview').value = msg;
+      document.getElementById('wa-credentials-direct-link').href = waUrl;
+      openModal('modal-whatsapp-credentials');
+    }
+
+    function copyWhatsappCredentialsText() {
+      const textarea = document.getElementById('wa-credentials-preview');
+      if (!textarea) return;
+      textarea.select();
+      document.execCommand('copy');
+      showToast('Mensagem de acesso copiada!', 'success');
+    }
+
+    function openNewStoreModal() {
+      populateSectorSelects();
       document.getElementById('new-store-name').value = '';
       document.getElementById('new-store-cnpj').value = '';
       document.getElementById('new-store-whatsapp').value = '';
       document.getElementById('new-store-photo').value = '';
-      document.getElementById('new-store-code').value = '';
-      document.getElementById('new-store-pass').value = '';
-      const savedCloud = await saveState({ force: true });
+      document.getElementById('new-store-pct').value = '10';
+      document.getElementById('new-store-prepaid').value = '100';
+      fillAutoStoreCredentials();
+      openModal('modal-new-store');
+    }
+
+    function openNewPartnerModal() {
+      populateSectorSelects();
+      document.getElementById('new-partner-name').value = '';
+      document.getElementById('new-partner-cnpj').value = '';
+      document.getElementById('new-partner-whatsapp').value = '';
+      document.getElementById('new-partner-pix').value = '';
+      document.getElementById('new-partner-reward-title').value = '';
+      document.getElementById('new-partner-reward-cost').value = '';
+      document.getElementById('new-partner-reward-stock').value = '10';
+      document.getElementById('new-partner-reward-photo').value = '';
+      fillAutoPartnerCredentials();
+      openModal('modal-new-partner');
+    }
+
+    function openNewRewardModal() {
+      populateSectorSelects();
+      const partnerSel = document.getElementById('new-reward-partner');
+      partnerSel.innerHTML = state.partners.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+      syncNewRewardSectorFromPartner();
+      openModal('modal-new-reward');
+    }
+
+    function syncNewRewardSectorFromPartner() {
+      const partnerId = document.getElementById('new-reward-partner')?.value;
+      const partner = state.partners.find(p => p.id === partnerId);
+      const sectorSel = document.getElementById('new-reward-sector');
+      if (partner && partner.sector && sectorSel) {
+        sectorSel.value = partner.sector;
+      }
+    }
+
+    function renderAdminPortal() {
+      const authScreen = document.getElementById('admin-auth-screen');
+      const dashScreen = document.getElementById('admin-dashboard-screen');
+
+      if (!adminAuthenticated) {
+        authScreen.classList.remove('hidden');
+        dashScreen.classList.add('hidden');
+        return;
+      }
+
+      authScreen.classList.add('hidden');
+      dashScreen.classList.remove('hidden');
+
+      document.getElementById('cfg-admin-pin').value = state.config.adminPin;
+      document.getElementById('cfg-admin-fee').value = state.config.adminFeePercent;
+      document.getElementById('cfg-club-pix-key').value = state.config.clubPixKey || '';
+      document.getElementById('cfg-club-pix-name').value = state.config.clubPixName || '';
+      populateSectorSelects();
+
+      document.getElementById('adm-pool-brl').textContent = formatBRL(state.rewardPoolBrl);
+      document.getElementById('adm-revenue-brl').textContent = formatBRL(state.adminRevenueBrl);
+      document.getElementById('adm-residents-count').textContent = state.residents.length;
+      document.getElementById('adm-network-count').textContent = `${state.stores.length} / ${state.partners.length}`;
+
+      // Solicitações de Recarga Pix das Lojas
+      const rechargesList = document.getElementById('adm-recharge-requests-list');
+      if (rechargesList) {
+        const requests = state.rechargeRequests || [];
+        rechargesList.innerHTML = requests.length
+          ? requests.map(r => `
+              <div class="p-3 rounded-2xl bg-slate-950/85 border ${r.status === 'pending' ? 'border-amber-500/40' : 'border-white/10'} flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="font-bold text-white">${escapeHtml(r.storeName)} (${escapeHtml(r.storeCode || '')}) • <span class="text-emerald-300">${formatBRL(r.amountBrl)}</span></p>
+                  <p class="text-[11px] text-slate-400">Enviado em: ${escapeHtml(r.date || '')}${r.note ? ` • Obs: ${escapeHtml(r.note)}` : ''}</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${r.receiptData ? `<button onclick="openViewReceiptModal('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 font-bold">🧾 Ver Comprovante</button>` : ''}
+                  ${
+                    r.status === 'pending'
+                      ? `<button onclick="approveStoreRechargeRequest('${r.id}')" class="px-3 py-1.5 rounded-lg emerald-gradient text-white font-black">✅ Aprovar e Creditar</button>
+                         <button onclick="rejectStoreRechargeRequest('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 font-bold">✕ Recusar</button>`
+                      : `<span class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${r.status === 'approved' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${r.status === 'approved' ? '✅ Creditado' : '❌ Recusado'}</span>`
+                  }
+                </div>
+              </div>
+            `).join('')
+          : '<p class="text-slate-500">Nenhuma solicitação de recarga Pix das lojas no momento.</p>';
+      }
+
+      // Lojas
+      document.getElementById('adm-stores-list').innerHTML = state.stores.length
+        ? state.stores.map(s => `
+            <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <img src="${escapeHtml(getAutoPhotoForStore(s))}" alt="${escapeHtml(s.name)}" class="w-10 h-10 rounded-xl object-cover border border-white/10 shrink-0" />
+                <div>
+                  <p class="font-bold text-white">${escapeHtml(s.name)} <span class="text-emerald-300">(${escapeHtml(s.code)})</span></p>
+                  <p class="text-[11px] text-slate-400">Ramo: ${escapeHtml(s.sector || '-')} • CNPJ: ${escapeHtml(s.cnpj || '-')} • WhatsApp: ${escapeHtml(s.whatsapp || '-')}</p>
+                  <p class="text-[11px] text-slate-400">Acordo: ${s.cashbackPercent}% • Saldo: <strong class="text-emerald-300">${formatBRL(s.prepaidBalanceBrl)}</strong></p>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="sendExistingStoreWhatsapp('${s.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">📲 WhatsApp</button>
+                <button onclick="openEditStoreModal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">✏️ Editar</button>
+                <button onclick="adminTopUpStore('${s.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">+R$50</button>
+                <button onclick="openStorePlaqueModal('${s.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 text-white font-bold">QR</button>
+                <button onclick="adminDeleteEntity('stores', '${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Excluir</button>
+              </div>
+            </div>
+          `).join('')
+        : '<p class="text-slate-500">Nenhuma loja cadastrada.</p>';
+
+      // Parceiros
+      document.getElementById('adm-partners-list').innerHTML = state.partners.length
+        ? state.partners.map(p => `
+            <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="font-bold text-white">${escapeHtml(p.name)} <span class="text-purple-300">(${escapeHtml(p.code)})</span></p>
+                <p class="text-[11px] text-slate-400">Ramo: ${escapeHtml(p.sector || '-')} • CNPJ: ${escapeHtml(p.cnpj || '-')} • WhatsApp: ${escapeHtml(p.whatsapp || '-')}</p>
+                <p class="text-[11px] text-slate-400">Pix: ${escapeHtml(p.pixKey || '-')} • A receber: <strong class="text-purple-300">${formatBRL(p.receivableBrl)}</strong></p>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="sendExistingPartnerWhatsapp('${p.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold">📲 WhatsApp</button>
+                <button onclick="openEditPartnerModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">✏️ Editar</button>
+                <button onclick="adminSettlePartner('${p.id}')" class="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 font-bold">Zerar Pix</button>
+                <button onclick="adminDeleteEntity('partners', '${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Excluir</button>
+              </div>
+            </div>
+          `).join('')
+        : '<p class="text-slate-500">Nenhum parceiro cadastrado.</p>';
+
+      // Moradores
+      document.getElementById('adm-residents-list').innerHTML = state.residents.length
+        ? state.residents.map(r => `
+            <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="font-bold text-white">${escapeHtml(r.name)} ${r.active === false ? '<span class="text-rose-400">(Bloqueado)</span>' : ''}</p>
+                <p class="text-[11px] text-slate-400">CPF: ${escapeHtml(r.cpf)} • WhatsApp: ${escapeHtml(r.phone || '-')} • <strong class="text-amber-300">${formatPoints(r.points)} pts</strong></p>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="openEditResidentModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">✏️ Editar</button>
+                <button onclick="adminToggleResident('${r.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 text-white font-bold">${r.active === false ? 'Ativar' : 'Bloquear'}</button>
+                <button onclick="adminDeleteEntity('residents', '${r.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Excluir</button>
+              </div>
+            </div>
+          `).join('')
+        : '<p class="text-slate-500">Nenhum morador cadastrado.</p>';
+
+      // Prêmios
+      document.getElementById('adm-rewards-list').innerHTML = state.rewards.length
+        ? state.rewards.map(rw => `
+            <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="font-bold text-white">${escapeHtml(rw.title)}</p>
+                <p class="text-[11px] text-slate-400">Custo: ${formatBRL(rw.costBrl)} (${formatPoints(calcPointsForReward(rw.costBrl))} pts) • Estoque: ${rw.stock}</p>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="openEditRewardModal('${rw.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">✏️ Editar</button>
+                <button onclick="adminDeleteEntity('rewards', '${rw.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Remover</button>
+              </div>
+            </div>
+          `).join('')
+        : '<p class="text-slate-500">Nenhum prêmio cadastrado na vitrine.</p>';
+
+      // Histórico Push
+      document.getElementById('adm-push-history').innerHTML = state.pushMessages.length
+        ? state.pushMessages.map(m => `
+            <div class="p-2.5 rounded-xl bg-slate-950/70 border border-white/10 flex items-center justify-between gap-2">
+              <p class="text-slate-200"><strong class="text-amber-300">[${escapeHtml(m.audience)}]</strong> ${escapeHtml(m.text)}</p>
+              <button onclick="adminDeleteEntity('pushMessages', '${m.id}')" class="text-rose-400 font-bold">✕</button>
+            </div>
+          `).join('')
+        : '<p class="text-slate-500">Nenhum aviso publicado.</p>';
+    }
+
+    function openViewReceiptModal(requestId) {
+      const req = (state.rechargeRequests || []).find(r => r.id === requestId);
+      if (!req || !req.receiptData) {
+        showToast('Comprovante não disponível.', 'error');
+        return;
+      }
+      document.getElementById('view-receipt-title').textContent = `🧾 Comprovante • ${req.storeName} (${formatBRL(req.amountBrl)})`;
+      document.getElementById('view-receipt-img').src = req.receiptData;
+      openModal('modal-view-receipt');
+    }
+
+    async function approveStoreRechargeRequest(requestId) {
+      const req = (state.rechargeRequests || []).find(r => r.id === requestId);
+      if (!req || req.status !== 'pending') return;
+      const store = state.stores.find(s => s.id === req.storeId);
+      if (!store) {
+        showToast('Loja não encontrada.', 'error');
+        return;
+      }
+      store.prepaidBalanceBrl = Number((Number(store.prepaidBalanceBrl || 0) + Number(req.amountBrl || 0)).toFixed(2));
+      req.status = 'approved';
+      req.approvedAt = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+      await saveState({ force: true });
+      renderAdminPortal();
+      showToast(`Recarga de ${formatBRL(req.amountBrl)} creditada na loja ${store.name}!`, 'success');
+    }
+
+    async function rejectStoreRechargeRequest(requestId) {
+      const req = (state.rechargeRequests || []).find(r => r.id === requestId);
+      if (!req || req.status !== 'pending') return;
+      req.status = 'rejected';
+      await saveState({ force: true });
+      renderAdminPortal();
+      showToast('Solicitação de recarga recusada.', 'info');
+    }
+
+    function populateSectorSelects() {
+      const opts = SECTORS.map(s => `<option value="${s}">${s}</option>`).join('');
+      const el1 = document.getElementById('new-reward-sector');
+      const el2 = document.getElementById('edit-reward-sector');
+      const el3 = document.getElementById('new-store-sector');
+      const el4 = document.getElementById('edit-store-sector');
+      const el5 = document.getElementById('new-partner-sector');
+      const el6 = document.getElementById('edit-partner-sector');
+      if (el1) el1.innerHTML = opts;
+      if (el2) el2.innerHTML = opts;
+      if (el3) el3.innerHTML = opts;
+      if (el4) el4.innerHTML = opts;
+      if (el5) el5.innerHTML = opts;
+      if (el6) el6.innerHTML = opts;
+    }
+
+    async function adminCreateStore(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-store-name').value.trim();
+      const cnpj = document.getElementById('new-store-cnpj').value.trim();
+      const whatsapp = document.getElementById('new-store-whatsapp').value.trim();
+      const sector = document.getElementById('new-store-sector').value;
+      const photo = document.getElementById('new-store-photo').value.trim();
+      const code = document.getElementById('new-store-code').value.trim().toUpperCase();
+      const password = document.getElementById('new-store-pass').value.trim();
+      const cashbackPercent = Number(document.getElementById('new-store-pct').value);
+      const prepaidBalanceBrl = Number(document.getElementById('new-store-prepaid').value);
+
+      if (state.stores.some(s => String(s.code).toUpperCase() === code)) {
+        showToast('Já existe uma loja com este código.', 'error');
+        return;
+      }
+
+      const newStore = {
+        id: 'st-' + Date.now(),
+        code,
+        password,
+        name,
+        cnpj,
+        whatsapp,
+        sector,
+        photo,
+        cashbackPercent,
+        prepaidBalanceBrl,
+        active: true
+      };
+      state.stores.push(newStore);
+      manualPasswordOverrides.stores[newStore.id] = password;
+      persistPasswordOverrides();
+      await saveState({ force: true });
       closeModal('modal-new-store');
-      renderAdminView();
-      showToast(savedCloud ? 'Nova loja salva no banco de dados!' : 'Nova loja salva localmente.');
-      openWhatsappCredentialsModal('store', storeId);
+      renderAdminPortal();
+      showToast('Loja cadastrada com sucesso!', 'success');
+
+      openWhatsappCredentialsModal({
+        roleLabel: 'Portal Loja / Balcão',
+        entityName: name,
+        whatsapp,
+        code,
+        password,
+        portalSlug: 'loja',
+        extraLine: `📊 *Acordo:* ${cashbackPercent}% (75% p/ pontos a R$ 1,50) | *Saldo Inicial:* ${formatBRL(prepaidBalanceBrl)}`
+      });
     }
 
     async function adminCreatePartner(e) {
       e.preventDefault();
-      const partnerId = 'part-' + Date.now();
-      const sector = document.getElementById('new-partner-sector').value || SECTORS[0];
-      const code = document.getElementById('new-partner-code').value.trim().toUpperCase() || generateNextPartnerCode();
-      const password = document.getElementById('new-partner-pass').value.trim() || generateRandomPassword(6);
+      const name = document.getElementById('new-partner-name').value.trim();
+      const cnpj = document.getElementById('new-partner-cnpj').value.trim();
+      const whatsapp = document.getElementById('new-partner-whatsapp').value.trim();
+      const sector = document.getElementById('new-partner-sector').value;
+      const code = document.getElementById('new-partner-code').value.trim().toUpperCase();
+      const password = document.getElementById('new-partner-pass').value.trim();
+      const pixKey = document.getElementById('new-partner-pix').value.trim();
+
       const rewardTitle = document.getElementById('new-partner-reward-title').value.trim();
-      const rewardCost = Number(document.getElementById('new-partner-reward-cost').value || 10);
-      const rewardStock = Number(document.getElementById('new-partner-reward-stock').value || 10);
+      const rewardCost = Number(document.getElementById('new-partner-reward-cost').value);
+      const rewardStock = Number(document.getElementById('new-partner-reward-stock').value);
       const rewardPhoto = document.getElementById('new-partner-reward-photo').value.trim();
 
-      state.partners.push({
-        id: partnerId,
-        name: document.getElementById('new-partner-name').value.trim(),
-        cnpj: document.getElementById('new-partner-cnpj').value.trim(),
-        whatsapp: document.getElementById('new-partner-whatsapp').value.trim(),
-        sector,
-        code,
-        password,
-        pin: password,
-        pixKey: document.getElementById('new-partner-pix').value.trim(),
-        receivableBrl: 0,
-        paused: false,
-        banned: false
-      });
-      recordPasswordOverride('partners', partnerId, password);
-
-      if (rewardTitle) {
-        state.rewards.push({
-          id: 'rew-' + (Date.now() + 1),
-          title: rewardTitle,
-          partnerId,
-          sector,
-          costBrl: rewardCost,
-          stock: rewardStock,
-          photo: rewardPhoto
-        });
+      if (state.partners.some(p => String(p.code).toUpperCase() === code)) {
+        showToast('Já existe um parceiro com este código.', 'error');
+        return;
       }
 
-      document.getElementById('new-partner-name').value = '';
-      document.getElementById('new-partner-cnpj').value = '';
-      document.getElementById('new-partner-whatsapp').value = '';
-      document.getElementById('new-partner-code').value = '';
-      document.getElementById('new-partner-pass').value = '';
-      document.getElementById('new-partner-pix').value = '';
-      document.getElementById('new-partner-reward-title').value = '';
-      document.getElementById('new-partner-reward-cost').value = '';
-      document.getElementById('new-partner-reward-photo').value = '';
-
-      const savedCloud = await saveState({ force: true });
-      closeModal('modal-new-partner');
-      renderAdminView();
-      showToast(savedCloud ? 'Parceiro e prêmio salvos no banco!' : 'Parceiro e prêmio salvos localmente.');
-      openWhatsappCredentialsModal('partner', partnerId);
-    }
-
-    function adminCreateReward(e) {
-      e.preventDefault();
-      const partnerId = document.getElementById('new-reward-partner').value;
-      const partner = state.partners.find(p => p.id === partnerId);
-      const selectedSector = document.getElementById('new-reward-sector').value || (partner && partner.sector) || SECTORS[0];
-      state.rewards.push({
-        id: 'rew-' + Date.now(),
-        title: document.getElementById('new-reward-title').value.trim(),
-        partnerId,
-        sector: selectedSector,
-        costBrl: Number(document.getElementById('new-reward-cost').value || 10),
-        stock: Number(document.getElementById('new-reward-stock').value || 1),
-        photo: document.getElementById('new-reward-photo').value.trim()
+      const partnerId = 'pt-' + Date.now();
+      state.partners.push({
+        id: partnerId,
+        code,
+        password,
+        name,
+        cnpj,
+        whatsapp,
+        sector,
+        pixKey,
+        receivableBrl: 0,
+        active: true
       });
-      document.getElementById('new-reward-title').value = '';
-      document.getElementById('new-reward-photo').value = '';
-      saveState();
-      closeModal('modal-new-reward');
-      renderAdminView();
-      showToast('Prêmio adicionado na vitrine!');
+      manualPasswordOverrides.partners[partnerId] = password;
+      persistPasswordOverrides();
+
+      state.rewards.unshift({
+        id: 'rw-' + (Date.now() + 1),
+        partnerId,
+        sector,
+        title: rewardTitle,
+        costBrl: rewardCost,
+        stock: rewardStock,
+        photo: rewardPhoto
+      });
+
+      await saveState({ force: true });
+      closeModal('modal-new-partner');
+      renderAdminPortal();
+      showToast('Parceiro e prêmio cadastrados com sucesso!', 'success');
+
+      openWhatsappCredentialsModal({
+        roleLabel: 'Portal do Parceiro de Resgate',
+        entityName: name,
+        whatsapp,
+        code,
+        password,
+        portalSlug: 'parceiro',
+        extraLine: `🏆 *Prêmio na Vitrine:* ${rewardTitle} (${formatPoints(calcPointsForReward(rewardCost))} pts)`
+      });
     }
 
-    function adminAddStoreCredit(storeId) {
-      const st = state.stores.find(s => s.id === storeId);
-      if (!st) return;
-      st.prepaidBalanceBrl = Number(((st.prepaidBalanceBrl || 0) + 50).toFixed(2));
-      saveState();
-      renderAdminView();
-      showToast('R$ 50,00 adicionados ao saldo da loja!');
-    }
-
-    function adminClearPartnerReceivable(partnerId) {
-      const pt = state.partners.find(p => p.id === partnerId);
-      if (!pt) return;
-      pt.receivableBrl = 0;
-      saveState();
-      renderAdminView();
-      showToast('Repasse Pix registrado como pago!');
-    }
-
-    function adminDeleteReward(id) {
-      state.rewards = state.rewards.filter(r => r.id !== id);
-      saveState();
-      renderAdminView();
-      showToast('Prêmio removido.');
-    }
-
-    function adminDeleteResident(id) {
-      state.residents = state.residents.filter(r => r.id !== id);
-      saveState();
-      renderAdminView();
-      showToast('Morador removido.');
-    }
-
-    function openEditStoreModal(id) {
-      applyManualPasswordOverrides();
-      const s = state.stores.find(x => x.id === id);
+    function sendExistingStoreWhatsapp(storeId) {
+      const s = state.stores.find(item => item.id === storeId);
       if (!s) return;
+      openWhatsappCredentialsModal({
+        roleLabel: 'Portal Loja / Balcão',
+        entityName: s.name,
+        whatsapp: s.whatsapp || '',
+        code: s.code,
+        password: s.password || s.pin || '1234',
+        portalSlug: 'loja',
+        extraLine: `📊 *Acordo:* ${s.cashbackPercent}% | *Saldo Pré-Pago:* ${formatBRL(s.prepaidBalanceBrl)}`
+      });
+    }
+
+    function sendExistingPartnerWhatsapp(partnerId) {
+      const p = state.partners.find(item => item.id === partnerId);
+      if (!p) return;
+      openWhatsappCredentialsModal({
+        roleLabel: 'Portal do Parceiro de Resgate',
+        entityName: p.name,
+        whatsapp: p.whatsapp || '',
+        code: p.code,
+        password: p.password || p.pin || '1234',
+        portalSlug: 'parceiro',
+        extraLine: `💳 *Chave Pix para Repasse:* ${p.pixKey || '-'}`
+      });
+    }
+
+    async function adminCreateReward(e) {
+      e.preventDefault();
+      const title = document.getElementById('new-reward-title').value.trim();
+      const partnerId = document.getElementById('new-reward-partner').value;
+      const sector = document.getElementById('new-reward-sector').value;
+      const costBrl = Number(document.getElementById('new-reward-cost').value);
+      const stock = Number(document.getElementById('new-reward-stock').value);
+      const photo = document.getElementById('new-reward-photo').value.trim();
+
+      state.rewards.unshift({
+        id: 'rw-' + Date.now(),
+        partnerId,
+        sector,
+        title,
+        costBrl,
+        stock,
+        photo
+      });
+      await saveState({ force: true });
+      closeModal('modal-new-reward');
+      e.target.reset();
+      renderAdminPortal();
+      showToast('Prêmio publicado na vitrine!', 'success');
+    }
+
+    // Edição de Loja
+    function openEditStoreModal(storeId) {
+      const s = state.stores.find(item => item.id === storeId);
+      if (!s) return;
+      populateSectorSelects();
       document.getElementById('edit-store-id').value = s.id;
-      document.getElementById('edit-store-name').value = s.name || '';
+      document.getElementById('edit-store-name').value = s.name;
       document.getElementById('edit-store-cnpj').value = s.cnpj || '';
       document.getElementById('edit-store-whatsapp').value = s.whatsapp || '';
-      document.getElementById('edit-store-sector').value = s.sector || SECTORS[0];
+      document.getElementById('edit-store-sector').value = s.sector || SECTORS[1];
       document.getElementById('edit-store-photo').value = s.photo || '';
-      document.getElementById('edit-store-code').value = s.code || '';
-      document.getElementById('edit-store-pass').value = String(s.password ?? s.pin ?? '1234');
-      document.getElementById('edit-store-pct').value = s.cashbackPercent ?? 10;
-      document.getElementById('edit-store-prepaid').value = s.prepaidBalanceBrl ?? 0;
+      document.getElementById('edit-store-code').value = s.code;
+      document.getElementById('edit-store-pass').value = s.password || s.pin || '1234';
+      document.getElementById('edit-store-pct').value = s.cashbackPercent;
+      document.getElementById('edit-store-prepaid').value = s.prepaidBalanceBrl;
       updateStoreMathPreview('edit');
       openModal('modal-edit-store');
     }
@@ -2611,128 +2721,75 @@
     async function submitEditStore(e) {
       e.preventDefault();
       const id = document.getElementById('edit-store-id').value;
-      const s = state.stores.find(x => x.id === id);
+      const s = state.stores.find(item => item.id === id);
       if (!s) return;
       s.name = document.getElementById('edit-store-name').value.trim();
       s.cnpj = document.getElementById('edit-store-cnpj').value.trim();
       s.whatsapp = document.getElementById('edit-store-whatsapp').value.trim();
-      s.sector = document.getElementById('edit-store-sector').value || SECTORS[0];
+      s.sector = document.getElementById('edit-store-sector').value;
       s.photo = document.getElementById('edit-store-photo').value.trim();
       s.code = document.getElementById('edit-store-code').value.trim().toUpperCase();
-      const newStorePass = String(document.getElementById('edit-store-pass').value || '').trim();
-      if (newStorePass) {
-        s.password = newStorePass;
-        s.pin = newStorePass;
-        recordPasswordOverride('stores', s.id, newStorePass);
-      }
-      s.cashbackPercent = Number(document.getElementById('edit-store-pct').value || 10);
-      s.prepaidBalanceBrl = Number(document.getElementById('edit-store-prepaid').value || 0);
-      const savedCloud = await saveState({ force: true });
+      s.password = document.getElementById('edit-store-pass').value.trim();
+      s.pin = s.password;
+      manualPasswordOverrides.stores[s.id] = s.password;
+      persistPasswordOverrides();
+      s.cashbackPercent = Number(document.getElementById('edit-store-pct').value);
+      s.prepaidBalanceBrl = Number(document.getElementById('edit-store-prepaid').value);
+      await saveState({ force: true });
       closeModal('modal-edit-store');
-      renderAdminView();
-      showToast(savedCloud ? 'Dados e senha da loja salvos no banco!' : 'Salvo localmente (sem retorno do banco /api/state).');
+      renderAdminPortal();
+      showToast('Loja atualizada!', 'success');
     }
 
-    function adminTogglePauseStore(id) {
-      const s = state.stores.find(x => x.id === id);
-      if (!s) return;
-      s.paused = !s.paused;
-      saveState();
-      renderAdminView();
-      showToast(s.paused ? 'Loja pausada.' : 'Loja despausada e ativa!');
-    }
-
-    function adminToggleBanStore(id) {
-      const s = state.stores.find(x => x.id === id);
-      if (!s) return;
-      s.banned = !s.banned;
-      saveState();
-      renderAdminView();
-      showToast(s.banned ? 'Loja banida do clube.' : 'Banimento da loja removido.');
-    }
-
-    function adminDeleteStore(id) {
-      state.stores = state.stores.filter(x => x.id !== id);
-      saveState();
-      renderAdminView();
-      showToast('Loja excluída.');
-    }
-
-    function openEditPartnerModal(id) {
-      applyManualPasswordOverrides();
-      const p = state.partners.find(x => x.id === id);
+    // Edição de Parceiro
+    function openEditPartnerModal(partnerId) {
+      const p = state.partners.find(item => item.id === partnerId);
       if (!p) return;
+      populateSectorSelects();
       document.getElementById('edit-partner-id').value = p.id;
-      document.getElementById('edit-partner-name').value = p.name || '';
+      document.getElementById('edit-partner-name').value = p.name;
       document.getElementById('edit-partner-cnpj').value = p.cnpj || '';
       document.getElementById('edit-partner-whatsapp').value = p.whatsapp || '';
       document.getElementById('edit-partner-sector').value = p.sector || SECTORS[0];
-      document.getElementById('edit-partner-code').value = p.code || '';
-      document.getElementById('edit-partner-pass').value = String(p.password ?? p.pin ?? '1234');
+      document.getElementById('edit-partner-code').value = p.code;
+      document.getElementById('edit-partner-pass').value = p.password || p.pin || '1234';
       document.getElementById('edit-partner-pix').value = p.pixKey || '';
-      document.getElementById('edit-partner-receivable').value = p.receivableBrl ?? 0;
+      document.getElementById('edit-partner-receivable').value = p.receivableBrl || 0;
       openModal('modal-edit-partner');
     }
 
     async function submitEditPartner(e) {
       e.preventDefault();
       const id = document.getElementById('edit-partner-id').value;
-      const p = state.partners.find(x => x.id === id);
+      const p = state.partners.find(item => item.id === id);
       if (!p) return;
       p.name = document.getElementById('edit-partner-name').value.trim();
       p.cnpj = document.getElementById('edit-partner-cnpj').value.trim();
       p.whatsapp = document.getElementById('edit-partner-whatsapp').value.trim();
-      p.sector = document.getElementById('edit-partner-sector').value || SECTORS[0];
+      p.sector = document.getElementById('edit-partner-sector').value;
       p.code = document.getElementById('edit-partner-code').value.trim().toUpperCase();
-      const newPartnerPass = String(document.getElementById('edit-partner-pass').value || '').trim();
-      if (newPartnerPass) {
-        p.password = newPartnerPass;
-        p.pin = newPartnerPass;
-        recordPasswordOverride('partners', p.id, newPartnerPass);
-      }
+      p.password = document.getElementById('edit-partner-pass').value.trim();
+      p.pin = p.password;
+      manualPasswordOverrides.partners[p.id] = p.password;
+      persistPasswordOverrides();
       p.pixKey = document.getElementById('edit-partner-pix').value.trim();
-      p.receivableBrl = Number(document.getElementById('edit-partner-receivable').value || 0);
-      const savedCloud = await saveState({ force: true });
+      p.receivableBrl = Number(document.getElementById('edit-partner-receivable').value);
+      await saveState({ force: true });
       closeModal('modal-edit-partner');
-      renderAdminView();
-      showToast(savedCloud ? 'Dados e senha do parceiro salvos no banco!' : 'Salvo localmente (sem retorno do banco /api/state).');
+      renderAdminPortal();
+      showToast('Parceiro atualizado!', 'success');
     }
 
-    function adminTogglePausePartner(id) {
-      const p = state.partners.find(x => x.id === id);
-      if (!p) return;
-      p.paused = !p.paused;
-      saveState();
-      renderAdminView();
-      showToast(p.paused ? 'Parceiro pausado.' : 'Parceiro despausado e ativo!');
-    }
-
-    function adminToggleBanPartner(id) {
-      const p = state.partners.find(x => x.id === id);
-      if (!p) return;
-      p.banned = !p.banned;
-      saveState();
-      renderAdminView();
-      showToast(p.banned ? 'Parceiro banido.' : 'Banimento do parceiro removido.');
-    }
-
-    function adminDeletePartner(id) {
-      state.partners = state.partners.filter(x => x.id !== id);
-      saveState();
-      renderAdminView();
-      showToast('Parceiro excluído.');
-    }
-
-    function openEditResidentModal(id) {
-      applyManualPasswordOverrides();
-      const r = state.residents.find(x => x.id === id);
+    // Edição de Morador
+    function openEditResidentModal(residentId) {
+      const r = state.residents.find(item => item.id === residentId);
       if (!r) return;
       document.getElementById('edit-res-id').value = r.id;
-      document.getElementById('edit-res-name').value = r.name || '';
-      document.getElementById('edit-res-cpf').value = r.cpf || '';
+      document.getElementById('edit-res-name').value = r.name;
+      document.getElementById('edit-res-cpf').value = r.cpf;
       document.getElementById('edit-res-phone').value = r.phone || '';
-      document.getElementById('edit-res-pass').value = String(r.password ?? r.pin ?? '1234');
-      document.getElementById('edit-res-points').value = r.pointsBalance ?? 0;
+      document.getElementById('edit-res-pass').value = r.password || r.pin || '1234';
+      document.getElementById('edit-res-points').value = r.points;
       document.getElementById('edit-res-secret').value = r.secretAnswer || '';
       openModal('modal-edit-resident');
     }
@@ -2740,158 +2797,239 @@
     async function submitEditResident(e) {
       e.preventDefault();
       const id = document.getElementById('edit-res-id').value;
-      const r = state.residents.find(x => x.id === id);
+      const r = state.residents.find(item => item.id === id);
       if (!r) return;
       r.name = document.getElementById('edit-res-name').value.trim();
       r.cpf = document.getElementById('edit-res-cpf').value.trim();
       r.phone = document.getElementById('edit-res-phone').value.trim();
-      const newResPass = String(document.getElementById('edit-res-pass').value || '').trim();
-      if (newResPass) {
-        r.password = newResPass;
-        r.pin = newResPass;
-        recordPasswordOverride('residents', r.id, newResPass);
-      }
-      r.pointsBalance = Number(document.getElementById('edit-res-points').value || 0);
-      r.secretAnswer = document.getElementById('edit-res-secret').value.trim();
-      const savedCloud = await saveState({ force: true });
+      r.password = document.getElementById('edit-res-pass').value.trim();
+      r.pin = r.password;
+      manualPasswordOverrides.residents[r.id] = r.password;
+      persistPasswordOverrides();
+      r.points = Number(document.getElementById('edit-res-points').value);
+      r.secretAnswer = document.getElementById('edit-res-secret').value.trim().toLowerCase();
+      await saveState({ force: true });
       closeModal('modal-edit-resident');
-      renderAdminView();
-      showToast(savedCloud ? 'Cadastro e senha do morador salvos no banco!' : 'Salvo localmente (sem retorno do banco /api/state).');
+      renderAdminPortal();
+      showToast('Cadastro do morador atualizado!', 'success');
     }
 
-    function adminTogglePauseResident(id) {
-      const r = state.residents.find(x => x.id === id);
-      if (!r) return;
-      r.paused = !r.paused;
-      saveState();
-      renderAdminView();
-      showToast(r.paused ? 'Morador pausado.' : 'Morador despausado!');
-    }
-
-    function adminToggleBanResident(id) {
-      const r = state.residents.find(x => x.id === id);
-      if (!r) return;
-      r.banned = !r.banned;
-      saveState();
-      renderAdminView();
-      showToast(r.banned ? 'Morador banido.' : 'Banimento do morador removido.');
-    }
-
-    function openEditRewardModal(id) {
-      const r = state.rewards.find(x => x.id === id);
-      if (!r) return;
-      document.getElementById('edit-reward-id').value = r.id;
-      document.getElementById('edit-reward-title').value = r.title || '';
-      document.getElementById('edit-reward-partner').value = r.partnerId || '';
-      document.getElementById('edit-reward-sector').value = r.sector || SECTORS[0];
-      document.getElementById('edit-reward-cost').value = r.costBrl ?? 10;
-      document.getElementById('edit-reward-stock').value = r.stock ?? 0;
-      document.getElementById('edit-reward-photo').value = r.photo || '';
+    // Edição de Prêmio
+    function openEditRewardModal(rewardId) {
+      const rw = state.rewards.find(item => item.id === rewardId);
+      if (!rw) return;
+      populateSectorSelects();
+      const partnerSel = document.getElementById('edit-reward-partner');
+      partnerSel.innerHTML = state.partners.map(p => `<option value="${p.id}">${escapeHtml(p.name)}</option>`).join('');
+      document.getElementById('edit-reward-id').value = rw.id;
+      document.getElementById('edit-reward-title').value = rw.title;
+      partnerSel.value = rw.partnerId;
+      document.getElementById('edit-reward-sector').value = rw.sector;
+      document.getElementById('edit-reward-cost').value = rw.costBrl;
+      document.getElementById('edit-reward-stock').value = rw.stock;
+      document.getElementById('edit-reward-photo').value = rw.photo || '';
       openModal('modal-edit-reward');
     }
 
-    function submitEditReward(e) {
+    async function submitEditReward(e) {
       e.preventDefault();
       const id = document.getElementById('edit-reward-id').value;
-      const r = state.rewards.find(x => x.id === id);
-      if (!r) return;
-      r.title = document.getElementById('edit-reward-title').value.trim();
-      r.partnerId = document.getElementById('edit-reward-partner').value;
-      r.sector = document.getElementById('edit-reward-sector').value;
-      r.costBrl = Number(document.getElementById('edit-reward-cost').value || 10);
-      r.stock = Number(document.getElementById('edit-reward-stock').value || 0);
-      r.photo = document.getElementById('edit-reward-photo').value.trim();
-      saveState();
+      const rw = state.rewards.find(item => item.id === id);
+      if (!rw) return;
+      rw.title = document.getElementById('edit-reward-title').value.trim();
+      rw.partnerId = document.getElementById('edit-reward-partner').value;
+      rw.sector = document.getElementById('edit-reward-sector').value;
+      rw.costBrl = Number(document.getElementById('edit-reward-cost').value);
+      rw.stock = Number(document.getElementById('edit-reward-stock').value);
+      rw.photo = document.getElementById('edit-reward-photo').value.trim();
+      await saveState({ force: true });
       closeModal('modal-edit-reward');
-      renderAdminView();
-      showToast('Prêmio atualizado!');
+      renderAdminPortal();
+      showToast('Prêmio atualizado!', 'success');
     }
+
+    async function adminTopUpStore(storeId) {
+      const store = state.stores.find(s => s.id === storeId);
+      if (!store) return;
+      store.prepaidBalanceBrl = Number((Number(store.prepaidBalanceBrl) + 50).toFixed(2));
+      await saveState({ force: true });
+      renderAdminPortal();
+      showToast(`+R$ 50,00 adicionados em ${store.name}`, 'success');
+    }
+
+    async function adminSettlePartner(partnerId) {
+      const partner = state.partners.find(p => p.id === partnerId);
+      if (!partner) return;
+      partner.receivableBrl = 0;
+      await saveState({ force: true });
+      renderAdminPortal();
+      showToast(`Repasse Pix de ${partner.name} marcado como pago!`, 'success');
+    }
+
+    async function adminToggleResident(residentId) {
+      const res = state.residents.find(r => r.id === residentId);
+      if (!res) return;
+      res.active = res.active === false ? true : false;
+      await saveState({ force: true });
+      renderAdminPortal();
+    }
+
+    async function adminDeleteEntity(collection, id) {
+      if (!Array.isArray(state[collection])) return;
+      state[collection] = state[collection].filter(item => item.id !== id);
+      await saveState({ force: true });
+      renderAdminPortal();
+      showToast('Item removido.', 'info');
+    }
+
     async function saveAdminConfig(e) {
       e.preventDefault();
-      const nextPin = document.getElementById('cfg-admin-pin').value.trim();
-      if (nextPin) {
-        state.config.adminPin = nextPin;
-        recordPasswordOverride('adminPin', 'master', nextPin);
-      }
-      state.config.adminFeePercent = Number(document.getElementById('cfg-admin-fee').value ?? 25);
-      const savedCloud = await saveState({ force: true });
+      const newAdminPin = document.getElementById('cfg-admin-pin').value.trim();
+      state.config.adminPin = newAdminPin;
+      manualPasswordOverrides.adminPin = newAdminPin;
+      persistPasswordOverrides();
+      state.config.adminFeePercent = Number(document.getElementById('cfg-admin-fee').value);
+      state.config.clubPixKey = document.getElementById('cfg-club-pix-key').value.trim();
+      state.config.clubPixName = document.getElementById('cfg-club-pix-name').value.trim();
+      await saveState({ force: true });
       closeModal('modal-admin-config');
-      renderAdminView();
-      showToast(savedCloud ? 'PIN e configurações salvos no banco!' : 'Salvo localmente (sem retorno do banco /api/state).');
+      showToast('Configurações salvas!', 'success');
+    }
+
+    async function sendPushBroadcast(e) {
+      e.preventDefault();
+      const audience = document.getElementById('push-target-audience').value;
+      const text = document.getElementById('push-message-text').value.trim();
+      state.pushMessages.unshift({
+        id: 'msg-' + Date.now(),
+        audience,
+        text,
+        date: new Date().toLocaleDateString('pt-BR')
+      });
+      document.getElementById('push-message-text').value = '';
+      await saveState({ force: true });
+      renderCurrentView();
+      showToast('Aviso publicado!', 'success');
+    }
+
+    function renderPushBanner() {
+      const box = document.getElementById('global-push-banner');
+      if (!box) return;
+      const visible = state.pushMessages.filter(m => m.audience === 'all' || m.audience === activeView);
+      if (!visible.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = visible.slice(0, 2).map(m => `
+        <div class="mb-2 px-4 py-2.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-xs text-amber-100 flex items-center justify-between gap-2">
+          <span>📣 <strong>Aviso do Clube:</strong> ${escapeHtml(m.text)}</span>
+          <span class="text-[10px] text-amber-300/80">${escapeHtml(m.date || '')}</span>
+        </div>
+      `).join('');
     }
 
     function downloadJsonBackup() {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `backup-clube-dllux-${new Date().toISOString().slice(0, 10)}.json`;
+      a.href = url;
+      a.download = `backup-clube-vp-solange-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-      showToast('Backup baixado com sucesso!');
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON baixado!', 'success');
     }
 
-    function restoreJsonBackup(e) {
-      const file = e.target.files && e.target.files[0];
+    async function restoreJsonBackup(event) {
+      const file = event.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const imported = JSON.parse(reader.result);
-          state = { ...JSON.parse(JSON.stringify(defaultState)), ...imported };
-          saveState({ force: true });
-          closeModal('modal-admin-config');
-          renderAdminView();
-          showToast('Backup restaurado com sucesso!');
-        } catch (err) {
-          showToast('Arquivo de backup inválido.', 'error');
-        }
-      };
-      reader.readAsText(file);
+      try {
+        const text = await file.text();
+        const imported = JSON.parse(text);
+        if (!imported || typeof imported !== 'object') throw new Error('Arquivo inválido');
+        state = {
+          ...JSON.parse(JSON.stringify(defaultState)),
+          ...imported,
+          config: { ...defaultState.config, ...(imported.config || {}) },
+          rechargeRequests: Array.isArray(imported.rechargeRequests) ? imported.rechargeRequests : []
+        };
+        await saveState({ force: true });
+        renderCurrentView();
+        showToast('Backup restaurado com sucesso!', 'success');
+      } catch (err) {
+        showToast('Erro ao restaurar backup JSON.', 'error');
+      }
     }
 
-    function executeResetRegistrations() {
-      const currentPin = state.config?.adminPin || '1234';
-      const currentFee = state.config?.adminFeePercent ?? 25;
+    async function executeResetRegistrations() {
+      const preservedConfig = { ...state.config };
       state = {
-        config: { adminPin: currentPin, adminFeePercent: currentFee, pointValueBrl: POINT_VALUE_BRL },
+        config: preservedConfig,
         rewardPoolBrl: 0,
-        dlluxRevenueBrl: 0,
-        residents: [],
+        adminRevenueBrl: 0,
         stores: [],
         partners: [],
+        residents: [],
         rewards: [],
         vouchers: [],
         purchaseRequests: [],
+        rechargeRequests: [],
         pushMessages: []
       };
       activeResidentId = null;
       activeStoreId = null;
       activePartnerId = null;
+      await saveState({ force: true, action: 'reset', reset: true });
       closeModal('modal-admin-config');
-      saveState({ reset: true, force: true });
-      renderAdminView();
-      showToast('Todos os cadastros e saldos foram zerados!');
+      renderCurrentView();
+      showToast('Todos os cadastros foram zerados com sucesso!', 'success');
     }
 
-    window.addEventListener('hashchange', checkUrlHash);
-    window.addEventListener('storage', (event) => {
-      if (event.key === STORAGE_KEY && event.newValue && event.newValue !== lastSyncedStateHash) {
+    function renderFakeQrMatrix(containerId, seedText) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      let hash = 0;
+      const str = String(seedText || 'VP');
+      for (let i = 0; i < str.length; i++) {
+        hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+      }
+      let html = '';
+      for (let i = 0; i < 81; i++) {
+        const bit = ((hash >> (i % 24)) ^ (i * 7)) & 1;
+        html += `<div class="${bit ? 'qr-cell-dark' : 'qr-cell-light'}"></div>`;
+      }
+      el.innerHTML = html;
+    }
+
+    window.addEventListener('hashchange', applyInitialRouteFromUrl);
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
         try {
-          state = { ...JSON.parse(JSON.stringify(defaultState)), ...JSON.parse(event.newValue) };
-          applyManualPasswordOverrides();
-          lastSyncedStateHash = event.newValue;
-          if (!isUserTypingOrModalOpen()) renderCurrentView();
-        } catch (e) {}
+          const parsed = JSON.parse(e.newValue);
+          if (parsed && typeof parsed === 'object') {
+            state = { ...JSON.parse(JSON.stringify(defaultState)), ...parsed };
+            applyManualPasswordOverridesToState(state);
+            const drafts = captureActiveInputDrafts();
+            renderCurrentView();
+            restoreActiveInputDrafts(drafts);
+          }
+        } catch (err) {}
       }
     });
+
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         loadFromCloudIfAvailable(true);
       }
     });
-    window.addEventListener('DOMContentLoaded', () => {
+
+    window.addEventListener('DOMContentLoaded', async () => {
       populateSectorSelects();
-      checkUrlHash();
-      loadFromCloudIfAvailable(false);
+      applyInitialRouteFromUrl();
+      await loadFromCloudIfAvailable(true);
+      renderCurrentView();
+
       setInterval(() => {
         if (document.visibilityState === 'visible') {
           loadFromCloudIfAvailable(true);
