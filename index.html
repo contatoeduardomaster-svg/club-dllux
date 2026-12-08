@@ -1128,42 +1128,36 @@
 
     const defaultState = {
       config: {
-        adminPin: '1234',
+        adminPin: '',
         adminFeePercent: 25,
         pointValueBrl: POINT_VALUE_BRL,
-        clubPixKey: '11999990000',
+        clubPixKey: '',
         clubPixName: 'Clube Vila Princesa Isabel & Vila Solange'
       },
       rewardPoolBrl: 150.0,
       adminRevenueBrl: 45.0,
       stores: [
-        { id: 'st-1', code: 'LOJA-VP01', password: '1234', name: 'Padaria Estrela da Princesa', cnpj: '12.345.678/0001-90', whatsapp: '(11) 98888-1111', sector: 'Padaria & Café', photo: '', cashbackPercent: 10, prepaidBalanceBrl: 200.0, active: true },
-        { id: 'st-2', code: 'LOJA-VS02', password: '1234', name: 'Mercadinho Vila Solange', cnpj: '98.765.432/0001-10', whatsapp: '(11) 97777-2222', sector: 'Serviços & Utilidades', photo: '', cashbackPercent: 8, prepaidBalanceBrl: 180.0, active: true }
+        { id: 'st-1', code: 'LOJA-VP01', name: 'Padaria Estrela da Princesa', sector: 'Padaria & Café', photo: '', cashbackPercent: 10, prepaidBalanceBrl: 200.0, active: true },
+        { id: 'st-2', code: 'LOJA-VS02', name: 'Mercadinho Vila Solange', sector: 'Serviços & Utilidades', photo: '', cashbackPercent: 8, prepaidBalanceBrl: 180.0, active: true }
       ],
       partners: [
-        { id: 'pt-1', code: 'PARC-01', password: '1234', name: 'Lanchonete Sabor do Bairro', cnpj: '11.222.333/0001-44', whatsapp: '(11) 96666-3333', sector: 'Alimentação & Lanches', pixKey: '11988887777', receivableBrl: 0, active: true },
-        { id: 'pt-2', code: 'PARC-02', password: '1234', name: 'Studio Beleza & Estilo', cnpj: '44.555.666/0001-88', whatsapp: '(11) 95555-4444', sector: 'Beleza & Estética', pixKey: 'studio@pix.com.br', receivableBrl: 0, active: true }
+        { id: 'pt-1', code: 'PARC-01', name: 'Lanchonete Sabor do Bairro', sector: 'Alimentação & Lanches', receivableBrl: 0, active: true },
+        { id: 'pt-2', code: 'PARC-02', name: 'Studio Beleza & Estilo', sector: 'Beleza & Estética', receivableBrl: 0, active: true }
       ],
       residents: [
         {
           id: 'res-1',
           name: 'Ana Paula Silva',
-          cpf: '321.654.987-00',
-          phone: '(11) 99999-7777',
-          password: '1234',
+          cpfMasked: '321.***.***-00',
           secretQuestion: 'Nome do primeiro animal de estimação',
-          secretAnswer: 'rex',
           points: 20,
           active: true
         },
         {
           id: 'res-2',
           name: 'Carlos Eduardo Souza',
-          cpf: '111.222.333-44',
-          phone: '(11) 98888-5555',
-          password: '1234',
+          cpfMasked: '111.***.***-44',
           secretQuestion: 'Nome da sua mãe',
-          secretAnswer: 'ana',
           points: 10,
           active: true
         }
@@ -1176,6 +1170,14 @@
       purchaseRequests: [],
       rechargeRequests: [],
       pushMessages: []
+    };
+
+    let authenticatedSessionData = {
+      adminFullState: null,
+      storePrivate: null,
+      clubPix: null,
+      partnerPrivate: null,
+      residentPrivate: null
     };
 
     const PASSWORD_OVERRIDES_KEY = 'clube_vp_solange_pwd_overrides_v1';
@@ -1335,9 +1337,43 @@
           const merged = {
             ...JSON.parse(JSON.stringify(defaultState)),
             ...parsed,
-            config: { ...defaultState.config, ...(parsed.config || {}) },
+            config: {
+              ...defaultState.config,
+              ...(parsed.config || {}),
+              ...(authenticatedSessionData.clubPix || {}),
+              ...(authenticatedSessionData.adminFullState?.config || {})
+            },
             rechargeRequests: Array.isArray(parsed.rechargeRequests) ? parsed.rechargeRequests : []
           };
+
+          // Reaplica dados privados apenas da sessão atualmente autenticada neste aparelho
+          if (authenticatedSessionData.adminFullState) {
+            const admFull = authenticatedSessionData.adminFullState;
+            merged.stores = merged.stores.map(s => ({ ...(admFull.stores?.find(x => x.id === s.id) || {}), ...s }));
+            merged.partners = merged.partners.map(p => ({ ...(admFull.partners?.find(x => x.id === p.id) || {}), ...p }));
+            merged.residents = merged.residents.map(r => ({ ...(admFull.residents?.find(x => x.id === r.id) || {}), ...r }));
+            merged.rechargeRequests = merged.rechargeRequests.map(req => ({
+              ...(admFull.rechargeRequests?.find(x => x.id === req.id) || {}),
+              ...req
+            }));
+          } else {
+            if (authenticatedSessionData.storePrivate) {
+              merged.stores = merged.stores.map(s =>
+                s.id === authenticatedSessionData.storePrivate.id ? { ...authenticatedSessionData.storePrivate, ...s } : s
+              );
+            }
+            if (authenticatedSessionData.partnerPrivate) {
+              merged.partners = merged.partners.map(p =>
+                p.id === authenticatedSessionData.partnerPrivate.id ? { ...authenticatedSessionData.partnerPrivate, ...p } : p
+              );
+            }
+            if (authenticatedSessionData.residentPrivate) {
+              merged.residents = merged.residents.map(r =>
+                r.id === authenticatedSessionData.residentPrivate.id ? { ...authenticatedSessionData.residentPrivate, ...r } : r
+              );
+            }
+          }
+
           applyManualPasswordOverridesToState(merged);
           const incomingHash = JSON.stringify(merged);
           if (incomingHash !== lastSyncedStateHash) {
@@ -1511,38 +1547,116 @@
         resolvedRole = portalParam;
       } else if (portalParam === 'adm') {
         resolvedRole = 'admin';
-      } else if (['morador', 'loja', 'parceiro', 'admin'].includes(hashRole)) {
-        resolvedRole = hashRole;
-      } else if (hashRole === 'adm') {
-        resolvedRole = 'admin';
-      } else if (params.has('loja') && !storeCodeParam) {
+      } else if (hashRole.includes('loja') || hashRole.includes('store') || pathSegments.includes('loja') || fullHref.includes('portal=loja')) {
         resolvedRole = 'loja';
-      } else if (params.has('parceiro')) {
+      } else if (hashRole.includes('parceiro') || hashRole.includes('partner') || pathSegments.includes('parceiro') || fullHref.includes('portal=parceiro')) {
         resolvedRole = 'parceiro';
-      } else if (params.has('admin') || params.has('adm')) {
-        resolvedRole = 'admin';
-      } else if (pathSegments.includes('loja')) {
-        resolvedRole = 'loja';
-      } else if (pathSegments.includes('parceiro')) {
-        resolvedRole = 'parceiro';
-      } else if (pathSegments.includes('admin') || pathSegments.includes('adm')) {
-        resolvedRole = 'admin';
-      } else if (fullHref.includes('portal=loja') || fullHref.includes('#loja')) {
-        resolvedRole = 'loja';
-      } else if (fullHref.includes('portal=parceiro') || fullHref.includes('#parceiro')) {
-        resolvedRole = 'parceiro';
-      } else if (fullHref.includes('portal=admin') || fullHref.includes('#admin')) {
+      } else if (hashRole.includes('admin') || hashRole.includes('adm') || pathSegments.includes('admin') || pathSegments.includes('adm') || fullHref.includes('portal=admin') || fullHref.includes('portal=adm')) {
         resolvedRole = 'admin';
       }
 
       setRoleView(resolvedRole, false);
 
       if (storeCodeParam && resolvedRole === 'morador') {
-        const st = state.stores.find(s => String(s.code).toUpperCase() === storeCodeParam.toUpperCase());
-        if (st) {
-          const sel = document.getElementById('res-purchase-store');
-          if (sel) sel.value = st.id;
+        const foundStore = state.stores.find(s => String(s.code).toUpperCase() === storeCodeParam.toUpperCase());
+        if (foundStore) {
+          setTimeout(() => {
+            const sel = document.getElementById('res-purchase-store');
+            if (sel) sel.value = foundStore.id;
+          }, 50);
         }
+      }
+    }
+
+    function openStorePlaqueModal(storeId) {
+      const store = state.stores.find(s => s.id === storeId);
+      if (!store) return;
+      const link = `${window.location.origin}/?portal=morador&loja=${encodeURIComponent(store.code)}`;
+      document.getElementById('plaque-store-name').textContent = store.name;
+      document.getElementById('plaque-store-code').textContent = store.code;
+      document.getElementById('plaque-store-link').textContent = link;
+      renderFakeQrMatrix('store-plaque-qr', link);
+      openModal('modal-store-plaque');
+    }
+
+    function copyIsolatedPortalLink(role) {
+      const link = `${window.location.origin}/?portal=${encodeURIComponent(role)}#${encodeURIComponent(role)}`;
+      const temp = document.createElement('textarea');
+      temp.value = link;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      temp.remove();
+      const labels = { morador: 'Morador', loja: 'Loja', parceiro: 'Parceiro', admin: 'Master ADM' };
+      showToast(`Link exclusivo (${labels[role] || role}) copiado!`, 'success');
+    }
+
+    function renderCurrentView() {
+      renderPushBanner();
+      if (activeView === 'morador') renderResidentPortal();
+      if (activeView === 'loja') renderStorePortal();
+      if (activeView === 'parceiro') renderPartnerPortal();
+      if (activeView === 'admin') renderAdminPortal();
+    }
+
+    // =========================================================
+    // PORTAL 1: MORADOR
+    // =========================================================
+    function setResidentAuthMode(mode) {
+      const loginForm = document.getElementById('form-res-login');
+      const regForm = document.getElementById('form-res-register');
+      const tabLogin = document.getElementById('tab-res-login');
+      const tabReg = document.getElementById('tab-res-register');
+      const isLogin = mode === 'login';
+      loginForm.classList.toggle('hidden', !isLogin);
+      regForm.classList.toggle('hidden', isLogin);
+      tabLogin.className = isLogin
+        ? 'py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition'
+        : 'py-2 rounded-xl text-xs font-bold text-slate-300 transition';
+      tabReg.className = !isLogin
+        ? 'py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition'
+        : 'py-2 rounded-xl text-xs font-bold text-slate-300 transition';
+    }
+
+    async function loginResidentInline(e) {
+      e.preventDefault();
+      const cpf = cleanDigits(document.getElementById('inline-res-cpf').value);
+      const pass = document.getElementById('inline-res-pass').value.trim();
+
+      try {
+        const resp = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'auth', role: 'morador', id: NEIGHBORHOOD_ID, cpf, password: pass })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok || !data.resident) {
+          showToast(data.error || 'CPF ou senha incorretos.', 'error');
+          return;
+        }
+        authenticatedSessionData.residentPrivate = data.resident;
+        const idx = state.residents.findIndex(r => r.id === data.resident.id);
+        if (idx >= 0) state.residents[idx] = { ...state.residents[idx], ...data.resident };
+        else state.residents.push(data.resident);
+
+        activeResidentId = data.resident.id;
+        document.getElementById('inline-res-pass').value = '';
+        renderResidentPortal();
+        showToast(`Bem-vindo(a), ${data.resident.name}!`, 'success');
+      } catch (err) {
+        const res = state.residents.find(r => cleanDigits(r.cpf) === cpf && String(r.password || r.pin) === pass);
+        if (!res) {
+          showToast('CPF ou senha incorretos.', 'error');
+          return;
+        }
+        if (res.active === false) {
+          showToast('Cadastro bloqueado. Procure a administração do clube.', 'error');
+          return;
+        }
+        activeResidentId = res.id;
+        document.getElementById('inline-res-pass').value = '';
+        renderResidentPortal();
+        showToast(`Bem-vindo(a), ${res.name}!`, 'success');
       }
     }
 
@@ -1670,34 +1784,42 @@
       const answer = document.getElementById('rec-res-answer').value.trim().toLowerCase();
       const newPass = document.getElementById('rec-res-new-pass').value.trim();
 
-      const res = state.residents.find(r => cleanDigits(r.cpf) === cpfDigits);
-      if (!res) {
-        showToast('CPF não encontrado.', 'error');
-        return;
+      try {
+        const resp = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'auth',
+            role: 'morador-recover',
+            id: NEIGHBORHOOD_ID,
+            cpf: cpfDigits,
+            last4,
+            secretAnswer: answer,
+            newPassword: newPass
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok || !data.resident) {
+          showToast(data.error || 'Não foi possível redefinir a senha.', 'error');
+          return;
+        }
+        authenticatedSessionData.residentPrivate = data.resident;
+        manualPasswordOverrides.residents[data.resident.id] = newPass;
+        persistPasswordOverrides();
+        const idx = state.residents.findIndex(r => r.id === data.resident.id);
+        if (idx >= 0) state.residents[idx] = { ...state.residents[idx], ...data.resident };
+        activeResidentId = data.resident.id;
+        closeModal('modal-resident-recover');
+        renderResidentPortal();
+        showToast('Senha redefinida com sucesso!', 'success');
+      } catch (err) {
+        showToast('Erro de conexão ao redefinir senha.', 'error');
       }
-      const phoneDigits = cleanDigits(res.phone);
-      if (phoneDigits.slice(-4) !== last4) {
-        showToast('Os 4 últimos dígitos do WhatsApp não conferem.', 'error');
-        return;
-      }
-      if (String(res.secretAnswer || '').trim().toLowerCase() !== answer) {
-        showToast('Resposta da pergunta secreta incorreta.', 'error');
-        return;
-      }
-
-      res.password = newPass;
-      res.pin = newPass;
-      manualPasswordOverrides.residents[res.id] = newPass;
-      persistPasswordOverrides();
-      activeResidentId = res.id;
-      await saveState({ force: true });
-      closeModal('modal-resident-recover');
-      renderResidentPortal();
-      showToast('Senha redefinida com sucesso!', 'success');
     }
 
     function logoutResidentPortal() {
       activeResidentId = null;
+      authenticatedSessionData.residentPrivate = null;
       renderResidentPortal();
     }
 
@@ -1856,10 +1978,10 @@
       }
 
       const partner = state.partners.find(p => p.id === rw.partnerId);
-      const voucherCode = 'VP-' + Math.floor(1000 + Math.random() * 9000);
-
       res.points = Number((Number(res.points) - ptsNeeded).toFixed(2));
-      rw.stock = Math.max(0, Number(rw.stock) - 1);
+      rw.stock = Number(rw.stock) - 1;
+
+      const voucherCode = 'VP-' + Math.floor(1000 + Math.random() * 9000);
       state.vouchers.unshift({
         id: 'vch-' + Date.now(),
         code: voucherCode,
@@ -1871,35 +1993,65 @@
         rewardTitle: rw.title,
         costBrl: Number(rw.costBrl),
         pointsSpent: ptsNeeded,
-        status: 'pending',
+        status: 'issued',
         date: new Date().toLocaleDateString('pt-BR')
       });
 
       await saveState({ force: true });
       renderResidentPortal();
-      showToast(`Prêmio resgatado! Código: ${voucherCode}`, 'success');
+      showToast(`Resgate concluído! Código: ${voucherCode}`, 'success');
     }
 
     // =========================================================
     // PORTAL 2: LOJA / BALCÃO
     // =========================================================
-    function loginStoreInline(e) {
+    async function loginStoreInline(e) {
       e.preventDefault();
       const code = document.getElementById('inline-store-code').value.trim().toUpperCase();
       const pass = document.getElementById('inline-store-pass').value.trim();
-      const store = state.stores.find(s => String(s.code).toUpperCase() === code && String(s.password || s.pin) === pass);
-      if (!store) {
-        showToast('Código ou senha da loja inválidos.', 'error');
-        return;
+
+      try {
+        const resp = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'auth', role: 'loja', id: NEIGHBORHOOD_ID, code, password: pass })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok || !data.store) {
+          showToast(data.error || 'Código ou senha da loja inválidos.', 'error');
+          return;
+        }
+        authenticatedSessionData.storePrivate = data.store;
+        authenticatedSessionData.clubPix = data.clubPix || null;
+        if (data.clubPix) {
+          state.config.clubPixKey = data.clubPix.clubPixKey || '';
+          state.config.clubPixName = data.clubPix.clubPixName || 'Clube Vila Princesa Isabel & Vila Solange';
+        }
+        const idx = state.stores.findIndex(s => s.id === data.store.id);
+        if (idx >= 0) state.stores[idx] = { ...state.stores[idx], ...data.store };
+
+        activeStoreId = data.store.id;
+        document.getElementById('inline-store-pass').value = '';
+        renderStorePortal();
+        showToast(`Balcão liberado: ${data.store.name}`, 'success');
+      } catch (err) {
+        const store = state.stores.find(s => String(s.code).toUpperCase() === code && String(s.password || s.pin) === pass);
+        if (!store) {
+          showToast('Código ou senha da loja inválidos.', 'error');
+          return;
+        }
+        activeStoreId = store.id;
+        document.getElementById('inline-store-pass').value = '';
+        renderStorePortal();
+        showToast(`Balcão liberado: ${store.name}`, 'success');
       }
-      activeStoreId = store.id;
-      document.getElementById('inline-store-pass').value = '';
-      renderStorePortal();
-      showToast(`Balcão liberado: ${store.name}`, 'success');
     }
 
     function logoutStorePortal() {
       activeStoreId = null;
+      authenticatedSessionData.storePrivate = null;
+      authenticatedSessionData.clubPix = null;
+      state.config.clubPixKey = '';
       renderStorePortal();
     }
 
@@ -2090,7 +2242,13 @@
       const store = state.stores.find(s => s.id === activeStoreId);
       const cpfDigits = cleanDigits(document.getElementById('store-direct-cpf').value);
       const amountBrl = Number(document.getElementById('store-direct-amount').value);
-      const res = state.residents.find(r => cleanDigits(r.cpf) === cpfDigits);
+      const res = state.residents.find(r => {
+        if (r.cpf && cleanDigits(r.cpf) === cpfDigits) return true;
+        if (r.cpfMasked && cpfDigits.length === 11) {
+          return r.cpfMasked.startsWith(cpfDigits.slice(0, 3)) && r.cpfMasked.endsWith(cpfDigits.slice(9));
+        }
+        return false;
+      });
 
       if (!store || !res) {
         showToast('Morador não encontrado com este CPF.', 'error');
@@ -2125,40 +2283,52 @@
       document.getElementById('store-direct-amount').value = '';
       await saveState({ force: true });
       renderStorePortal();
-      showToast(`+${formatPoints(breakdown.pointsEarned)} pts enviados para ${res.name}!`, 'success');
-    }
-
-    function openStorePlaqueModal(storeId) {
-      const store = state.stores.find(s => s.id === storeId);
-      if (!store) return;
-      const link = `${window.location.origin}${window.location.pathname}?portal=morador&loja=${encodeURIComponent(store.code)}`;
-      document.getElementById('plaque-store-name').textContent = store.name;
-      document.getElementById('plaque-store-code').textContent = store.code;
-      document.getElementById('plaque-store-link').textContent = link;
-      renderFakeQrMatrix('store-plaque-qr', link);
-      openModal('modal-store-plaque');
+      showToast(`+${formatPoints(breakdown.pointsEarned)} pts lançados para ${res.name}!`, 'success');
     }
 
     // =========================================================
     // PORTAL 3: PARCEIRO DE RESGATE
     // =========================================================
-    function loginPartnerInline(e) {
+    async function loginPartnerInline(e) {
       e.preventDefault();
       const code = document.getElementById('inline-partner-code').value.trim().toUpperCase();
       const pass = document.getElementById('inline-partner-pass').value.trim();
-      const partner = state.partners.find(p => String(p.code).toUpperCase() === code && String(p.password || p.pin) === pass);
-      if (!partner) {
-        showToast('Código ou senha do parceiro inválidos.', 'error');
-        return;
+
+      try {
+        const resp = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'auth', role: 'parceiro', id: NEIGHBORHOOD_ID, code, password: pass })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok || !data.partner) {
+          showToast(data.error || 'Código ou senha do parceiro inválidos.', 'error');
+          return;
+        }
+        authenticatedSessionData.partnerPrivate = data.partner;
+        const idx = state.partners.findIndex(p => p.id === data.partner.id);
+        if (idx >= 0) state.partners[idx] = { ...state.partners[idx], ...data.partner };
+
+        activePartnerId = data.partner.id;
+        document.getElementById('inline-partner-pass').value = '';
+        renderPartnerPortal();
+        showToast(`Portal Parceiro: ${data.partner.name}`, 'success');
+      } catch (err) {
+        const partner = state.partners.find(p => String(p.code).toUpperCase() === code && String(p.password || p.pin) === pass);
+        if (!partner) {
+          showToast('Código ou senha do parceiro inválidos.', 'error');
+          return;
+        }
+        activePartnerId = partner.id;
+        document.getElementById('inline-partner-pass').value = '';
+        renderPartnerPortal();
+        showToast(`Portal Parceiro: ${partner.name}`, 'success');
       }
-      activePartnerId = partner.id;
-      document.getElementById('inline-partner-pass').value = '';
-      renderPartnerPortal();
-      showToast(`Portal Parceiro: ${partner.name}`, 'success');
     }
 
     function logoutPartnerPortal() {
       activePartnerId = null;
+      authenticatedSessionData.partnerPrivate = null;
       renderPartnerPortal();
     }
 
@@ -2202,45 +2372,73 @@
       e.preventDefault();
       const partner = state.partners.find(p => p.id === activePartnerId);
       const code = document.getElementById('partner-voucher-code').value.trim().toUpperCase();
-      const voucher = state.vouchers.find(v => v.partnerId === partner.id && String(v.code).toUpperCase() === code);
+      const vch = state.vouchers.find(v => v.partnerId === partner.id && String(v.code).toUpperCase() === code);
 
-      if (!voucher) {
+      if (!vch) {
         showToast('Voucher não encontrado para este parceiro.', 'error');
         return;
       }
-      if (voucher.status === 'used') {
-        showToast('Este voucher já foi validado anteriormente.', 'error');
+      if (vch.status === 'used') {
+        showToast('Este voucher já foi utilizado.', 'error');
         return;
       }
 
-      voucher.status = 'used';
-      state.rewardPoolBrl = Math.max(0, Number((Number(state.rewardPoolBrl) - Number(voucher.costBrl)).toFixed(2)));
-      partner.receivableBrl = Number((Number(partner.receivableBrl) + Number(voucher.costBrl)).toFixed(2));
+      vch.status = 'used';
+      state.rewardPoolBrl = Math.max(0, Number((Number(state.rewardPoolBrl) - Number(vch.costBrl)).toFixed(2)));
+      partner.receivableBrl = Number((Number(partner.receivableBrl || 0) + Number(vch.costBrl)).toFixed(2));
 
       document.getElementById('partner-voucher-code').value = '';
       await saveState({ force: true });
       renderPartnerPortal();
-      showToast(`Voucher ${voucher.code} validado! +${formatBRL(voucher.costBrl)} em repasse.`, 'success');
+      showToast(`Voucher ${vch.code} validado! Repasse de ${formatBRL(vch.costBrl)} creditado.`, 'success');
     }
 
     // =========================================================
     // PORTAL 4: MASTER ADM
     // =========================================================
-    function loginAdminInline(e) {
+    async function loginAdminInline(e) {
       e.preventDefault();
       const pin = document.getElementById('inline-admin-pin').value.trim();
-      if (pin !== String(state.config.adminPin)) {
-        showToast('PIN Master ADM incorreto.', 'error');
-        return;
+
+      try {
+        const resp = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'auth', role: 'admin', id: NEIGHBORHOOD_ID, pin })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok || !data.fullState) {
+          showToast(data.error || 'PIN Master ADM incorreto.', 'error');
+          return;
+        }
+        authenticatedSessionData.adminFullState = data.fullState;
+        state = {
+          ...JSON.parse(JSON.stringify(defaultState)),
+          ...data.fullState,
+          config: { ...defaultState.config, ...(data.fullState.config || {}) },
+          rechargeRequests: Array.isArray(data.fullState.rechargeRequests) ? data.fullState.rechargeRequests : []
+        };
+        adminAuthenticated = true;
+        document.getElementById('inline-admin-pin').value = '';
+        renderAdminPortal();
+        showToast('Painel Master ADM desbloqueado com segurança!', 'success');
+      } catch (err) {
+        if (pin !== String(state.config.adminPin)) {
+          showToast('PIN Master ADM incorreto.', 'error');
+          return;
+        }
+        adminAuthenticated = true;
+        document.getElementById('inline-admin-pin').value = '';
+        renderAdminPortal();
+        showToast('Painel Master ADM desbloqueado!', 'success');
       }
-      adminAuthenticated = true;
-      document.getElementById('inline-admin-pin').value = '';
-      renderAdminPortal();
-      showToast('Painel Master ADM desbloqueado!', 'success');
     }
 
     function logoutAdminPortal() {
       adminAuthenticated = false;
+      authenticatedSessionData.adminFullState = null;
+      state.config.adminPin = '';
+      state.config.clubPixKey = '';
       renderAdminPortal();
     }
 
