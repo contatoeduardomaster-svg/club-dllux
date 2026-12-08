@@ -1744,12 +1744,14 @@
         cpf: cpfFormatted,
         phone,
         password,
+        pin: password,
         secretQuestion,
         secretAnswer,
         points: 0,
         active: true
       };
       state.residents.push(newRes);
+      authenticatedSessionData.residentPrivate = newRes;
       manualPasswordOverrides.residents[newRes.id] = password;
       persistPasswordOverrides();
       activeResidentId = newRes.id;
@@ -3060,6 +3062,10 @@
       persistPasswordOverrides();
       r.points = Number(document.getElementById('edit-res-points').value);
       r.secretAnswer = document.getElementById('edit-res-secret').value.trim().toLowerCase();
+      if (authenticatedSessionData.adminFullState && Array.isArray(authenticatedSessionData.adminFullState.residents)) {
+        const admIdx = authenticatedSessionData.adminFullState.residents.findIndex(item => item.id === r.id);
+        if (admIdx >= 0) authenticatedSessionData.adminFullState.residents[admIdx] = { ...r };
+      }
       await saveState({ force: true });
       closeModal('modal-edit-resident');
       renderAdminPortal();
