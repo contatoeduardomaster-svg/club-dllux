@@ -1368,9 +1368,18 @@
               );
             }
             if (authenticatedSessionData.residentPrivate) {
-              merged.residents = merged.residents.map(r =>
-                r.id === authenticatedSessionData.residentPrivate.id ? { ...authenticatedSessionData.residentPrivate, ...r } : r
-              );
+              const privRes = authenticatedSessionData.residentPrivate;
+              merged.residents = merged.residents.map(r => {
+                if (r.id !== privRes.id) return r;
+                const combined = { ...privRes, ...r };
+                if (!r.cpf || String(r.cpf).includes('*')) combined.cpf = privRes.cpf;
+                if (!r.phone) combined.phone = privRes.phone;
+                if (!r.password && !r.pin) {
+                  combined.password = privRes.password || privRes.pin;
+                  combined.pin = privRes.pin || privRes.password;
+                }
+                return combined;
+              });
             }
           }
 
@@ -1658,64 +1667,6 @@
         renderResidentPortal();
         showToast(`Bem-vindo(a), ${res.name}!`, 'success');
       }
-    }
-
-    function copyIsolatedPortalLink(role) {
-      const link = `${window.location.origin}/?portal=${encodeURIComponent(role)}#${encodeURIComponent(role)}`;
-      const temp = document.createElement('textarea');
-      temp.value = link;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand('copy');
-      temp.remove();
-      const labels = { morador: 'Morador', loja: 'Loja', parceiro: 'Parceiro', admin: 'Master ADM' };
-      showToast(`Link exclusivo (${labels[role] || role}) copiado!`, 'success');
-    }
-
-    function renderCurrentView() {
-      renderPushBanner();
-      if (activeView === 'morador') renderResidentPortal();
-      if (activeView === 'loja') renderStorePortal();
-      if (activeView === 'parceiro') renderPartnerPortal();
-      if (activeView === 'admin') renderAdminPortal();
-    }
-
-    // =========================================================
-    // PORTAL 1: MORADOR
-    // =========================================================
-    function setResidentAuthMode(mode) {
-      const loginForm = document.getElementById('form-res-login');
-      const regForm = document.getElementById('form-res-register');
-      const tabLogin = document.getElementById('tab-res-login');
-      const tabReg = document.getElementById('tab-res-register');
-      const isLogin = mode === 'login';
-      loginForm.classList.toggle('hidden', !isLogin);
-      regForm.classList.toggle('hidden', isLogin);
-      tabLogin.className = isLogin
-        ? 'py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition'
-        : 'py-2 rounded-xl text-xs font-bold text-slate-300 transition';
-      tabReg.className = !isLogin
-        ? 'py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 transition'
-        : 'py-2 rounded-xl text-xs font-bold text-slate-300 transition';
-    }
-
-    function loginResidentInline(e) {
-      e.preventDefault();
-      const cpf = cleanDigits(document.getElementById('inline-res-cpf').value);
-      const pass = document.getElementById('inline-res-pass').value.trim();
-      const res = state.residents.find(r => cleanDigits(r.cpf) === cpf && String(r.password || r.pin) === pass);
-      if (!res) {
-        showToast('CPF ou senha incorretos.', 'error');
-        return;
-      }
-      if (res.active === false) {
-        showToast('Cadastro bloqueado. Procure a administração do clube.', 'error');
-        return;
-      }
-      activeResidentId = res.id;
-      document.getElementById('inline-res-pass').value = '';
-      renderResidentPortal();
-      showToast(`Bem-vindo(a), ${res.name}!`, 'success');
     }
 
     async function registerResidentAccount(e) {
