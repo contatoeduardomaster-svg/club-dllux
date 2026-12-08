@@ -45,13 +45,10 @@
         </div>
       </div>
 
-      <!-- MENU DE TROCA DE PERFIS (OCULTO EM LINKS ISOLADOS) -->
-      <nav id="role-switcher-nav" class="hidden flex items-center gap-1.5 bg-slate-950/90 p-1 rounded-2xl border border-white/10 overflow-x-auto no-scrollbar">
-        <button id="nav-morador" onclick="setRoleView('morador', true)" class="px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap bg-amber-500 text-slate-950">👤 Morador</button>
-        <button id="nav-loja" onclick="setRoleView('loja', true)" class="px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap text-slate-300 hover:bg-white/5">🏪 Loja / Balcão</button>
-        <button id="nav-parceiro" onclick="setRoleView('parceiro', true)" class="px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap text-slate-300 hover:bg-white/5">🎁 Parceiro</button>
-        <button id="nav-admin" onclick="setRoleView('admin', true)" class="px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap text-slate-300 hover:bg-white/5">🛡️ Master ADM</button>
-      </nav>
+      <!-- INDICADOR DO PORTAL ISOLADO ATUAL (SEM TROCA DE PERFIS) -->
+      <div id="isolated-portal-pill" class="px-3 py-1.5 rounded-2xl bg-slate-950/90 border border-white/10 text-xs font-extrabold text-amber-300">
+        👤 Portal do Morador
+      <!-- MENU DE TROCA DE PERFIS REMOVIDO: CADA LINK ABRE SOMENTE O SEU PORTAL -->
     </div>
   </header>
 
@@ -389,6 +386,20 @@
           <div class="glass-card rounded-2xl p-4">
             <p class="text-[11px] text-slate-400">Lojas & Parceiros</p>
             <p id="adm-network-count" class="text-xl font-black text-sky-300 mt-1">0 / 0</p>
+          </div>
+        </div>
+
+        <!-- LINKS EXCLUSIVOS DE CADA PORTAL (100% ISOLADOS) -->
+        <div class="glass-card rounded-3xl p-5 space-y-3 border border-sky-500/25">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">🔗 Links Exclusivos de Cada Portal (Sem Menu de Troca)</h3>
+            <p class="text-[11px] text-slate-400">Cada link abre somente a tela daquele perfil</p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <button type="button" onclick="copyIsolatedPortalLink('morador')" class="py-2.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold">👤 Copiar Link Morador</button>
+            <button type="button" onclick="copyIsolatedPortalLink('loja')" class="py-2.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold">🏪 Copiar Link Loja</button>
+            <button type="button" onclick="copyIsolatedPortalLink('parceiro')" class="py-2.5 px-3 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 font-bold">🎁 Copiar Link Parceiro</button>
+            <button type="button" onclick="copyIsolatedPortalLink('admin')" class="py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold">🛡️ Copiar Link Master ADM</button>
           </div>
         </div>
 
@@ -997,6 +1008,7 @@
   <script>
     const STORAGE_KEY = 'clube_vp_solange_state_v7';
     const NEIGHBORHOOD_ID = 'clube-vp-solange';
+    const POINT_VALUE_BRL = 1.50;
     const SECTORS = ['Alimentação & Lanches', 'Padaria & Café', 'Beleza & Estética', 'Saúde & Bem-Estar', 'Serviços & Utilidades', 'Posto & Combustível'];
 
     const SECTOR_AUTO_PHOTOS = {
@@ -1025,35 +1037,93 @@
     }
 
     // =========================================================
-    // MATEMÁTICA OFICIAL:
-    // 1) Loja paga X% sobre o valor da compra (ex: 10% de R$ 100 = R$ 10)
-    // 2) Desse repasse da loja: 25% fica na Dllux e 75% vira pontos
-    // 3) 1 Ponto = R$ 1,50 (com fração suportada)
+    // NAVEGAÇÃO ENTRE PORTAIS E URL HASH (100% ISOLADA)
     // =========================================================
-    const POINT_VALUE_BRL = 1.50;
+    const PORTAL_PILL_LABELS = {
+      morador: '👤 Portal do Morador',
+      loja: '🏪 Portal Loja / Balcão',
+      parceiro: '🎁 Portal do Parceiro',
+      admin: '🛡️ Painel Master ADM'
+    };
 
-    function calcPurchaseBreakdown(amountBrl, storeCashbackPercent) {
-      const spend = Math.max(0, Number(amountBrl || 0));
-      const storePct = Math.max(0, Number(storeCashbackPercent ?? 10));
-      const admFeePct = Math.max(0, Math.min(100, Number(state.config?.adminFeePercent ?? 25)));
+    function setRoleView(role, updateHash = false) {
+      activeView = role;
+      isolatedPortalMode = true;
+      ['morador', 'loja', 'parceiro', 'admin'].forEach(r => {
+        const sec = document.getElementById(`view-${r}`);
+        if (sec) sec.classList.toggle('hidden', r !== role);
+      });
+
+      const pill = document.getElementById('isolated-portal-pill');
+      if (pill) {
+        pill.textContent = PORTAL_PILL_LABELS[role] || PORTAL_PILL_LABELS.morador;
+      }
+
+      if (updateHash) {
+        history.replaceState(null, '', `?portal=${role}`);
+      }
+      renderCurrentView();
+    }
+
+    function applyInitialRouteFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const portalParam = (params.get('portal') || '').toLowerCase().trim();
+      const hashRole = window.location.hash.replace('#', '').toLowerCase().trim();
+      const pathSlug = window.location.pathname.replace(/\/+$/, '').split('/').pop().toLowerCase();
+      const storeCodeParam = params.get('loja');
+
+      let resolvedRole = 'morador';
+      if (['morador', 'loja', 'parceiro', 'admin'].includes(portalParam)) {
+        resolvedRole = portalParam;
+      } else if (['morador', 'loja', 'parceiro', 'admin'].includes(hashRole)) {
+        resolvedRole = hashRole;
+      } else if (['morador', 'loja', 'parceiro', 'admin'].includes(pathSlug)) {
+        resolvedRole = pathSlug;
+      }
+
+      isolatedPortalMode = true;
+      setRoleView(resolvedRole, false);
+
+      if (storeCodeParam) {
+        const st = state.stores.find(s => String(s.code).toUpperCase() === storeCodeParam.toUpperCase());
+        if (st) {
+          const sel = document.getElementById('res-purchase-store');
+          if (sel) sel.value = st.id;
+        }
+      }
+    }
+
+    function copyIsolatedPortalLink(role) {
+      const url = `${window.location.origin}${window.location.pathname}?portal=${role}`;
+      const temp = document.createElement('textarea');
+      temp.value = url;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      temp.remove();
+      showToast(`Link exclusivo (${PORTAL_PILL_LABELS[role]}) copiado!`, 'success');
+    }
+
+    function calcPurchaseBreakdown(amountBrl, storeCashbackPercent = 10) {
+      const amount = Number(amountBrl || 0);
+      const pct = Number(storeCashbackPercent || 10);
+      const admFeePct = Number(state?.config?.adminFeePercent ?? 25);
       const residentSharePct = Math.max(0, 100 - admFeePct);
-      const ptVal = Math.max(0.01, Number(state.config?.pointValueBrl || POINT_VALUE_BRL));
+      const ptVal = Math.max(0.01, Number(state?.config?.pointValueBrl || POINT_VALUE_BRL));
 
-      const storeRepasseBrl = Number((spend * (storePct / 100)).toFixed(2));
+      const storeRepasseBrl = Number((amount * (pct / 100)).toFixed(2));
       const dlluxShareBrl = Number((storeRepasseBrl * (admFeePct / 100)).toFixed(2));
-      const residentPointsValueBrl = Number((storeRepasseBrl - dlluxShareBrl).toFixed(2));
+      const residentPointsValueBrl = Number((storeRepasseBrl * (residentSharePct / 100)).toFixed(2));
       const pointsEarned = Number((residentPointsValueBrl / ptVal).toFixed(2));
 
       return {
-        spend,
-        storePct,
-        admFeePct,
-        residentSharePct,
-        ptVal,
         storeRepasseBrl,
         dlluxShareBrl,
         residentPointsValueBrl,
-        pointsEarned
+        pointsEarned,
+        admFeePct,
+        residentSharePct,
+        ptVal
       };
     }
 
@@ -1176,7 +1246,6 @@
     } catch (e) {}
 
     let activeView = 'morador';
-    let isolatedPortalMode = false;
     let activeResidentId = null;
     let activeStoreId = null;
     let activePartnerId = null;
@@ -1184,6 +1253,122 @@
     let cloudInitialSyncCompleted = false;
     let lastSyncedStateHash = '';
     let cloudSyncInProgress = false;
+    let isolatedPortalMode = true;
+
+    function captureActiveInputDrafts() {
+      const drafts = {};
+      const activeEl = document.activeElement;
+      if (activeEl && activeEl.id && ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName)) {
+        drafts.focusedId = activeEl.id;
+        drafts.selectionStart = activeEl.selectionStart;
+        drafts.selectionEnd = activeEl.selectionEnd;
+      }
+      document.querySelectorAll('input[id], textarea[id], select[id]').forEach(el => {
+        if (el.type === 'file' || el.type === 'hidden') return;
+        if (el.value !== '') drafts[el.id] = el.value;
+      });
+      return drafts;
+    }
+
+    function restoreActiveInputDrafts(drafts) {
+      if (!drafts) return;
+      Object.keys(drafts).forEach(key => {
+        if (['focusedId', 'selectionStart', 'selectionEnd'].includes(key)) return;
+        const el = document.getElementById(key);
+        if (el && el.type !== 'file') el.value = drafts[key];
+      });
+      if (drafts.focusedId) {
+        const focused = document.getElementById(drafts.focusedId);
+        if (focused) {
+          focused.focus();
+          try {
+            if (typeof drafts.selectionStart === 'number') {
+              focused.setSelectionRange(drafts.selectionStart, drafts.selectionEnd);
+            }
+          } catch (e) {}
+        }
+      }
+    }
+
+    async function saveState(opts = {}) {
+      try {
+        applyManualPasswordOverridesToState(state);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+
+      if (!cloudInitialSyncCompleted && !opts.force) return false;
+      try {
+        updateCloudSyncBadge('syncing', '⏳ Salvando...');
+        const res = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: opts.action || 'save',
+            reset: !!opts.reset,
+            id: NEIGHBORHOOD_ID,
+            name: 'Clube Vila Princesa Isabel & Vila Solange',
+            region: 'Rede Dllux',
+            sigla: 'VP',
+            state,
+            passwordOverrides: manualPasswordOverrides
+          })
+        });
+        if (!res.ok) throw new Error('Falha HTTP ' + res.status);
+        lastSyncedStateHash = JSON.stringify(state);
+        const now = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        updateCloudSyncBadge('ok', `🟢 Ao vivo • ${now}`);
+        return true;
+      } catch (err) {
+        updateCloudSyncBadge('error', '🟡 Salvo local');
+        return false;
+      }
+    }
+
+    async function loadFromCloudIfAvailable(silent = true) {
+      if (cloudSyncInProgress) return;
+      cloudSyncInProgress = true;
+      try {
+        const res = await fetch('/api/state?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) throw new Error('API indisponível');
+        const data = await res.json();
+        const row = Array.isArray(data.rows)
+          ? (data.rows.find(r => r.id === NEIGHBORHOOD_ID) || data.rows[0])
+          : null;
+
+        if (row && row.state_json) {
+          const parsed = JSON.parse(row.state_json);
+          const merged = {
+            ...JSON.parse(JSON.stringify(defaultState)),
+            ...parsed,
+            config: { ...defaultState.config, ...(parsed.config || {}) },
+            rechargeRequests: Array.isArray(parsed.rechargeRequests) ? parsed.rechargeRequests : []
+          };
+          applyManualPasswordOverridesToState(merged);
+          const incomingHash = JSON.stringify(merged);
+          if (incomingHash !== lastSyncedStateHash) {
+            state = merged;
+            lastSyncedStateHash = incomingHash;
+            try { localStorage.setItem(STORAGE_KEY, incomingHash); } catch (e) {}
+            const drafts = captureActiveInputDrafts();
+            renderCurrentView();
+            restoreActiveInputDrafts(drafts);
+          }
+        }
+        cloudInitialSyncCompleted = true;
+        const now = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        updateCloudSyncBadge('ok', `🟢 Ao vivo • ${now}`);
+      } catch (err) {
+        cloudInitialSyncCompleted = true;
+        updateCloudSyncBadge('error', '🟡 Modo local');
+      } finally {
+        cloudSyncInProgress = false;
+      }
+    }
+
+    async function forceManualCloudRefresh() {
+      await loadFromCloudIfAvailable(false);
+      showToast('Sincronização concluída!', 'success');
+    }
 
     function updateCloudSyncBadge(status, label) {
       const badge = document.getElementById('cloud-sync-badge');
@@ -1289,191 +1474,27 @@
     }
 
     // =========================================================
-    // SINCRONIZAÇÃO COM CLOUDFLARE D1 (/api/state)
+    // NAVEGAÇÃO ENTRE PORTAIS ISOLADOS (SEM MENU DE TROCA)
     // =========================================================
-    async function saveState(opts = {}) {
-      applyManualPasswordOverridesToState(state);
-      const serialized = JSON.stringify(state);
-      try {
-        localStorage.setItem(STORAGE_KEY, serialized);
-      } catch (e) {}
-
-      if (!cloudInitialSyncCompleted && !opts.force) {
-        return false;
-      }
-
-      updateCloudSyncBadge('syncing', '⏳ Salvando...');
-      try {
-        const res = await fetch('/api/state', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: opts.action || 'sync',
-            reset: !!opts.reset,
-            id: NEIGHBORHOOD_ID,
-            name: 'Clube Vila Princesa Isabel e Vila Solange',
-            region: 'Rede Dllux • Guaianases',
-            sigla: 'VP',
-            state,
-            passwordOverrides: manualPasswordOverrides
-          })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          updateCloudSyncBadge('error', '🔴 Erro ao salvar');
-          if (!opts.silent) showToast('Aviso: ' + (data.error || 'falha ao salvar na nuvem'), 'error');
-          return false;
-        }
-        cloudInitialSyncCompleted = true;
-        lastSyncedStateHash = serialized;
-        const hhmmss = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        updateCloudSyncBadge('ok', `🟢 Ao vivo • ${hhmmss}`);
-        return true;
-      } catch (err) {
-        updateCloudSyncBadge('error', '🔴 Sem conexão');
-        if (!opts.silent) showToast('Sem conexão com o banco na nuvem. Verifique sua internet.', 'error');
-        return false;
-      }
-    }
-
-    const TRACKED_DRAFT_INPUT_IDS = [
-      'inline-res-cpf', 'inline-res-pass', 'reg-res-name', 'reg-res-cpf', 'reg-res-phone', 'reg-res-pass', 'reg-res-secret-answer',
-      'res-purchase-store', 'res-purchase-amount', 'res-sector-filter',
-      'inline-store-code', 'inline-store-pass', 'store-direct-cpf', 'store-direct-amount',
-      'inline-partner-code', 'inline-partner-pass', 'partner-voucher-code',
-      'inline-admin-pin', 'push-target-audience', 'push-message-text'
-    ];
-
-    function captureActiveInputDrafts() {
-      const drafts = { values: {}, activeId: null, selStart: null, selEnd: null };
-      const activeEl = document.activeElement;
-      if (activeEl && activeEl.id) {
-        drafts.activeId = activeEl.id;
-        try {
-          drafts.selStart = activeEl.selectionStart;
-          drafts.selEnd = activeEl.selectionEnd;
-        } catch (e) {}
-      }
-      TRACKED_DRAFT_INPUT_IDS.forEach(id => {
-        const el = document.getElementById(id);
-        if (el && typeof el.value !== 'undefined') {
-          drafts.values[id] = el.value;
-        }
-      });
-      return drafts;
-    }
-
-    function restoreActiveInputDrafts(drafts) {
-      if (!drafts || !drafts.values) return;
-      Object.entries(drafts.values).forEach(([id, val]) => {
-        const el = document.getElementById(id);
-        if (el && val !== '' && el.value !== val) {
-          el.value = val;
-        }
-      });
-      if (drafts.activeId) {
-        const target = document.getElementById(drafts.activeId);
-        if (target && typeof target.focus === 'function') {
-          target.focus();
-          try {
-            if (drafts.selStart !== null && drafts.selEnd !== null) {
-              target.setSelectionRange(drafts.selStart, drafts.selEnd);
-            }
-          } catch (e) {}
-        }
-      }
-    }
-
-    function isUserTypingOrModalOpen() {
-      const openModals = document.querySelectorAll('[id^="modal-"]:not(.hidden)');
-      if (openModals.length > 0) return true;
-      const activeEl = document.activeElement;
-      return !!(activeEl && ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName));
-    }
-
-    async function loadFromCloudIfAvailable(silent = true) {
-      if (cloudSyncInProgress) return false;
-      cloudSyncInProgress = true;
-      try {
-        const res = await fetch('/api/state?t=' + Date.now(), { cache: 'no-store' });
-        const data = await res.json();
-        if (!res.ok || !data || !data.ok) {
-          updateCloudSyncBadge('error', '🔴 ' + ((data && data.error) || 'Erro API'));
-          return false;
-        }
-        cloudInitialSyncCompleted = true;
-        const hhmmss = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        updateCloudSyncBadge('ok', `🟢 Ao vivo • ${hhmmss}`);
-
-        if (Array.isArray(data.rows) && data.rows.length > 0) {
-          const row = data.rows.find(r => r.id === NEIGHBORHOOD_ID) || data.rows[0];
-          if (row && row.state_json) {
-            const parsed = typeof row.state_json === 'string' ? JSON.parse(row.state_json) : row.state_json;
-            if (parsed && typeof parsed === 'object') {
-              const incomingHash = JSON.stringify(parsed);
-              if (incomingHash !== lastSyncedStateHash) {
-                lastSyncedStateHash = incomingHash;
-                state = {
-                  ...JSON.parse(JSON.stringify(defaultState)),
-                  ...parsed,
-                  config: { ...defaultState.config, ...(parsed.config || {}) },
-                  rechargeRequests: Array.isArray(parsed.rechargeRequests) ? parsed.rechargeRequests : []
-                };
-                applyManualPasswordOverridesToState(state);
-                try {
-                  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                } catch (e) {}
-
-                const drafts = captureActiveInputDrafts();
-                renderCurrentView();
-                restoreActiveInputDrafts(drafts);
-              }
-              return true;
-            }
-          }
-        }
-        return false;
-      } catch (e) {
-        updateCloudSyncBadge('error', '🔴 Sem conexão');
-        if (!silent) showToast('Não foi possível conectar à nuvem agora.', 'error');
-        return false;
-      } finally {
-        cloudSyncInProgress = false;
-      }
-    }
-
-    async function forceManualCloudRefresh() {
-      updateCloudSyncBadge('syncing', '⏳ Atualizando...');
-      const ok = await loadFromCloudIfAvailable(false);
-      if (ok) {
-        renderCurrentView();
-        showToast('Dados atualizados da nuvem!', 'success');
-      }
-    }
-
-    // =========================================================
-    // NAVEGAÇÃO ENTRE PORTAIS E URL HASH
-    // =========================================================
-    function setRoleView(role, updateHash = false) {
-      activeView = role;
+    function setRoleView(role, updateUrl = false) {
+      const normalized = ['morador', 'loja', 'parceiro', 'admin'].includes(role) ? role : 'morador';
+      activeView = normalized;
+      isolatedPortalMode = true;
       ['morador', 'loja', 'parceiro', 'admin'].forEach(r => {
         const sec = document.getElementById(`view-${r}`);
-        if (sec) sec.classList.toggle('hidden', r !== role);
-        const btn = document.getElementById(`nav-${r}`);
-        if (btn) {
-          btn.className = r === role
-            ? 'px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap bg-amber-500 text-slate-950'
-            : 'px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap text-slate-300 hover:bg-white/5';
-        }
+        if (sec) sec.classList.toggle('hidden', r !== normalized);
       });
 
-      const nav = document.getElementById('role-switcher-nav');
-      if (nav) {
-        nav.classList.toggle('hidden', isolatedPortalMode);
+      const pill = document.getElementById('isolated-portal-pill');
+      if (pill) {
+        pill.textContent = PORTAL_PILL_LABELS[normalized] || PORTAL_PILL_LABELS.morador;
       }
 
-      if (updateHash) {
-        history.replaceState(null, '', `#${role}`);
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('portal', normalized);
+        url.hash = '';
+        history.replaceState(null, '', url.toString());
       }
       renderCurrentView();
     }
@@ -1482,18 +1503,19 @@
       const params = new URLSearchParams(window.location.search);
       const portalParam = (params.get('portal') || '').toLowerCase();
       const hashRole = window.location.hash.replace('#', '').toLowerCase();
+      const pathLast = window.location.pathname.split('/').filter(Boolean).pop()?.toLowerCase() || '';
       const storeCodeParam = params.get('loja');
 
+      let resolvedRole = 'morador';
       if (['morador', 'loja', 'parceiro', 'admin'].includes(portalParam)) {
-        isolatedPortalMode = true;
-        setRoleView(portalParam, false);
+        resolvedRole = portalParam;
       } else if (['morador', 'loja', 'parceiro', 'admin'].includes(hashRole)) {
-        isolatedPortalMode = false;
-        setRoleView(hashRole, false);
-      } else {
-        isolatedPortalMode = false;
-        setRoleView('morador', false);
+        resolvedRole = hashRole;
+      } else if (['loja', 'parceiro', 'admin'].includes(pathLast)) {
+        resolvedRole = pathLast;
       }
+
+      setRoleView(resolvedRole, false);
 
       if (storeCodeParam) {
         const st = state.stores.find(s => String(s.code).toUpperCase() === storeCodeParam.toUpperCase());
@@ -1502,6 +1524,18 @@
           if (sel) sel.value = st.id;
         }
       }
+    }
+
+    function copyIsolatedPortalLink(role) {
+      const link = `${window.location.origin}${window.location.pathname}?portal=${encodeURIComponent(role)}`;
+      const temp = document.createElement('textarea');
+      temp.value = link;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      temp.remove();
+      const labels = { morador: 'Morador', loja: 'Loja', parceiro: 'Parceiro', admin: 'Master ADM' };
+      showToast(`Link exclusivo (${labels[role] || role}) copiado!`, 'success');
     }
 
     function renderCurrentView() {
