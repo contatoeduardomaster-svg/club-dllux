@@ -4,6 +4,56 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Clube Vila Princesa Isabel & Vila Solange — Portal de Fidelidade</title>
+  <script>
+    // DETECÇÃO SÍNCRONA IMEDIATA DO PORTAL ANTES DE RENDERIZAR O BODY
+    (function () {
+      function detectPortalRole() {
+        var href = String(window.location.href || '').toLowerCase();
+        var search = String(window.location.search || '').toLowerCase();
+        var hash = String(window.location.hash || '').toLowerCase();
+        var path = String(window.location.pathname || '').toLowerCase();
+
+        var params = new URLSearchParams(window.location.search);
+        var p = (params.get('portal') || params.get('p') || params.get('perfil') || params.get('role') || '').toLowerCase().trim();
+
+        if (p === 'loja' || p === 'store') return 'loja';
+        if (p === 'parceiro' || p === 'partner') return 'parceiro';
+        if (p === 'admin' || p === 'adm') return 'admin';
+        if (p === 'morador' || p === 'cliente') return 'morador';
+
+        if (hash.indexOf('loja') !== -1 || hash.indexOf('store') !== -1) return 'loja';
+        if (hash.indexOf('parceiro') !== -1 || hash.indexOf('partner') !== -1) return 'parceiro';
+        if (hash.indexOf('admin') !== -1 || hash.indexOf('adm') !== -1) return 'admin';
+        if (hash.indexOf('morador') !== -1) return 'morador';
+
+        if (params.has('loja') && !params.get('loja')) return 'loja';
+        if (params.has('parceiro')) return 'parceiro';
+        if (params.has('admin') || params.has('adm')) return 'admin';
+
+        if (/\/loja(\/|$|\.)/.test(path)) return 'loja';
+        if (/\/parceiro(\/|$|\.)/.test(path)) return 'parceiro';
+        if (/\/(admin|adm)(\/|$|\.)/.test(path)) return 'admin';
+
+        if (href.indexOf('portal=loja') !== -1 || href.indexOf('?loja') !== -1 || href.indexOf('&loja') !== -1) return 'loja';
+        if (href.indexOf('portal=parceiro') !== -1 || href.indexOf('?parceiro') !== -1) return 'parceiro';
+        if (href.indexOf('portal=admin') !== -1 || href.indexOf('portal=adm') !== -1 || href.indexOf('?admin') !== -1 || href.indexOf('?adm') !== -1) return 'admin';
+
+        try {
+          var locked = sessionStorage.getItem('vp_locked_portal_role');
+          if (locked && ['morador', 'loja', 'parceiro', 'admin'].indexOf(locked) !== -1) {
+            return locked;
+          }
+        } catch (e) {}
+
+        return 'morador';
+      }
+
+      var role = detectPortalRole();
+      try { sessionStorage.setItem('vp_locked_portal_role', role); } catch (e) {}
+      window.__INITIAL_PORTAL_ROLE__ = role;
+      document.documentElement.setAttribute('data-portal', role);
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -24,6 +74,12 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     .animate-fade { animation: fadeIn 0.25s ease-out; }
+    html[data-portal="loja"] #view-morador,
+    html[data-portal="parceiro"] #view-morador,
+    html[data-portal="admin"] #view-morador { display: none !important; }
+    html[data-portal="loja"] #view-loja { display: block !important; }
+    html[data-portal="parceiro"] #view-parceiro { display: block !important; }
+    html[data-portal="admin"] #view-admin { display: block !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-amber-500/30">
@@ -1419,6 +1475,10 @@
       const normalized = ['morador', 'loja', 'parceiro', 'admin'].includes(role) ? role : 'morador';
       activeView = normalized;
       isolatedPortalMode = true;
+      window.__INITIAL_PORTAL_ROLE__ = normalized;
+      document.documentElement.setAttribute('data-portal', normalized);
+      try { sessionStorage.setItem('vp_locked_portal_role', normalized); } catch (e) {}
+
       ['morador', 'loja', 'parceiro', 'admin'].forEach(r => {
         const sec = document.getElementById(`view-${r}`);
         if (sec) sec.classList.toggle('hidden', r !== normalized);
@@ -1441,12 +1501,12 @@
     function applyInitialRouteFromUrl() {
       const fullHref = String(window.location.href || '').toLowerCase();
       const params = new URLSearchParams(window.location.search);
-      const portalParam = (params.get('portal') || params.get('p') || '').toLowerCase().trim();
+      const portalParam = (params.get('portal') || params.get('p') || params.get('perfil') || '').toLowerCase().trim();
       const hashRole = window.location.hash.replace(/^#\/?/, '').toLowerCase().trim();
       const pathSegments = window.location.pathname.split('/').filter(Boolean).map(s => s.toLowerCase());
       const storeCodeParam = params.get('loja');
 
-      let resolvedRole = 'morador';
+      let resolvedRole = window.__INITIAL_PORTAL_ROLE__ || 'morador';
       if (['morador', 'loja', 'parceiro', 'admin'].includes(portalParam)) {
         resolvedRole = portalParam;
       } else if (portalParam === 'adm') {
@@ -1487,7 +1547,7 @@
     }
 
     function copyIsolatedPortalLink(role) {
-      const link = `${window.location.origin}${window.location.pathname}?portal=${encodeURIComponent(role)}`;
+      const link = `${window.location.origin}/?portal=${encodeURIComponent(role)}#${encodeURIComponent(role)}`;
       const temp = document.createElement('textarea');
       temp.value = link;
       document.body.appendChild(temp);
@@ -2262,7 +2322,7 @@
     }
 
     function buildWhatsappCredentialMessage({ roleLabel, entityName, code, password, portalSlug, extraLine }) {
-      const portalUrl = `${window.location.origin}${window.location.pathname}?portal=${portalSlug}`;
+      const portalUrl = `${window.location.origin}/?portal=${portalSlug}#${portalSlug}`;
       return [
         `Olá, *${entityName}*! Seja bem-vindo(a) ao *Clube Vila Princesa Isabel & Vila Solange — Dllux*! 🎉`,
         ``,
