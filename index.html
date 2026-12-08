@@ -38,7 +38,10 @@
         <div class="w-10 h-10 rounded-2xl gold-gradient flex items-center justify-center text-slate-950 font-black text-base shadow-lg">VP</div>
         <div>
           <h1 class="text-sm sm:text-base font-extrabold text-white leading-tight">Clube Vila Princesa Isabel & Vila Solange</h1>
-          <p class="text-[11px] text-slate-400">Rede de Fidelidade Local • Tecnologia Dllux</p>
+          <div class="flex items-center gap-2 mt-0.5">
+            <p class="text-[11px] text-slate-400">Rede de Fidelidade Local • Dllux</p>
+            <span id="cloud-sync-badge" onclick="forceManualCloudRefresh()" title="Toque para sincronizar agora" class="cursor-pointer px-2 py-0.5 rounded-full bg-slate-800 text-[10px] font-bold text-slate-300 border border-white/10">⏳ Sincronizando...</span>
+          </div>
         </div>
       </div>
 
@@ -1054,7 +1057,28 @@
     let cloudInitialSyncCompleted = false;
     let lastSyncedStateHash = '';
     let isCloudSyncInFlight = false;
+    let isCloudWriteInFlight = false;
     let manualPasswordOverrides = { residents: {}, stores: {}, partners: {} };
+
+    function updateCloudSyncBadge(status, label) {
+      const badge = document.getElementById('cloud-sync-badge');
+      if (!badge) return;
+      if (status === 'ok') {
+        badge.className = 'cursor-pointer px-2 py-0.5 rounded-full bg-emerald-500/20 text-[10px] font-bold text-emerald-300 border border-emerald-500/30';
+        badge.textContent = label || ('🟢 Ao vivo • ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+      } else if (status === 'error') {
+        badge.className = 'cursor-pointer px-2 py-0.5 rounded-full bg-rose-500/20 text-[10px] font-bold text-rose-300 border border-rose-500/30';
+        badge.textContent = label || '🔴 Offline (Local)';
+      } else {
+        badge.className = 'cursor-pointer px-2 py-0.5 rounded-full bg-amber-500/20 text-[10px] font-bold text-amber-300 border border-amber-500/30';
+        badge.textContent = label || '⏳ Sincronizando...';
+      }
+    }
+
+    async function forceManualCloudRefresh() {
+      updateCloudSyncBadge('syncing', '🔄 Atualizando...');
+      await loadFromCloudIfAvailable(false, true);
+    }
 
     function loadPasswordOverridesFromStorage() {
       try {
@@ -1187,50 +1211,24 @@
       } catch (e) {}
       return await syncToCloudIfAvailable(opts);
     }
-
-    function isUserTypingOrModalOpen() {
-      const active = document.activeElement;
-      const isActivelyTyping = active && (
-        active.tagName === 'TEXTAREA' ||
-        (active.tagName === 'INPUT' && !['button', 'submit', 'checkbox', 'radio'].includes(active.type))
-      );
-      const anyModalOpen = Array.from(document.querySelectorAll('[id^="modal-"]')).some(
-        m => !m.classList.contains('hidden')
-      );
-      return isActivelyTyping || anyModalOpen;
-    }
-
-    function captureActiveInputDrafts() {
-      const ids = ['res-purchase-store', 'res-purchase-amount', 'store-direct-cpf', 'store-direct-amount', 'partner-voucher-input'];
-      const drafts = {};
-      ids.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) drafts[id] = el.value;
-      });
-      return drafts;
-    }
-
-    function restoreActiveInputDrafts(drafts) {
-      if (!drafts) return;
-      Object.keys(drafts).forEach(id => {
-        const el = document.getElementById(id);
-        if (el && drafts[id] !== undefined && drafts[id] !== '') {
-          el.value = drafts[id];
-        }
-      });
-    }
-
-    async function loadFromCloudIfAvailable(silent = false) {
-      if (isCloudSyncInFlight) return;
+// ... existing code ... -->
+    async function loadFromCloudIfAvailable(silent = false, forceRender = false) {
+      if (isCloudSyncInFlight || isCloudWriteInFlight) return;
       isCloudSyncInFlight = true;
       try {
         const resp = await fetch('/api/state?t=' + Date.now(), { cache: 'no-store' });
         if (!resp.ok) {
           cloudInitialSyncCompleted = true;
+          updateCloudSyncBadge('error', '🔴 Erro API (' + resp.status + ')');
           return;
         }
         const data = await resp.json();
-        if (data && data.ok && Array.isArray(data.rows)) {
+        if (!data || !data.ok) {
+          updateCloudSyncBadge('error', '🔴 Sem banco D1');
+          return;
+        }
+        updateCloudSyncBadge('ok');
+        if (Array.isArray(data.rows)) {
           const row = data.rows.find(r => r.id === NEIGHBORHOOD_ID) || data.rows[0];
           if (row && row.state_json) {
             const remote = JSON.parse(row.state_json);
@@ -1239,13 +1237,13 @@
             applyManualPasswordOverrides();
             const newHash = JSON.stringify(state);
 
-            if (newHash !== lastSyncedStateHash) {
+            if (forceRender || newHash !== lastSyncedStateHash) {
               lastSyncedStateHash = newHash;
               localStorage.setItem(STORAGE_KEY, newHash);
               const anyModalOpen = Array.from(document.querySelectorAll('[id^="modal-"]')).some(
                 m => !m.classList.contains('hidden')
               );
-              if (!silent || !anyModalOpen) {
+              if (!silent || forceRender || !anyModalOpen) {
                 const drafts = captureActiveInputDrafts();
                 renderCurrentView();
                 restoreActiveInputDrafts(drafts);
@@ -1254,6 +1252,7 @@
           }
         }
       } catch (e) {
+        updateCloudSyncBadge('error', '🔴 Sem conexão');
       } finally {
         isCloudSyncInFlight = false;
         cloudInitialSyncCompleted = true;
@@ -1262,10 +1261,13 @@
 
     async function syncToCloudIfAvailable(opts = {}) {
       if (!cloudInitialSyncCompleted && !opts.force) return false;
+      isCloudWriteInFlight = true;
+      updateCloudSyncBadge('syncing', '⬆️ Salvando...');
       applyManualPasswordOverrides();
       try {
-        const resp = await fetch('/api/state', {
+        const resp = await fetch('/api/state?t=' + Date.now(), {
           method: 'POST',
+          cache: 'no-store',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             action: opts.reset ? 'reset' : 'save',
@@ -1279,9 +1281,19 @@
           })
         });
         const json = await resp.json().catch(() => null);
-        return !!(resp.ok && json && json.ok);
+        const ok = !!(resp.ok && json && json.ok);
+        if (ok) {
+          lastSyncedStateHash = JSON.stringify(state);
+          updateCloudSyncBadge('ok');
+        } else {
+          updateCloudSyncBadge('error', '🔴 Falha ao salvar');
+        }
+        return ok;
       } catch (e) {
+        updateCloudSyncBadge('error', '🔴 Sem conexão');
         return false;
+      } finally {
+        isCloudWriteInFlight = false;
       }
     }
 
