@@ -119,9 +119,12 @@ function mergeSecretsIntoState(incomingState, existingState, passwordOverrides) 
       const explicitPass = r.password || r.pin;
       const overridePass = overrides.residents && overrides.residents[r.id];
       const resolvedPass = overridePass || explicitPass || (oldRes && (oldRes.password || oldRes.pin)) || def.pin || '1234';
+      const resolvedCpf = (r.cpf && !String(r.cpf).includes('*'))
+        ? r.cpf
+        : ((oldRes && oldRes.cpf && !String(oldRes.cpf).includes('*')) ? oldRes.cpf : (r.cpf || ''));
       return {
         ...r,
-        cpf: r.cpf || (oldRes && oldRes.cpf) || '',
+        cpf: resolvedCpf,
         phone: r.phone || (oldRes && oldRes.phone) || '',
         password: String(resolvedPass),
         pin: String(resolvedPass),
@@ -293,7 +296,7 @@ export async function onRequestPost({ request, env }) {
         const resident = (fullState.residents || []).find(r => {
           const rCpf = cleanDigits(r.cpf);
           const def = DEFAULT_SECRETS.residents[rCpf] || {};
-          const rPass = String(r.password || r.pin || def.pin || '1234');
+          const rPass = String(r.password || r.pin || def.pin || '1234').trim();
           return rCpf === cpfDigits && rPass === pass;
         });
         if (!resident) {
