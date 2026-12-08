@@ -1052,6 +1052,8 @@
     let activePartnerId = null;
     let adminAuthenticated = false;
     let cloudInitialSyncCompleted = false;
+    let lastSyncedStateHash = '';
+    let isCloudSyncInFlight = false;
     let manualPasswordOverrides = { residents: {}, stores: {}, partners: {} };
 
     function loadPasswordOverridesFromStorage() {
@@ -1178,15 +1180,28 @@
 
     async function saveState(opts = {}) {
       applyManualPasswordOverrides();
+      const serialized = JSON.stringify(state);
+      lastSyncedStateHash = serialized;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        localStorage.setItem(STORAGE_KEY, serialized);
       } catch (e) {}
       return await syncToCloudIfAvailable(opts);
     }
 
-    async function loadFromCloudIfAvailable() {
+    function isUserTypingOrModalOpen() {
+      const active = document.activeElement;
+      const isInputFocused = active && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName);
+      const anyModalOpen = Array.from(document.querySelectorAll('[id^="modal-"]')).some(
+        m => !m.classList.contains('hidden')
+      );
+      return isInputFocused || anyModalOpen;
+    }
+
+    async function loadFromCloudIfAvailable(silent = false) {
+      if (isCloudSyncInFlight) return;
+      isCloudSyncInFlight = true;
       try {
-        const resp = await fetch('/api/state', { cache: 'no-store' });
+        const resp = await fetch('/api/state?t=' + Date.now(), { cache: 'no-store' });
         if (!resp.ok) {
           cloudInitialSyncCompleted = true;
           return;
@@ -1196,14 +1211,27 @@
           const row = data.rows.find(r => r.id === NEIGHBORHOOD_ID) || data.rows[0];
           if (row && row.state_json) {
             const remote = JSON.parse(row.state_json);
-            state = { ...JSON.parse(JSON.stringify(defaultState)), ...remote };
+            const nextState = { ...JSON.parse(JSON.stringify(defaultState)), ...remote };
+            const prevState = state;
+            state = nextState;
             applyManualPasswordOverrides();
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            renderCurrentView();
+            const newHash = JSON.stringify(state);
+
+            if (newHash !== lastSyncedStateHash) {
+              lastSyncedStateHash = newHash;
+              localStorage.setItem(STORAGE_KEY, newHash);
+              if (!silent || !isUserTypingOrModalOpen()) {
+                renderCurrentView();
+              } else {
+                state = prevState;
+                lastSyncedStateHash = JSON.stringify(prevState);
+              }
+            }
           }
         }
       } catch (e) {
       } finally {
+        isCloudSyncInFlight = false;
         cloudInitialSyncCompleted = true;
       }
     }
@@ -2767,10 +2795,30 @@
     }
 
     window.addEventListener('hashchange', checkUrlHash);
+    window.addEventListener('storage', (event) => {
+      if (event.key === STORAGE_KEY && event.newValue && event.newValue !== lastSyncedStateHash) {
+        try {
+          state = { ...JSON.parse(JSON.stringify(defaultState)), ...JSON.parse(event.newValue) };
+          applyManualPasswordOverrides();
+          lastSyncedStateHash = event.newValue;
+          if (!isUserTypingOrModalOpen()) renderCurrentView();
+        } catch (e) {}
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        loadFromCloudIfAvailable(true);
+      }
+    });
     window.addEventListener('DOMContentLoaded', () => {
       populateSectorSelects();
       checkUrlHash();
-      loadFromCloudIfAvailable();
+      loadFromCloudIfAvailable(false);
+      setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          loadFromCloudIfAvailable(true);
+        }
+      }, 3000);
     });
   </script>
 </body>
