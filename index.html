@@ -1211,7 +1211,49 @@
       } catch (e) {}
       return await syncToCloudIfAvailable(opts);
     }
-// ... existing code ... -->
+
+    function captureActiveInputDrafts() {
+      const drafts = {};
+      document.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => {
+        if (el.type === 'file' || el.type === 'hidden') return;
+        if (el.id === 'res-sector-filter') return;
+        if (document.activeElement === el || (el.value && String(el.value).trim() !== '')) {
+          drafts[el.id] = {
+            value: el.value,
+            focused: document.activeElement === el
+          };
+        }
+      });
+      return drafts;
+    }
+
+    function restoreActiveInputDrafts(drafts) {
+      if (!drafts || typeof drafts !== 'object') return;
+      Object.keys(drafts).forEach(id => {
+        const el = document.getElementById(id);
+        const item = drafts[id];
+        if (!el || !item) return;
+        if (el.tagName === 'SELECT') {
+          const hasOption = Array.from(el.options).some(o => o.value === item.value);
+          if (hasOption) el.value = item.value;
+        } else {
+          el.value = item.value;
+        }
+        if (item.focused) {
+          try { el.focus(); } catch (e) {}
+        }
+      });
+    }
+
+    function isUserTypingOrModalOpen() {
+      const anyModalOpen = Array.from(document.querySelectorAll('[id^="modal-"]')).some(
+        m => !m.classList.contains('hidden')
+      );
+      if (anyModalOpen) return true;
+      const active = document.activeElement;
+      return !!(active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA'));
+    }
+
     async function loadFromCloudIfAvailable(silent = false, forceRender = false) {
       if (isCloudSyncInFlight || isCloudWriteInFlight) return;
       isCloudSyncInFlight = true;
