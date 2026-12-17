@@ -445,6 +445,90 @@ export async function onRequestPost({ request, env }) {
       return new Response(JSON.stringify({ ok: false, error: 'Perfil de autenticação inválido.' }), { status: 400, headers });
     }
 
+    // 1.5. AUTO-CADASTRO AUTOMÁTICO (PORCENTAGENS E LIMITES TRAVADOS PELO SERVIDOR)
+    if (action === 'auto-register-store') {
+      const fullState = existingState || { stores: [], partners: [], residents: [], rewards: [], vouchers: [], purchaseRequests: [], rechargeRequests: [], pushMessages: [] };
+      if (!Array.isArray(fullState.stores)) fullState.stores = [];
+
+      const storeName = String(body.name || '').trim();
+      const password = String(body.password || '').trim();
+      if (!storeName || password.length < 4) {
+        return new Response(JSON.stringify({ ok: false, error: 'Informe o nome da loja e uma senha com pelo menos 4 caracteres.' }), { status: 400, headers });
+      }
+
+      let counter = fullState.stores.length + 1;
+      let code = `LOJA-VP${String(counter).padStart(2, '0')}`;
+      while (fullState.stores.some(s => String(s.code || '').toUpperCase() === code)) {
+        counter += 1;
+        code = `LOJA-VP${String(counter).padStart(2, '0')}`;
+      }
+
+      const newStore = {
+        id: 'st-' + Date.now(),
+        code,
+        password,
+        pin: password,
+        name: storeName,
+        cnpj: String(body.cnpj || '').trim(),
+        whatsapp: String(body.whatsapp || '').trim(),
+        sector: String(body.sector || 'Serviços & Utilidades'),
+        photo: '',
+        cashbackPercent: 10,     // TRAVADO PELO SERVIDOR (somente ADM altera)
+        prepaidBalanceBrl: 50.0, // Limite inicial de teste de confiança
+        active: true
+      };
+
+      fullState.stores.push(newStore);
+      await env.DB.prepare(
+        `UPDATE neighborhoods SET state_json = ?1, updated_at = datetime('now') WHERE id = ?2`
+      ).bind(JSON.stringify(fullState), neighborhoodId).run();
+
+      const token = await createSessionToken({ role: 'loja', id: newStore.id, code: newStore.code }, env);
+      return new Response(JSON.stringify({ ok: true, token, store: newStore }), { headers });
+    }
+
+    if (action === 'auto-register-partner') {
+      const fullState = existingState || { stores: [], partners: [], residents: [], rewards: [], vouchers: [], purchaseRequests: [], rechargeRequests: [], pushMessages: [] };
+      if (!Array.isArray(fullState.partners)) fullState.partners = [];
+
+      const partnerName = String(body.name || '').trim();
+      const password = String(body.password || '').trim();
+      if (!partnerName || password.length < 4) {
+        return new Response(JSON.stringify({ ok: false, error: 'Informe o nome do estabelecimento e uma senha com pelo menos 4 caracteres.' }), { status: 400, headers });
+      }
+
+      let counter = fullState.partners.length + 1;
+      let code = `PARC-${String(counter).padStart(2, '0')}`;
+      while (fullState.partners.some(p => String(p.code || '').toUpperCase() === code)) {
+        counter += 1;
+        code = `PARC-${String(counter).padStart(2, '0')}`;
+      }
+
+      const newPartner = {
+        id: 'pt-' + Date.now(),
+        code,
+        password,
+        pin: password,
+        name: partnerName,
+        address: String(body.address || '').trim(),
+        cnpj: String(body.cnpj || '').trim(),
+        whatsapp: String(body.whatsapp || '').trim(),
+        sector: String(body.sector || 'Alimentação & Lanches'),
+        pixKey: String(body.pixKey || '').trim(),
+        discountPercent: 20, // TRAVADO PELO SERVIDOR (somente ADM altera)
+        receivableBrl: 0,
+        active: true
+      };
+
+      fullState.partners.push(newPartner);
+      await env.DB.prepare(
+        `UPDATE neighborhoods SET state_json = ?1, updated_at = datetime('now') WHERE id = ?2`
+      ).bind(JSON.stringify(fullState), neighborhoodId).run();
+
+      const token = await createSessionToken({ role: 'parceiro', id: newPartner.id, code: newPartner.code }, env);
+      return new Response(JSON.stringify({ ok: true, token, partner: newPartner }), { headers });
+    }
+
     // 2. PERSISTÊNCIA SEGURA DO ESTADO (EXIGE TOKEN DE SESSÃO)
     const isResetRequest = action === 'reset' || !!body.reset;
     if (!id || !state) {
