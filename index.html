@@ -9,7 +9,6 @@
     (function () {
       function detectPortalRole() {
         var href = String(window.location.href || '').toLowerCase();
-        var search = String(window.location.search || '').toLowerCase();
         var hash = String(window.location.hash || '').toLowerCase();
         var path = String(window.location.pathname || '').toLowerCase();
 
@@ -102,8 +101,13 @@
       </div>
 
       <!-- INDICADOR DO PORTAL ISOLADO ATUAL (SEM TROCA DE PERFIS) -->
-      <div id="isolated-portal-pill" class="px-3 py-1.5 rounded-2xl bg-slate-950/90 border border-white/10 text-xs font-extrabold text-amber-300">
-        👤 Portal do Morador
+      <div class="flex items-center gap-2">
+        <button id="btn-enable-push" type="button" onclick="requestNativePushPermission()" class="px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-[11px] font-extrabold text-sky-200 transition">
+          🔔 Ativar Notificações
+        </button>
+        <div id="isolated-portal-pill" class="px-3 py-1.5 rounded-2xl bg-slate-950/90 border border-white/10 text-xs font-extrabold text-amber-300">
+          👤 Portal do Morador
+        </div>
       </div>
     </div>
   </header>
@@ -118,11 +122,22 @@
     <!-- PORTAL 1: MORADOR                                         -->
     <!-- ========================================================= -->
     <section id="view-morador" class="space-y-6 animate-fade">
+
+      <!-- AVISO DE LOJA DETECTADA PELO QR CODE DO BALCÃO -->
+      <div id="res-scanned-store-banner" class="hidden max-w-xl mx-auto p-4 rounded-3xl bg-emerald-500/15 border border-emerald-500/40 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black uppercase">✅ QR Code do Balcão Identificado</span>
+          <p id="res-scanned-store-name" class="text-sm font-black text-white mt-1">Loja Parceira</p>
+          <p class="text-[11px] text-emerald-200">Entre na sua carteira abaixo para lançar o valor da compra.</p>
+        </div>
+        <button type="button" onclick="clearLockedStoreQr()" class="px-3 py-1.5 rounded-xl bg-slate-900/90 text-xs font-bold text-slate-300 hover:text-white">Trocar Loja</button>
+      </div>
+
       <div id="resident-auth-screen" class="max-w-md mx-auto glass-card rounded-3xl p-6 space-y-5">
         <div class="text-center space-y-1">
           <span class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-[11px] font-bold">Portal do Morador</span>
           <h2 class="text-xl font-black text-white pt-1">Entrar na Carteira de Pontos</h2>
-          <p class="text-xs text-slate-400">Acesse com seu CPF e senha ou faça seu cadastro gratuito</p>
+          <p class="text-xs text-slate-400">Compre no comércio do bairro, acumule pontos e troque por prêmios incríveis!</p>
         </div>
 
         <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-950 border border-white/10">
@@ -134,12 +149,12 @@
         <form id="form-res-login" onsubmit="loginResidentInline(event)" class="space-y-3 text-xs">
           <div>
             <label class="block font-bold text-slate-300 mb-1">CPF do Morador</label>
-            <input type="text" id="inline-res-cpf" required oninput="formatCpfInput(this)" placeholder="000.000.000-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+            <input type="text" id="inline-res-cpf" required value="321.654.987-00" oninput="formatCpfInput(this)" placeholder="000.000.000-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
           </div>
           <div>
             <label class="block font-bold text-slate-300 mb-1">Senha</label>
             <div class="relative">
-              <input type="password" id="inline-res-pass" required placeholder="Digite sua senha" class="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+              <input type="password" id="inline-res-pass" required value="1234" placeholder="Digite sua senha" class="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
               <button type="button" onclick="togglePasswordVisibility('inline-res-pass', this)" aria-label="Mostrar ou ocultar senha" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 rounded-lg text-slate-400 hover:text-white text-xs font-bold">👁️</button>
             </div>
           </div>
@@ -191,36 +206,45 @@
           <div>
             <p class="text-xs text-slate-400">Olá, <strong id="res-greeting-name" class="text-white">Morador</strong></p>
             <p class="text-[11px] text-slate-500" id="res-greeting-cpf">CPF: 000.000.000-00</p>
-            <div class="mt-2 flex items-baseline gap-2">
+            <div class="mt-2 flex flex-wrap items-baseline gap-2">
               <span id="res-points-balance" class="text-3xl font-black text-amber-400">0,00 pts</span>
-              <span class="text-xs text-slate-400">disponíveis (1 pt = R$ 1,50)</span>
+              <span id="res-points-rule-label" class="text-xs text-slate-400">(1 pt = R$ 10,00 gastos • R$ 0,85 em prêmios/pt)</span>
             </div>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="openModal('modal-resident-qr')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white">🪪 Meu Cartão QR</button>
-            <button onclick="logoutResidentPortal()" class="px-3.5 py-2.5 rounded-xl bg-rose-500/15 text-rose-300 text-xs font-bold">Sair</button>
+            <button type="button" onclick="openQrScannerModal()" class="px-4 py-2.5 rounded-xl emerald-gradient text-white text-xs font-black shadow">📷 Ler QR Code da Loja</button>
+            <button type="button" onclick="openModal('modal-resident-qr')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white">🪪 Meu Cartão QR</button>
+            <button type="button" onclick="logoutResidentPortal()" class="px-3.5 py-2.5 rounded-xl bg-rose-500/15 text-rose-300 text-xs font-bold">Sair</button>
           </div>
         </div>
 
         <!-- REGISTRO DE COMPRA NA LOJA -->
         <div class="glass-card rounded-3xl p-5 space-y-4">
-          <div>
-            <h3 class="text-base font-extrabold text-white">🛍️ Registrar Compra em Loja Parceira</h3>
-            <p class="text-xs text-slate-400">Informe a loja e o valor gasto para solicitar seus pontos (75% do repasse da loja vira pontos a R$ 1,50/pt)</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-extrabold text-white">🛍️ Registrar Compra em Loja Parceira</h3>
+              <p class="text-xs text-slate-400">Leia o QR Code do balcão ou escolha a loja e informe o valor gasto</p>
+            </div>
+            <button type="button" onclick="openQrScannerModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-extrabold">
+              📷 Escanear QR Code
+            </button>
           </div>
           <form onsubmit="submitResidentPurchase(event)" class="grid sm:grid-cols-3 gap-3 text-xs">
             <div>
               <label class="block font-bold text-slate-300 mb-1">Loja da Compra</label>
-              <select id="res-purchase-store" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm"></select>
+              <select id="res-purchase-store" onchange="updateResidentPurchasePreview()" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm"></select>
             </div>
             <div>
               <label class="block font-bold text-slate-300 mb-1">Valor da Compra (R$)</label>
-              <input type="number" id="res-purchase-amount" required step="0.01" min="1" placeholder="Ex: 100,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+              <input type="number" id="res-purchase-amount" oninput="updateResidentPurchasePreview()" required step="0.01" min="1" placeholder="Ex: 50,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
             </div>
             <div class="flex items-end">
               <button type="submit" class="w-full py-2.5 rounded-xl gold-gradient text-slate-950 font-black text-sm">Solicitar Pontos</button>
             </div>
           </form>
+          <div id="res-purchase-preview-box" class="px-3.5 py-2.5 rounded-2xl bg-slate-950/80 border border-amber-500/20 text-xs text-amber-200">
+            Digite o valor da compra para ver quantos pontos você vai acumular.
+          </div>
         </div>
 
         <!-- VITRINE DE PRÊMIOS -->
@@ -260,12 +284,12 @@
         <form onsubmit="loginStoreInline(event)" class="space-y-3 text-xs">
           <div>
             <label class="block font-bold text-slate-300 mb-1">Código da Loja</label>
-            <input type="text" id="inline-store-code" required placeholder="Ex: LOJA-VP01" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm uppercase" />
+            <input type="text" id="inline-store-code" required value="LOJA-VP01" placeholder="Ex: LOJA-VP01" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm uppercase" />
           </div>
           <div>
             <label class="block font-bold text-slate-300 mb-1">Senha da Loja</label>
             <div class="relative">
-              <input type="password" id="inline-store-pass" required placeholder="Digite a senha" class="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+              <input type="password" id="inline-store-pass" required value="1234" placeholder="Digite a senha" class="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
               <button type="button" onclick="togglePasswordVisibility('inline-store-pass', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-slate-400 hover:text-white text-xs font-bold">👁️</button>
             </div>
           </div>
@@ -280,12 +304,12 @@
             <div>
               <span id="store-badge-code" class="px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">LOJA</span>
               <h2 id="store-title-name" class="text-lg font-black text-white mt-1">Nome da Loja</h2>
-              <p class="text-xs text-slate-400">Ramo: <strong id="store-sector-label" class="text-white">-</strong> • Acordo da Loja: <strong id="store-cashback-pct" class="text-emerald-300">10%</strong> (75% p/ pontos a R$ 1,50)</p>
+              <p class="text-xs text-slate-400">Ramo: <strong id="store-sector-label" class="text-white">-</strong> • <span class="text-emerald-300 font-semibold">Estabelecimento Conveniado</span></p>
               <p id="store-cnpj-whatsapp-label" class="text-[11px] text-slate-400 mt-0.5"></p>
             </div>
           </div>
           <div class="text-right">
-            <p class="text-[11px] text-slate-400">Saldo Pré-Pago para Pontuar</p>
+            <p class="text-[11px] text-slate-400">Saldo Disponível para Pontuar</p>
             <p id="store-prepaid-balance" class="text-2xl font-black text-emerald-400">R$ 0,00</p>
             <div class="mt-2 flex flex-wrap gap-2 justify-end">
               <button onclick="openStoreRechargeModal()" class="px-3 py-1.5 rounded-xl gold-gradient text-slate-950 text-xs font-black shadow">💰 Recarregar Saldo (Pix)</button>
@@ -305,7 +329,7 @@
               </div>
               <div>
                 <label class="block font-bold text-slate-300 mb-1">Valor da Compra (R$)</label>
-                <input type="number" id="store-direct-amount" required step="0.01" min="1" placeholder="Ex: 100,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+                <input type="number" id="store-direct-amount" required step="0.01" min="1" placeholder="Ex: 60,00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
               </div>
               <button type="submit" class="w-full py-2.5 rounded-xl emerald-gradient text-white font-black text-sm">Liberar Pontos Agora</button>
             </form>
@@ -382,132 +406,15 @@
           <h3 class="text-sm font-extrabold text-white">📋 Vouchers deste Parceiro</h3>
           <div id="partner-vouchers-list" class="space-y-2 text-xs"></div>
         </div>
-      </div>
-    </section>
 
-    <!-- ========================================================= -->
-    <!-- PORTAL 4: MASTER ADM                                      -->
-    <!-- ========================================================= -->
-    <section id="view-admin" class="hidden space-y-6 animate-fade">
-      <div id="admin-auth-screen" class="max-w-md mx-auto glass-card rounded-3xl p-6 space-y-5">
-        <div class="text-center space-y-1">
-          <span class="px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 text-[11px] font-bold">Acesso Restrito</span>
-          <h2 class="text-xl font-black text-white pt-1">Painel Master ADM</h2>
-          <p class="text-xs text-slate-400">Informe o PIN administrativo para gerenciar o clube</p>
-        </div>
-
-        <form onsubmit="loginAdminInline(event)" class="space-y-3 text-xs">
-          <div>
-            <label class="block font-bold text-slate-300 mb-1">PIN Master ADM</label>
-            <div class="relative">
-              <input type="password" id="inline-admin-pin" required placeholder="••••" class="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-slate-950 border border-white/10 text-white text-sm text-center tracking-widest font-bold" />
-              <button type="button" onclick="togglePasswordVisibility('inline-admin-pin', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-slate-400 hover:text-white text-xs font-bold">👁️</button>
-            </div>
-          </div>
-          <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm">Desbloquear Painel ADM</button>
-        </form>
-      </div>
-
-      <!-- DASHBOARD MASTER ADM -->
-      <div id="admin-dashboard-screen" class="hidden space-y-6">
-        <div class="glass-card rounded-3xl p-4 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-base font-black text-white">🛡️ Controle Geral do Clube</h2>
-            <p class="text-[11px] text-slate-400">Acordo da Loja (%) &rarr; 25% Dllux / 75% Pontos do Morador (1 pt = R$ 1,50, com fração)</p>
-          </div>
-          <div class="flex flex-wrap gap-2 text-xs">
-            <button onclick="openNewStoreModal()" class="px-3 py-2 rounded-xl bg-emerald-500/20 text-emerald-300 font-bold">+ Nova Loja</button>
-            <button onclick="openNewPartnerModal()" class="px-3 py-2 rounded-xl bg-purple-500/20 text-purple-300 font-bold">+ Novo Parceiro</button>
-            <button onclick="openNewRewardModal()" class="px-3 py-2 rounded-xl bg-amber-500/20 text-amber-300 font-bold">+ Novo Prêmio</button>
-            <button onclick="openModal('modal-admin-config')" class="px-3 py-2 rounded-xl bg-white/10 text-white font-bold">⚙️ Config & Backup</button>
-            <button onclick="executeResetRegistrations()" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold">🗑️ Zerar Cadastros</button>
-            <button onclick="logoutAdminPortal()" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold">Sair</button>
-          </div>
-        </div>
-
-        <!-- RESUMO FINANCEIRO -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="glass-card rounded-2xl p-4">
-            <p class="text-[11px] text-slate-400">Fundo de Lastro (75%)</p>
-            <p id="adm-pool-brl" class="text-xl font-black text-emerald-400 mt-1">R$ 0,00</p>
-          </div>
-          <div class="glass-card rounded-2xl p-4">
-            <p class="text-[11px] text-slate-400">Receita Adm Dllux (25%)</p>
-            <p id="adm-revenue-brl" class="text-xl font-black text-amber-400 mt-1">R$ 0,00</p>
-          </div>
-          <div class="glass-card rounded-2xl p-4">
-            <p class="text-[11px] text-slate-400">Moradores Cadastrados</p>
-            <p id="adm-residents-count" class="text-xl font-black text-white mt-1">0</p>
-          </div>
-          <div class="glass-card rounded-2xl p-4">
-            <p class="text-[11px] text-slate-400">Lojas & Parceiros</p>
-            <p id="adm-network-count" class="text-xl font-black text-sky-300 mt-1">0 / 0</p>
-          </div>
-        </div>
-
-        <!-- LINKS EXCLUSIVOS DE CADA PORTAL (100% ISOLADOS) -->
-        <div class="glass-card rounded-3xl p-5 space-y-3 border border-sky-500/25">
-          <div>
-            <h3 class="text-sm font-extrabold text-white">🔗 Links Exclusivos de Cada Portal (Sem Menu de Troca)</h3>
-            <p class="text-[11px] text-slate-400">Cada link abre somente a tela daquele perfil</p>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            <button type="button" onclick="copyIsolatedPortalLink('morador')" class="py-2.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold">👤 Copiar Link Morador</button>
-            <button type="button" onclick="copyIsolatedPortalLink('loja')" class="py-2.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-bold">🏪 Copiar Link Loja</button>
-            <button type="button" onclick="copyIsolatedPortalLink('parceiro')" class="py-2.5 px-3 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 font-bold">🎁 Copiar Link Parceiro</button>
-            <button type="button" onclick="copyIsolatedPortalLink('admin')" class="py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold">🛡️ Copiar Link Master ADM</button>
-          </div>
-        </div>
-
-        <!-- SOLICITAÇÕES DE RECARGA PIX DAS LOJAS -->
-        <div class="glass-card rounded-3xl p-5 space-y-3 border border-amber-500/25">
-          <div class="flex items-center justify-between">
+        <div class="glass-card rounded-3xl p-5 space-y-3 border border-amber-500/20">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-extrabold text-white">💰 Solicitações de Recarga Pix das Lojas</h3>
-              <p class="text-[11px] text-slate-400">Confira o comprovante enviado pela loja e libere o saldo pré-pago</p>
+              <h3 class="text-sm font-extrabold text-white">🏆 Meus Prêmios na Vitrine</h3>
+              <p class="text-[11px] text-slate-400">Envie ou atualize a foto real do seu prêmio para aparecer na vitrine dos moradores</p>
             </div>
-            <button onclick="openModal('modal-admin-config')" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold text-amber-300">🔑 Configurar Pix do Clube</button>
           </div>
-          <div id="adm-recharge-requests-list" class="space-y-2 text-xs"></div>
-        </div>
-
-        <!-- CENTRAL DE MENSAGENS PUSH / AVISOS -->
-        <div class="glass-card rounded-3xl p-5 space-y-3">
-          <h3 class="text-sm font-extrabold text-white">📣 Central de Mensagens Push & Avisos</h3>
-          <form onsubmit="sendPushBroadcast(event)" class="grid sm:grid-cols-4 gap-2 text-xs">
-            <select id="push-target-audience" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white">
-              <option value="all">Todos os Portais</option>
-              <option value="morador">Somente Moradores</option>
-              <option value="loja">Somente Lojas</option>
-              <option value="parceiro">Somente Parceiros</option>
-            </select>
-            <input type="text" id="push-message-text" required placeholder="Digite o aviso ou promoção..." class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
-            <button type="submit" class="py-2.5 rounded-xl gold-gradient text-slate-950 font-black">Publicar Aviso</button>
-          </form>
-          <div id="adm-push-history" class="space-y-1.5 text-xs"></div>
-        </div>
-
-        <!-- LISTAS DE LOJAS, PARCEIROS, MORADORES E PRÊMIOS -->
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="glass-card rounded-3xl p-5 space-y-3">
-            <h3 class="text-sm font-extrabold text-white">🏪 Lojas Conveniadas</h3>
-            <div id="adm-stores-list" class="space-y-2 text-xs"></div>
-          </div>
-          <div class="glass-card rounded-3xl p-5 space-y-3">
-            <h3 class="text-sm font-extrabold text-white">🎁 Parceiros de Resgate</h3>
-            <div id="adm-partners-list" class="space-y-2 text-xs"></div>
-          </div>
-        </div>
-
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="glass-card rounded-3xl p-5 space-y-3">
-            <h3 class="text-sm font-extrabold text-white">👤 Moradores Ativos</h3>
-            <div id="adm-residents-list" class="space-y-2 text-xs"></div>
-          </div>
-          <div class="glass-card rounded-3xl p-5 space-y-3">
-            <h3 class="text-sm font-extrabold text-white">🏆 Prêmios na Vitrine</h3>
-            <div id="adm-rewards-list" class="space-y-2 text-xs"></div>
-          </div>
+          <div id="partner-rewards-list" class="grid sm:grid-cols-2 gap-3 text-xs"></div>
         </div>
       </div>
     </section>
@@ -516,6 +423,30 @@
   <!-- ========================================================= -->
   <!-- MODAIS                                                    -->
   <!-- ========================================================= -->
+
+  <!-- MODAL LEITOR DE QR CODE DA LOJA (CÂMERA + CÓDIGO MANUAL) -->
+  <div id="modal-qr-scanner" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card max-w-md w-full rounded-3xl p-6 space-y-4 border border-emerald-500/30">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white">📷 Ler QR Code do Balcão</h3>
+        <button type="button" onclick="closeQrScannerModal()" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+      </div>
+      <div class="rounded-2xl overflow-hidden bg-slate-950 border border-white/10 relative aspect-video flex items-center justify-center">
+        <video id="qr-scanner-video" class="w-full h-full object-cover hidden" playsinline muted></video>
+        <div id="qr-scanner-status" class="p-4 text-center text-xs text-slate-400">
+          Aponte a câmera para a Plaquinha QR da loja ou selecione o estabelecimento abaixo.
+        </div>
+      </div>
+      <form onsubmit="submitManualQrCodeModal(event)" class="flex gap-2 text-xs">
+        <input type="text" id="qr-manual-code-input" placeholder="Código da placa (ex: LOJA-VP01)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white uppercase font-bold" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl emerald-gradient text-white font-black">Confirmar</button>
+      </form>
+      <div class="space-y-1.5">
+        <p class="text-[11px] font-bold text-slate-400">Lojas conveniadas ativas:</p>
+        <div id="qr-scanner-stores-quicklist" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL ENVIAR CREDENCIAIS POR WHATSAPP COM AVISO DE CONFIDENCIALIDADE -->
   <div id="modal-whatsapp-credentials" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -590,7 +521,9 @@
         <h3 class="text-sm font-black text-white">🏪 Plaquinha QR da Loja</h3>
         <button onclick="closeModal('modal-store-plaque')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
       </div>
-      <div id="store-plaque-qr" class="qr-grid w-44 h-44 mx-auto"></div>
+      <div class="bg-white p-3 rounded-2xl inline-block mx-auto shadow-lg">
+        <img id="store-plaque-qr-img" src="" alt="QR Code da Loja" class="w-44 h-44 mx-auto" />
+      </div>
       <div>
         <p id="plaque-store-name" class="text-base font-black text-white">Loja</p>
         <p id="plaque-store-code" class="text-xs text-emerald-300 font-bold">LOJA-01</p>
@@ -676,6 +609,10 @@
           <label class="block font-bold text-slate-300 mb-1">Nome do Parceiro</label>
           <input type="text" id="new-partner-name" required placeholder="Ex: Lanchonete Sabor do Bairro" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
         </div>
+        <div>
+          <label class="block font-bold text-amber-300 mb-1">📍 Endereço de Retirada do Prêmio</label>
+          <input type="text" id="new-partner-address" required placeholder="Ex: Rua Principal, 120 - Vila Princesa Isabel" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+        </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-bold text-slate-300 mb-1">CNPJ do Parceiro</label>
@@ -686,9 +623,15 @@
             <input type="tel" id="new-partner-whatsapp" required oninput="formatPhoneInput(this)" placeholder="(11) 99999-8888" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
           </div>
         </div>
-        <div>
-          <label class="block font-bold text-slate-300 mb-1">Ramo / Setor de Atividade</label>
-          <select id="new-partner-sector" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white"></select>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Ramo / Setor</label>
+            <select id="new-partner-sector" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white"></select>
+          </div>
+          <div>
+            <label class="block font-bold text-purple-300 mb-1">% Desconto Parceiro</label>
+            <input type="number" id="new-partner-discount" required min="0" max="50" step="1" value="20" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white font-bold" />
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
@@ -710,10 +653,10 @@
 
         <div class="p-3 rounded-2xl bg-slate-950/90 border border-purple-500/30 space-y-2.5">
           <p class="font-extrabold text-purple-300">🏆 Prêmio Inicial deste Parceiro na Vitrine</p>
-          <input type="text" id="new-partner-reward-title" required placeholder="Nome do Prêmio (ex: 1 Lanche Artesanal)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-white" />
+          <input type="text" id="new-partner-reward-title" required placeholder="Nome do Prêmio (ex: Vale R$ 5,00 Lanche ou Café)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-white" />
           <div class="grid grid-cols-2 gap-2">
-            <input type="number" id="new-partner-reward-cost" required min="1" step="0.01" placeholder="Custo Real R$" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-white" />
-            <input type="number" id="new-partner-reward-stock" required min="1" value="10" placeholder="Estoque" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-white" />
+            <input type="number" id="new-partner-reward-cost" required min="1" step="0.01" placeholder="Valor Vitrine R$ (ex: 5,00)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-white" />
+            <input type="number" id="new-partner-reward-stock" required min="1" value="20" placeholder="Estoque" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-white" />
           </div>
           <div class="flex gap-2">
             <label class="px-3 py-2 rounded-xl bg-purple-500/20 text-purple-300 font-bold cursor-pointer whitespace-nowrap">
@@ -737,14 +680,14 @@
         <button onclick="closeModal('modal-new-reward')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
       </div>
       <form onsubmit="adminCreateReward(event)" class="space-y-3 text-xs">
-        <input type="text" id="new-reward-title" required placeholder="Título do Prêmio (ex: X-Salada Artesanal)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+        <input type="text" id="new-reward-title" required placeholder="Título do Prêmio (ex: Vale R$ 5,00 em Lanche)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
         <div class="grid grid-cols-2 gap-2">
           <select id="new-reward-partner" onchange="syncNewRewardSectorFromPartner()" required class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white"></select>
           <select id="new-reward-sector" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white"></select>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <input type="number" id="new-reward-cost" required min="1" step="0.01" placeholder="Custo Real R$" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
-          <input type="number" id="new-reward-stock" required min="1" value="10" placeholder="Estoque" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+          <input type="number" id="new-reward-cost" required min="1" step="0.01" placeholder="Valor Vitrine R$ (ex: 5,00)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+          <input type="number" id="new-reward-stock" required min="1" value="20" placeholder="Estoque" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
         </div>
         <div>
           <input type="url" id="new-reward-photo" placeholder="URL da foto (deixe vazio para foto automática do ramo)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
@@ -756,10 +699,10 @@
   </div>
 
   <!-- MODAL CONFIGURAÇÕES & BACKUP ADM -->
-  <div id="modal-admin-config" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card max-w-md w-full rounded-3xl p-6 space-y-4">
+  <div id="modal-admin-config" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-card max-w-md w-full rounded-3xl p-6 space-y-4 my-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-white">⚙️ Configurações, Backup & Reset</h3>
+        <h3 class="text-base font-black text-white">⚙️ Configurações, Regras & Backup</h3>
         <button onclick="closeModal('modal-admin-config')" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
       </div>
       <form onsubmit="saveAdminConfig(event)" class="space-y-3 text-xs">
@@ -767,9 +710,17 @@
           <label class="block font-bold text-slate-300 mb-1">Novo PIN Master ADM</label>
           <input type="text" id="cfg-admin-pin" required minlength="4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
         </div>
-        <div>
-          <label class="block font-bold text-slate-300 mb-1">Fatia da Dllux sobre o repasse da loja (% — Padrão 25% / 75% Pontos)</label>
-          <input type="number" id="cfg-admin-fee" required min="0" max="50" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-amber-300 mb-1">Fatia Dllux Entrada (%)</label>
+            <input type="number" id="cfg-admin-fee" required min="0" max="50" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white font-bold" />
+            <p class="text-[10px] text-slate-400 mt-0.5">15% Oficial • 10% Estreia</p>
+          </div>
+          <div>
+            <label class="block font-bold text-purple-300 mb-1">Desconto Parceiro (%)</label>
+            <input type="number" id="cfg-partner-discount" required min="0" max="50" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white font-bold" />
+            <p class="text-[10px] text-slate-400 mt-0.5">Padrão: 20% (R$ 4 p/ R$ 5)</p>
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
@@ -873,11 +824,11 @@
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-bold text-slate-300 mb-1">CNPJ</label>
-            <input type="text" id="edit-store-cnpj" oninput="formatCnpjInput(this)" placeholder="00.000.000/0001-00" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+            <input type="text" id="edit-store-cnpj" oninput="formatCnpjInput(this)" placeholder="00.000.000/0001-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
           </div>
           <div>
             <label class="block font-bold text-slate-300 mb-1">WhatsApp</label>
-            <input type="tel" id="edit-store-whatsapp" oninput="formatPhoneInput(this)" placeholder="(11) 99999-8888" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+            <input type="tel" id="edit-store-whatsapp" oninput="formatPhoneInput(this)" placeholder="(11) 99999-8888" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
           </div>
         </div>
         <div>
@@ -933,19 +884,29 @@
           <label class="block font-bold text-slate-300 mb-1">Nome do Parceiro</label>
           <input type="text" id="edit-partner-name" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
         </div>
+        <div>
+          <label class="block font-bold text-amber-300 mb-1">📍 Endereço de Retirada do Prêmio</label>
+          <input type="text" id="edit-partner-address" required placeholder="Ex: Rua Principal, 120 - Vila Princesa Isabel" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+        </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-bold text-slate-300 mb-1">CNPJ</label>
-            <input type="text" id="edit-partner-cnpj" oninput="formatCnpjInput(this)" placeholder="00.000.000/0001-00" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+            <input type="text" id="edit-partner-cnpj" oninput="formatCnpjInput(this)" placeholder="00.000.000/0001-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
           </div>
           <div>
             <label class="block font-bold text-slate-300 mb-1">WhatsApp</label>
-            <input type="tel" id="edit-partner-whatsapp" oninput="formatPhoneInput(this)" placeholder="(11) 99999-8888" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+            <input type="tel" id="edit-partner-whatsapp" oninput="formatPhoneInput(this)" placeholder="(11) 99999-8888" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
           </div>
         </div>
-        <div>
-          <label class="block font-bold text-slate-300 mb-1">Ramo / Setor de Atividade</label>
-          <select id="edit-partner-sector" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white"></select>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Ramo / Setor</label>
+            <select id="edit-partner-sector" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white"></select>
+          </div>
+          <div>
+            <label class="block font-bold text-purple-300 mb-1">% Desconto Parceiro</label>
+            <input type="number" id="edit-partner-discount" required min="0" max="50" step="1" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white font-bold" />
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
@@ -1039,7 +1000,7 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block font-bold text-slate-300 mb-1">Custo Real (R$)</label>
+            <label class="block font-bold text-slate-300 mb-1">Valor Vitrine (R$)</label>
             <input type="number" id="edit-reward-cost" required min="1" step="0.01" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
           </div>
           <div>
@@ -1062,9 +1023,10 @@
   </footer>
 
   <script>
-    const STORAGE_KEY = 'clube_vp_solange_state_v7';
+    const STORAGE_KEY = 'clube_vp_solange_state_v8';
     const NEIGHBORHOOD_ID = 'clube-vp-solange';
-    const POINT_VALUE_BRL = 1.50;
+    // Regra Oficial: 1 ponto = R$ 10,00 gastos na loja (10% acordo = R$ 1,00 repasse -> 85% morador = R$ 0,85 / 15% Dllux = R$ 0,15)
+    const SPEND_PER_POINT_BRL = 10.00;
     const SECTORS = ['Alimentação & Lanches', 'Padaria & Café', 'Beleza & Estética', 'Saúde & Bem-Estar', 'Serviços & Utilidades', 'Posto & Combustível'];
 
     const SECTOR_AUTO_PHOTOS = {
@@ -1099,17 +1061,25 @@
       admin: '🛡️ Painel Master ADM'
     };
 
+    function getPointBackingValueBrl() {
+      const admFeePct = Number(state?.config?.adminFeePercent ?? 15);
+      const residentSharePct = Math.max(0, 100 - admFeePct);
+      // Em uma loja padrão de 10%, R$ 10,00 gastos geram R$ 1,00 de repasse -> residentSharePct% vai para lastro de prêmios
+      return Number(((SPEND_PER_POINT_BRL * 0.10) * (residentSharePct / 100)).toFixed(4));
+    }
+
     function calcPurchaseBreakdown(amountBrl, storeCashbackPercent = 10) {
       const amount = Number(amountBrl || 0);
       const pct = Number(storeCashbackPercent || 10);
-      const admFeePct = Number(state?.config?.adminFeePercent ?? 25);
+      const admFeePct = Number(state?.config?.adminFeePercent ?? 15);
       const residentSharePct = Math.max(0, 100 - admFeePct);
-      const ptVal = Math.max(0.01, Number(state?.config?.pointValueBrl || POINT_VALUE_BRL));
 
       const storeRepasseBrl = Number((amount * (pct / 100)).toFixed(2));
       const dlluxShareBrl = Number((storeRepasseBrl * (admFeePct / 100)).toFixed(2));
       const residentPointsValueBrl = Number((storeRepasseBrl * (residentSharePct / 100)).toFixed(2));
-      const pointsEarned = Number((residentPointsValueBrl / ptVal).toFixed(2));
+      // 1 ponto a cada R$ 10,00 gastos (proporcional ao acordo de 10% da loja)
+      const pointsEarned = Number(((amount / SPEND_PER_POINT_BRL) * (pct / 10)).toFixed(2));
+      const ptVal = getPointBackingValueBrl();
 
       return {
         storeRepasseBrl,
@@ -1128,47 +1098,59 @@
 
     const defaultState = {
       config: {
-        adminPin: '',
-        adminFeePercent: 25,
-        pointValueBrl: POINT_VALUE_BRL,
+        adminPin: '1234',
+        adminFeePercent: 15,
+        partnerDiscountPercent: 20,
+        pointValueBrl: 0.85,
         clubPixKey: '',
         clubPixName: 'Clube Vila Princesa Isabel & Vila Solange'
       },
       rewardPoolBrl: 150.0,
       adminRevenueBrl: 45.0,
       stores: [
-        { id: 'st-1', code: 'LOJA-VP01', name: 'Padaria Estrela da Princesa', sector: 'Padaria & Café', photo: '', cashbackPercent: 10, prepaidBalanceBrl: 200.0, active: true },
-        { id: 'st-2', code: 'LOJA-VS02', name: 'Mercadinho Vila Solange', sector: 'Serviços & Utilidades', photo: '', cashbackPercent: 8, prepaidBalanceBrl: 180.0, active: true }
+        { id: 'st-1', code: 'LOJA-VP01', password: '1234', name: 'Padaria Estrela da Princesa', sector: 'Padaria & Café', photo: '', cashbackPercent: 10, prepaidBalanceBrl: 200.0, active: true },
+        { id: 'st-2', code: 'LOJA-VS02', password: '1234', name: 'Mercadinho Vila Solange', sector: 'Serviços & Utilidades', photo: '', cashbackPercent: 10, prepaidBalanceBrl: 180.0, active: true }
       ],
       partners: [
-        { id: 'pt-1', code: 'PARC-01', name: 'Lanchonete Sabor do Bairro', sector: 'Alimentação & Lanches', receivableBrl: 0, active: true },
-        { id: 'pt-2', code: 'PARC-02', name: 'Studio Beleza & Estilo', sector: 'Beleza & Estética', receivableBrl: 0, active: true }
+        { id: 'pt-1', code: 'PARC-01', password: '1234', name: 'Lanchonete Sabor do Bairro', address: 'Rua da Vila Princesa Isabel, 120 - Guaianases', sector: 'Alimentação & Lanches', discountPercent: 20, receivableBrl: 0, active: true },
+        { id: 'pt-2', code: 'PARC-02', password: '1234', name: 'Studio Beleza & Estilo', address: 'Av. Vila Solange, 45 - Guaianases', sector: 'Beleza & Estética', discountPercent: 20, receivableBrl: 0, active: true }
       ],
       residents: [
         {
           id: 'res-1',
           name: 'Ana Paula Silva',
+          cpf: '321.654.987-00',
           cpfMasked: '321.***.***-00',
+          phone: '(11) 98888-7777',
+          password: '1234',
+          pin: '1234',
           secretQuestion: 'Nome do primeiro animal de estimação',
-          points: 20,
+          secretAnswer: 'rex',
+          points: 6.0,
           active: true
         },
         {
           id: 'res-2',
           name: 'Carlos Eduardo Souza',
+          cpf: '111.222.333-44',
           cpfMasked: '111.***.***-44',
+          phone: '(11) 97777-6666',
+          password: '1234',
+          pin: '1234',
           secretQuestion: 'Nome da sua mãe',
-          points: 10,
+          secretAnswer: 'ana',
+          points: 3.5,
           active: true
         }
       ],
       rewards: [
-        { id: 'rw-1', partnerId: 'pt-1', sector: 'Alimentação & Lanches', title: 'Combo X-Burger + Refri Lata', costBrl: 24.0, stock: 12, photo: '' },
-        { id: 'rw-2', partnerId: 'pt-2', sector: 'Beleza & Estética', title: 'Corte Masculino ou Escova Express', costBrl: 30.0, stock: 10, photo: '' }
+        { id: 'rw-1', partnerId: 'pt-1', sector: 'Alimentação & Lanches', title: 'Vale R$ 5,00 em Lanche ou Café', costBrl: 5.0, stock: 25, photo: '' },
+        { id: 'rw-2', partnerId: 'pt-2', sector: 'Beleza & Estética', title: 'Vale R$ 15,00 em Corte ou Escova', costBrl: 15.0, stock: 12, photo: '' }
       ],
       vouchers: [],
       purchaseRequests: [],
       rechargeRequests: [],
+      partnerPayoutHistory: [],
       pushMessages: []
     };
 
@@ -1177,8 +1159,23 @@
       storePrivate: null,
       clubPix: null,
       partnerPrivate: null,
-      residentPrivate: null
+      residentPrivate: null,
+      authToken: null
     };
+
+    const AUTH_TOKEN_KEY = 'clube_vp_auth_token_v1';
+    try {
+      const savedToken = localStorage.getItem(AUTH_TOKEN_KEY);
+      if (savedToken) authenticatedSessionData.authToken = savedToken;
+    } catch (e) {}
+
+    function setAuthToken(token) {
+      authenticatedSessionData.authToken = token || null;
+      try {
+        if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
+        else localStorage.removeItem(AUTH_TOKEN_KEY);
+      } catch (e) {}
+    }
 
     const PASSWORD_OVERRIDES_KEY = 'clube_vp_solange_pwd_overrides_v1';
     let manualPasswordOverrides = { adminPin: null, residents: {}, stores: {}, partners: {} };
@@ -1244,21 +1241,134 @@
 
     let activeView = 'morador';
     let activeResidentId = null;
+    const RESIDENT_SESSION_KEY = 'clube_vp_active_resident_session_v1';
+    try {
+      const savedResId = localStorage.getItem(RESIDENT_SESSION_KEY);
+      if (savedResId) activeResidentId = savedResId;
+    } catch (e) {}
+
+    function setActiveResidentSession(resId) {
+      activeResidentId = resId || null;
+      try {
+        if (activeResidentId) {
+          localStorage.setItem(RESIDENT_SESSION_KEY, activeResidentId);
+        } else {
+          localStorage.removeItem(RESIDENT_SESSION_KEY);
+        }
+      } catch (e) {}
+    }
+
     let activeStoreId = null;
     let activePartnerId = null;
     let adminAuthenticated = false;
     let cloudInitialSyncCompleted = false;
     let lastSyncedStateHash = '';
     let cloudSyncInProgress = false;
-    let isolatedPortalMode = true;
+    let lockedStoreCodeFromQr = null;
+    let activeQrScannerStream = null;
+    const SEEN_PUSH_IDS_KEY = 'clube_vp_seen_push_ids_v1';
+    let seenPushIds = new Set();
+    try {
+      const savedSeen = JSON.parse(localStorage.getItem(SEEN_PUSH_IDS_KEY) || '[]');
+      if (Array.isArray(savedSeen)) seenPushIds = new Set(savedSeen);
+    } catch (e) {}
+
+    function markPushIdSeen(id) {
+      if (!id) return;
+      seenPushIds.add(id);
+      try {
+        localStorage.setItem(SEEN_PUSH_IDS_KEY, JSON.stringify(Array.from(seenPushIds).slice(-100)));
+      } catch (e) {}
+    }
+
+    function updatePushPermissionButton() {
+      const btn = document.getElementById('btn-enable-push');
+      if (!btn) return;
+      if (!('Notification' in window)) {
+        btn.textContent = '🔕 Push indisponível';
+        btn.disabled = true;
+        btn.className = 'px-2.5 py-1.5 rounded-xl bg-slate-800 border border-white/10 text-[11px] font-bold text-slate-500 cursor-not-allowed';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        btn.textContent = '🔔 Notificações Ativas';
+        btn.className = 'px-2.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-[11px] font-extrabold text-emerald-300';
+      } else if (Notification.permission === 'denied') {
+        btn.textContent = '🔕 Bloqueadas no Navegador';
+        btn.className = 'px-2.5 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-[11px] font-extrabold text-rose-300';
+      } else {
+        btn.textContent = '🔔 Ativar Notificações';
+        btn.className = 'px-2.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-[11px] font-extrabold text-sky-200 transition';
+      }
+    }
+
+    async function requestNativePushPermission() {
+      if (!('Notification' in window)) {
+        showToast('Este navegador não suporta notificações push.', 'error');
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        showToast('As notificações já estão ativadas neste dispositivo!', 'success');
+        updatePushPermissionButton();
+        return;
+      }
+      if (Notification.permission === 'denied') {
+        showToast('As notificações estão bloqueadas. Ative nas configurações do navegador/site.', 'error');
+        updatePushPermissionButton();
+        return;
+      }
+      try {
+        const perm = await Notification.requestPermission();
+        updatePushPermissionButton();
+        if (perm === 'granted') {
+          showToast('Notificações ativadas com sucesso!', 'success');
+          new Notification('Clube Vila Princesa Isabel & Vila Solange', {
+            body: 'Notificações ativadas! Você receberá avisos e promoções do clube.'
+          });
+        } else {
+          showToast('Permissão de notificação não concedida.', 'info');
+        }
+      } catch (e) {
+        showToast('Não foi possível solicitar permissão de notificação.', 'error');
+      }
+    }
+
+    function triggerNativePushForNewMessages() {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      if (!isCurrentPortalAuthenticated()) return;
+      const list = Array.isArray(state.pushMessages) ? state.pushMessages : [];
+      list.forEach(m => {
+        if (!m || !m.id || seenPushIds.has(m.id)) return;
+        markPushIdSeen(m.id);
+        const matchesRole = m.audience === 'all' || m.audience === activeView;
+        if (!matchesRole) return;
+        try {
+          new Notification('Clube Vila Princesa Isabel & Vila Solange', {
+            body: String(m.text || '')
+          });
+        } catch (e) {}
+      });
+    }
+
+    function isCurrentPortalAuthenticated() {
+      if (activeView === 'morador') return Boolean(activeResidentId && state.residents.some(r => r.id === activeResidentId));
+      if (activeView === 'loja') return Boolean(activeStoreId && state.stores.some(s => s.id === activeStoreId));
+      if (activeView === 'parceiro') return Boolean(activePartnerId && state.partners.some(p => p.id === activePartnerId));
+      if (activeView === 'admin') return Boolean(adminAuthenticated);
+      return false;
+    }
 
     function captureActiveInputDrafts() {
       const drafts = {};
-      const activeEl = document.activeElement;
-      if (activeEl && activeEl.id && ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName)) {
-        drafts.focusedId = activeEl.id;
-        drafts.selectionStart = activeEl.selectionStart;
-        drafts.selectionEnd = activeEl.selectionEnd;
+      const active = document.activeElement;
+      if (active && active.id) {
+        drafts.focusedId = active.id;
+        try {
+          if (typeof active.selectionStart === 'number') {
+            drafts.selectionStart = active.selectionStart;
+            drafts.selectionEnd = active.selectionEnd;
+          }
+        } catch (e) {}
       }
       document.querySelectorAll('input[id], textarea[id], select[id]').forEach(el => {
         if (el.type === 'file' || el.type === 'hidden') return;
@@ -1289,6 +1399,7 @@
 
     async function saveState(opts = {}) {
       try {
+        state.config.pointValueBrl = getPointBackingValueBrl();
         applyManualPasswordOverridesToState(state);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {}
@@ -1296,9 +1407,13 @@
       if (!cloudInitialSyncCompleted && !opts.force) return false;
       try {
         updateCloudSyncBadge('syncing', '⏳ Salvando...');
+        const reqHeaders = { 'Content-Type': 'application/json' };
+        if (authenticatedSessionData.authToken) {
+          reqHeaders['Authorization'] = `Bearer ${authenticatedSessionData.authToken}`;
+        }
         const res = await fetch('/api/state', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: reqHeaders,
           body: JSON.stringify({
             action: opts.action || 'save',
             reset: !!opts.reset,
@@ -1341,12 +1456,17 @@
               ...defaultState.config,
               ...(parsed.config || {}),
               ...(authenticatedSessionData.clubPix || {}),
-              ...(authenticatedSessionData.adminFullState?.config || {})
+              ...(authenticatedSessionData.adminFullState?.config || {}),
+              adminPin:
+                authenticatedSessionData.adminFullState?.config?.adminPin ||
+                manualPasswordOverrides.adminPin ||
+                parsed.config?.adminPin ||
+                defaultState.config.adminPin
             },
-            rechargeRequests: Array.isArray(parsed.rechargeRequests) ? parsed.rechargeRequests : []
+            rechargeRequests: Array.isArray(parsed.rechargeRequests) ? parsed.rechargeRequests : [],
+            partnerPayoutHistory: Array.isArray(parsed.partnerPayoutHistory) ? parsed.partnerPayoutHistory : []
           };
 
-          // Reaplica dados privados apenas da sessão atualmente autenticada neste aparelho
           if (authenticatedSessionData.adminFullState) {
             const admFull = authenticatedSessionData.adminFullState;
             merged.stores = merged.stores.map(s => ({ ...(admFull.stores?.find(x => x.id === s.id) || {}), ...s }));
@@ -1509,7 +1629,7 @@
     }
 
     function calcPointsForReward(costBrl) {
-      const ptVal = Math.max(0.01, Number(state.config?.pointValueBrl || POINT_VALUE_BRL));
+      const ptVal = Math.max(0.01, getPointBackingValueBrl());
       return Number((Number(costBrl || 0) / ptVal).toFixed(2));
     }
 
@@ -1519,7 +1639,6 @@
     function setRoleView(role, updateUrl = false) {
       const normalized = ['morador', 'loja', 'parceiro', 'admin'].includes(role) ? role : 'morador';
       activeView = normalized;
-      isolatedPortalMode = true;
       window.__INITIAL_PORTAL_ROLE__ = normalized;
       document.documentElement.setAttribute('data-portal', normalized);
       try { sessionStorage.setItem('vp_locked_portal_role', normalized); } catch (e) {}
@@ -1535,10 +1654,14 @@
       }
 
       if (updateUrl) {
-        const url = new URL(window.location.href);
-        url.searchParams.set('portal', normalized);
-        url.hash = '';
-        history.replaceState(null, '', url.toString());
+        try {
+          if (window.location.protocol !== 'blob:') {
+            const url = new URL(window.location.href);
+            url.searchParams.set('portal', normalized);
+            url.hash = '';
+            history.replaceState(null, '', url.toString());
+          }
+        } catch (e) {}
       }
       renderCurrentView();
     }
@@ -1549,7 +1672,7 @@
       const portalParam = (params.get('portal') || params.get('p') || params.get('perfil') || '').toLowerCase().trim();
       const hashRole = window.location.hash.replace(/^#\/?/, '').toLowerCase().trim();
       const pathSegments = window.location.pathname.split('/').filter(Boolean).map(s => s.toLowerCase());
-      const storeCodeParam = params.get('loja');
+      const storeCodeParam = params.get('loja') || params.get('store');
 
       let resolvedRole = window.__INITIAL_PORTAL_ROLE__ || 'morador';
       if (['morador', 'loja', 'parceiro', 'admin'].includes(portalParam)) {
@@ -1567,13 +1690,156 @@
       setRoleView(resolvedRole, false);
 
       if (storeCodeParam && resolvedRole === 'morador') {
-        const foundStore = state.stores.find(s => String(s.code).toUpperCase() === storeCodeParam.toUpperCase());
-        if (foundStore) {
-          setTimeout(() => {
-            const sel = document.getElementById('res-purchase-store');
-            if (sel) sel.value = foundStore.id;
-          }, 50);
+        lockedStoreCodeFromQr = storeCodeParam.trim().toUpperCase();
+        renderScannedStoreBanner();
+      }
+    }
+
+    function applyScannedStoreFromQr(rawValue) {
+      let code = String(rawValue || '').trim();
+      try {
+        if (code.includes('http')) {
+          const parsedUrl = new URL(code);
+          const paramCode = parsedUrl.searchParams.get('loja') || parsedUrl.searchParams.get('store');
+          if (paramCode) code = paramCode;
         }
+      } catch (e) {}
+
+      const normalizedCode = code.toUpperCase();
+      const found = state.stores.find(
+        s => String(s.code || '').toUpperCase() === normalizedCode || String(s.id || '').toUpperCase() === normalizedCode
+      );
+      if (!found) {
+        showToast(`Loja não encontrada para o código "${normalizedCode}".`, 'error');
+        return false;
+      }
+
+      lockedStoreCodeFromQr = found.code;
+      renderScannedStoreBanner();
+      const sel = document.getElementById('res-purchase-store');
+      if (sel) {
+        sel.value = found.id;
+        updateResidentPurchasePreview();
+      }
+      showToast(`QR Code lido: ${found.name}!`, 'success');
+      return true;
+    }
+
+    function clearLockedStoreQr() {
+      lockedStoreCodeFromQr = null;
+      try {
+        if (window.location.protocol !== 'blob:') {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('loja');
+          url.searchParams.delete('store');
+          history.replaceState(null, '', url.toString());
+        }
+      } catch (e) {}
+      renderScannedStoreBanner();
+    }
+
+    function renderScannedStoreBanner() {
+      const banner = document.getElementById('res-scanned-store-banner');
+      if (!banner) return;
+      if (!lockedStoreCodeFromQr) {
+        banner.classList.add('hidden');
+        return;
+      }
+      const store = state.stores.find(s => String(s.code || '').toUpperCase() === lockedStoreCodeFromQr);
+      if (!store) {
+        banner.classList.add('hidden');
+        return;
+      }
+      document.getElementById('res-scanned-store-name').textContent = `${store.name} (${store.code})`;
+      banner.classList.remove('hidden');
+    }
+
+    function openQrScannerModal() {
+      const quickList = document.getElementById('qr-scanner-stores-quicklist');
+      if (quickList) {
+        quickList.innerHTML = state.stores
+          .filter(s => s.active !== false)
+          .map(s => `
+            <button type="button" onclick="selectQuickQrStore('${escapeHtml(s.code)}')" class="w-full p-2.5 rounded-xl bg-slate-950/90 hover:bg-slate-800 border border-white/10 flex items-center justify-between text-xs">
+              <span class="font-bold text-white">${escapeHtml(s.name)}</span>
+              <span class="text-emerald-300 font-bold">${escapeHtml(s.code)}</span>
+            </button>
+          `)
+          .join('');
+      }
+      document.getElementById('qr-manual-code-input').value = '';
+      openModal('modal-qr-scanner');
+      startQrCameraScanner();
+    }
+
+    function closeQrScannerModal() {
+      stopQrCameraScanner();
+      closeModal('modal-qr-scanner');
+    }
+
+    function selectQuickQrStore(code) {
+      if (applyScannedStoreFromQr(code)) {
+        closeQrScannerModal();
+      }
+    }
+
+    function submitManualQrCodeModal(e) {
+      e.preventDefault();
+      const val = document.getElementById('qr-manual-code-input').value;
+      if (applyScannedStoreFromQr(val)) {
+        closeQrScannerModal();
+      }
+    }
+
+    async function startQrCameraScanner() {
+      const video = document.getElementById('qr-scanner-video');
+      const status = document.getElementById('qr-scanner-status');
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        if (status) status.textContent = 'Câmera indisponível neste navegador. Selecione a loja abaixo ou digite o código da placa.';
+        return;
+      }
+      try {
+        activeQrScannerStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        if (!video) {
+          stopQrCameraScanner();
+          return;
+        }
+        video.srcObject = activeQrScannerStream;
+        await video.play();
+        video.classList.remove('hidden');
+        if (status) status.classList.add('hidden');
+
+        if ('BarcodeDetector' in window) {
+          const detector = new BarcodeDetector({ formats: ['qr_code'] });
+          const scanFrame = async () => {
+            if (!activeQrScannerStream || !video || video.paused) return;
+            try {
+              const detected = await detector.detect(video);
+              if (detected && detected.length > 0 && detected[0].rawValue) {
+                if (applyScannedStoreFromQr(detected[0].rawValue)) {
+                  closeQrScannerModal();
+                  return;
+                }
+              }
+            } catch (err) {}
+            requestAnimationFrame(scanFrame);
+          };
+          requestAnimationFrame(scanFrame);
+        }
+      } catch (err) {
+        if (status) status.textContent = 'Não foi possível abrir a câmera. Selecione a loja na lista abaixo.';
+      }
+    }
+
+    function stopQrCameraScanner() {
+      if (activeQrScannerStream) {
+        activeQrScannerStream.getTracks().forEach(t => t.stop());
+        activeQrScannerStream = null;
+      }
+      const video = document.getElementById('qr-scanner-video');
+      if (video) {
+        video.srcObject = null;
+        video.classList.add('hidden');
       }
     }
 
@@ -1581,10 +1847,11 @@
       const store = state.stores.find(s => s.id === storeId);
       if (!store) return;
       const link = `${window.location.origin}/?portal=morador&loja=${encodeURIComponent(store.code)}`;
+      const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(link)}`;
       document.getElementById('plaque-store-name').textContent = store.name;
       document.getElementById('plaque-store-code').textContent = store.code;
       document.getElementById('plaque-store-link').textContent = link;
-      renderFakeQrMatrix('store-plaque-qr', link);
+      document.getElementById('store-plaque-qr-img').src = qrImgUrl;
       openModal('modal-store-plaque');
     }
 
@@ -1601,6 +1868,7 @@
     }
 
     function renderCurrentView() {
+      triggerNativePushForNewMessages();
       renderPushBanner();
       if (activeView === 'morador') renderResidentPortal();
       if (activeView === 'loja') renderStorePortal();
@@ -1644,11 +1912,12 @@
           return;
         }
         authenticatedSessionData.residentPrivate = data.resident;
+        if (data.token) setAuthToken(data.token);
         const idx = state.residents.findIndex(r => r.id === data.resident.id);
         if (idx >= 0) state.residents[idx] = { ...state.residents[idx], ...data.resident };
         else state.residents.push(data.resident);
 
-        activeResidentId = data.resident.id;
+        setActiveResidentSession(data.resident.id);
         document.getElementById('inline-res-pass').value = '';
         renderResidentPortal();
         showToast(`Bem-vindo(a), ${data.resident.name}!`, 'success');
@@ -1662,7 +1931,7 @@
           showToast('Cadastro bloqueado. Procure a administração do clube.', 'error');
           return;
         }
-        activeResidentId = res.id;
+        setActiveResidentSession(res.id);
         document.getElementById('inline-res-pass').value = '';
         renderResidentPortal();
         showToast(`Bem-vindo(a), ${res.name}!`, 'success');
@@ -1705,7 +1974,7 @@
       authenticatedSessionData.residentPrivate = newRes;
       manualPasswordOverrides.residents[newRes.id] = password;
       persistPasswordOverrides();
-      activeResidentId = newRes.id;
+      setActiveResidentSession(newRes.id);
       await saveState({ force: true });
       renderResidentPortal();
       showToast('Cadastro concluído com sucesso!', 'success');
@@ -1757,11 +2026,12 @@
           return;
         }
         authenticatedSessionData.residentPrivate = data.resident;
+        if (data.token) setAuthToken(data.token);
         manualPasswordOverrides.residents[data.resident.id] = newPass;
         persistPasswordOverrides();
         const idx = state.residents.findIndex(r => r.id === data.resident.id);
         if (idx >= 0) state.residents[idx] = { ...state.residents[idx], ...data.resident };
-        activeResidentId = data.resident.id;
+        setActiveResidentSession(data.resident.id);
         closeModal('modal-resident-recover');
         renderResidentPortal();
         showToast('Senha redefinida com sucesso!', 'success');
@@ -1771,15 +2041,32 @@
     }
 
     function logoutResidentPortal() {
-      activeResidentId = null;
+      setActiveResidentSession(null);
       authenticatedSessionData.residentPrivate = null;
+      setAuthToken(null);
       renderResidentPortal();
+    }
+
+    function updateResidentPurchasePreview() {
+      const storeId = document.getElementById('res-purchase-store')?.value;
+      const amount = Number(document.getElementById('res-purchase-amount')?.value || 0);
+      const box = document.getElementById('res-purchase-preview-box');
+      if (!box) return;
+      const store = state.stores.find(s => s.id === storeId);
+      if (!store || amount <= 0) {
+        box.textContent = 'Digite o valor da compra para ver quantos pontos você vai acumular.';
+        return;
+      }
+      const b = calcPurchaseBreakdown(amount, store.cashbackPercent);
+      box.innerHTML = `Nesta compra de <strong>${formatBRL(amount)}</strong> na loja <strong>${escapeHtml(store.name)}</strong>, você acumula <strong class="text-amber-300">+${formatPoints(b.pointsEarned)} pts</strong>.`;
     }
 
     function renderResidentPortal() {
       const authScreen = document.getElementById('resident-auth-screen');
       const dashScreen = document.getElementById('resident-dashboard-screen');
       const res = state.residents.find(r => r.id === activeResidentId);
+
+      renderScannedStoreBanner();
 
       if (!res) {
         authScreen.classList.remove('hidden');
@@ -1793,6 +2080,7 @@
       document.getElementById('res-greeting-name').textContent = res.name;
       document.getElementById('res-greeting-cpf').textContent = `CPF: ${res.cpf}`;
       document.getElementById('res-points-balance').textContent = `${formatPoints(res.points)} pts`;
+      document.getElementById('res-points-rule-label').textContent = `(Troque seus pontos por prêmios na vitrine do bairro)`;
       document.getElementById('modal-qr-res-name').textContent = res.name;
       document.getElementById('modal-qr-res-cpf').textContent = res.cpf;
       renderFakeQrMatrix('resident-qr-grid', res.cpf);
@@ -1801,11 +2089,16 @@
       const prevStoreVal = storeSel.value;
       const activeStores = state.stores.filter(s => s.active !== false);
       storeSel.innerHTML = activeStores.length
-        ? activeStores.map(s => `<option value="${s.id}">${escapeHtml(s.name)} (${s.cashbackPercent}% acordo)</option>`).join('')
+        ? activeStores.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')
         : '<option value="">Nenhuma loja ativa</option>';
-      if (prevStoreVal && activeStores.some(s => s.id === prevStoreVal)) {
+
+      if (lockedStoreCodeFromQr) {
+        const matched = activeStores.find(s => String(s.code || '').toUpperCase() === lockedStoreCodeFromQr);
+        if (matched) storeSel.value = matched.id;
+      } else if (prevStoreVal && activeStores.some(s => s.id === prevStoreVal)) {
         storeSel.value = prevStoreVal;
       }
+      updateResidentPurchasePreview();
 
       const sectorFilter = document.getElementById('res-sector-filter');
       const prevSectorVal = sectorFilter.value;
@@ -1816,17 +2109,26 @@
 
       const myVouchers = state.vouchers.filter(v => v.residentId === res.id);
       document.getElementById('resident-vouchers-list').innerHTML = myVouchers.length
-        ? myVouchers.map(v => `
-            <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center justify-between gap-2">
-              <div>
-                <p class="font-bold text-white">${escapeHtml(v.rewardTitle)}</p>
-                <p class="text-[11px] text-slate-400">Parceiro: ${escapeHtml(v.partnerName || '-')} • Código: <strong class="text-amber-300">${escapeHtml(v.code)}</strong></p>
+        ? myVouchers.map(v => {
+            const partnerObj = state.partners.find(p => p.id === v.partnerId);
+            const pickupAddress = v.partnerAddress || (partnerObj && partnerObj.address) || 'Endereço não informado';
+            const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(pickupAddress)}`;
+            return `
+              <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="font-bold text-white">${escapeHtml(v.rewardTitle)}</p>
+                  <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold shrink-0 ${v.status === 'used' ? 'bg-slate-800 text-slate-400' : 'bg-emerald-500/20 text-emerald-300'}">
+                    ${v.status === 'used' ? 'Já utilizado' : 'Pronto p/ retirar'}
+                  </span>
+                </div>
+                <p class="text-[11px] text-slate-300">🏪 Retirar em: <strong>${escapeHtml(v.partnerName || '-')}</strong> • Código: <strong class="text-amber-300">${escapeHtml(v.code)}</strong></p>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/5 text-[11px]">
+                  <span class="text-amber-200/90">📍 ${escapeHtml(pickupAddress)}</span>
+                  <a href="${mapsUrl}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded-lg bg-sky-500/20 text-sky-300 font-bold hover:bg-sky-500/30">🗺️ Ver no Mapa</a>
+                </div>
               </div>
-              <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${v.status === 'used' ? 'bg-slate-800 text-slate-400' : 'bg-emerald-500/20 text-emerald-300'}">
-                ${v.status === 'used' ? 'Já utilizado' : 'Pronto p/ retirar'}
-              </span>
-            </div>
-          `).join('')
+            `;
+          }).join('')
         : '<p class="text-slate-500">Você ainda não resgatou nenhum prêmio.</p>';
 
       const myPurchases = state.purchaseRequests.filter(p => p.residentId === res.id);
@@ -1871,6 +2173,7 @@
               <div class="p-4 space-y-1">
                 <h4 class="text-sm font-extrabold text-white">${escapeHtml(rw.title)}</h4>
                 <p class="text-[11px] text-slate-400">Retirar em: <strong class="text-slate-200">${escapeHtml(partner ? partner.name : 'Parceiro')}</strong></p>
+                ${partner && partner.address ? `<p class="text-[10px] text-amber-200/80">📍 ${escapeHtml(partner.address)}</p>` : ''}
                 <div class="pt-2 flex items-center justify-between">
                   <span class="text-base font-black text-amber-400">${formatPoints(ptsNeeded)} pts</span>
                   <span class="text-[11px] text-slate-400">Estoque: ${rw.stock}</span>
@@ -1914,6 +2217,7 @@
       });
 
       document.getElementById('res-purchase-amount').value = '';
+      updateResidentPurchasePreview();
       await saveState({ force: true });
       renderResidentPortal();
       showToast(`Solicitação de ${formatPoints(breakdown.pointsEarned)} pts enviada para ${store.name}!`, 'success');
@@ -1931,6 +2235,10 @@
       }
 
       const partner = state.partners.find(p => p.id === rw.partnerId);
+      const discountPct = Number(partner?.discountPercent ?? state.config?.partnerDiscountPercent ?? 20);
+      const netPartnerPayoutBrl = Number((Number(rw.costBrl) * (1 - discountPct / 100)).toFixed(2));
+      const dlluxPartnerMarginBrl = Number((Number(rw.costBrl) - netPartnerPayoutBrl).toFixed(2));
+
       res.points = Number((Number(res.points) - ptsNeeded).toFixed(2));
       rw.stock = Number(rw.stock) - 1;
 
@@ -1942,9 +2250,12 @@
         residentName: res.name,
         partnerId: rw.partnerId,
         partnerName: partner ? partner.name : 'Parceiro',
+        partnerAddress: partner && partner.address ? partner.address : '',
         rewardId: rw.id,
         rewardTitle: rw.title,
         costBrl: Number(rw.costBrl),
+        netPartnerPayoutBrl,
+        dlluxPartnerMarginBrl,
         pointsSpent: ptsNeeded,
         status: 'issued',
         date: new Date().toLocaleDateString('pt-BR')
@@ -1975,6 +2286,7 @@
           return;
         }
         authenticatedSessionData.storePrivate = data.store;
+        if (data.token) setAuthToken(data.token);
         authenticatedSessionData.clubPix = data.clubPix || null;
         if (data.clubPix) {
           state.config.clubPixKey = data.clubPix.clubPixKey || '';
@@ -1988,7 +2300,9 @@
         renderStorePortal();
         showToast(`Balcão liberado: ${data.store.name}`, 'success');
       } catch (err) {
-        const store = state.stores.find(s => String(s.code).toUpperCase() === code && String(s.password || s.pin) === pass);
+        const store = state.stores.find(
+          s => String(s.code).toUpperCase() === code && String(s.password || s.pin || '1234') === pass
+        );
         if (!store) {
           showToast('Código ou senha da loja inválidos.', 'error');
           return;
@@ -2004,6 +2318,7 @@
       activeStoreId = null;
       authenticatedSessionData.storePrivate = null;
       authenticatedSessionData.clubPix = null;
+      setAuthToken(null);
       state.config.clubPixKey = '';
       renderStorePortal();
     }
@@ -2026,7 +2341,6 @@
       document.getElementById('store-badge-code').textContent = store.code;
       document.getElementById('store-title-name').textContent = store.name;
       document.getElementById('store-sector-label').textContent = store.sector || 'Comércio Local';
-      document.getElementById('store-cashback-pct').textContent = `${store.cashbackPercent}%`;
       document.getElementById('store-cnpj-whatsapp-label').textContent = `CNPJ: ${store.cnpj || '-'} • WhatsApp: ${store.whatsapp || '-'}`;
       document.getElementById('store-prepaid-balance').textContent = formatBRL(store.prepaidBalanceBrl);
 
@@ -2038,7 +2352,7 @@
               <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center justify-between gap-2">
                 <div>
                   <p class="font-bold text-white">${escapeHtml(p.residentName)} • ${formatBRL(p.amountBrl)}</p>
-                  <p class="text-[11px] text-amber-300">+${formatPoints(b.pointsEarned)} pts (Repasse ${formatBRL(b.storeRepasseBrl)})</p>
+                  <p class="text-[11px] text-amber-300">+${formatPoints(b.pointsEarned)} pts para o cliente</p>
                 </div>
                 <button onclick="approveStorePurchase('${p.id}')" class="px-3 py-1.5 rounded-xl emerald-gradient text-white font-black text-xs">Aprovar</button>
               </div>
@@ -2240,7 +2554,7 @@
     }
 
     // =========================================================
-    // PORTAL 3: PARCEIRO DE RESGATE
+    // PORTAL 3: PARCEIRO DE RESGATE (COM DESÁGIO 20% PARA DLLUX)
     // =========================================================
     async function loginPartnerInline(e) {
       e.preventDefault();
@@ -2259,6 +2573,7 @@
           return;
         }
         authenticatedSessionData.partnerPrivate = data.partner;
+        if (data.token) setAuthToken(data.token);
         const idx = state.partners.findIndex(p => p.id === data.partner.id);
         if (idx >= 0) state.partners[idx] = { ...state.partners[idx], ...data.partner };
 
@@ -2282,6 +2597,7 @@
     function logoutPartnerPortal() {
       activePartnerId = null;
       authenticatedSessionData.partnerPrivate = null;
+      setAuthToken(null);
       renderPartnerPortal();
     }
 
@@ -2299,6 +2615,7 @@
       authScreen.classList.add('hidden');
       dashScreen.classList.remove('hidden');
 
+      const discPct = Number(partner.discountPercent ?? state.config?.partnerDiscountPercent ?? 20);
       document.getElementById('partner-badge-code').textContent = partner.code;
       document.getElementById('partner-title-name').textContent = partner.name;
       document.getElementById('partner-pix-label').textContent = partner.pixKey || '-';
@@ -2307,18 +2624,74 @@
 
       const list = state.vouchers.filter(v => v.partnerId === partner.id);
       document.getElementById('partner-vouchers-list').innerHTML = list.length
-        ? list.map(v => `
-            <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center justify-between gap-2">
-              <div>
-                <p class="font-bold text-white">${escapeHtml(v.code)} • ${escapeHtml(v.rewardTitle)}</p>
-                <p class="text-[11px] text-slate-400">Morador: ${escapeHtml(v.residentName)} • Repasse: ${formatBRL(v.costBrl)}</p>
+        ? list.map(v => {
+            const payout = v.netPartnerPayoutBrl !== undefined
+              ? Number(v.netPartnerPayoutBrl)
+              : Number((Number(v.costBrl || 0) * (1 - discPct / 100)).toFixed(2));
+            return `
+              <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-bold text-white">${escapeHtml(v.code)} • ${escapeHtml(v.rewardTitle)}</p>
+                  <p class="text-[11px] text-slate-400">Morador: ${escapeHtml(v.residentName)} • Repasse Pix: <strong class="text-purple-300">${formatBRL(payout)}</strong></p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${v.status === 'used' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+                  ${v.status === 'used' ? 'Validado' : 'Aguardando retirada'}
+                </span>
               </div>
-              <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${v.status === 'used' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
-                ${v.status === 'used' ? 'Validado' : 'Aguardando retirada'}
-              </span>
-            </div>
-          `).join('')
+            `;
+          }).join('')
         : '<p class="text-slate-500">Nenhum voucher emitido para este parceiro ainda.</p>';
+
+      const myRewards = state.rewards.filter(rw => rw.partnerId === partner.id);
+      const myRewardsBox = document.getElementById('partner-rewards-list');
+      if (myRewardsBox) {
+        myRewardsBox.innerHTML = myRewards.length
+          ? myRewards.map(rw => {
+              const photoUrl = getAutoPhotoForReward(rw, partner);
+              const ptsNeeded = calcPointsForReward(rw.costBrl);
+              return `
+                <div class="p-3 rounded-2xl bg-slate-950/85 border border-white/10 flex gap-3 items-center">
+                  <img src="${escapeHtml(photoUrl)}" alt="${escapeHtml(rw.title)}" class="w-20 h-20 rounded-2xl object-cover border border-white/10 shrink-0 bg-slate-900" />
+                  <div class="flex-1 min-w-0 space-y-1.5">
+                    <p class="font-extrabold text-white leading-snug truncate">${escapeHtml(rw.title)}</p>
+                    <p class="text-[11px] text-slate-400">${formatPoints(ptsNeeded)} pts • Estoque: <strong class="text-white">${rw.stock}</strong></p>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold cursor-pointer transition">
+                      📷 Trocar Foto
+                      <input type="file" accept="image/*" onchange="handlePartnerRewardPhotoUpload(event, '${rw.id}')" class="hidden" />
+                    </label>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : '<p class="text-slate-500 col-span-full">Nenhum prêmio vinculado a este parceiro ainda.</p>';
+      }
+    }
+
+    function handlePartnerRewardPhotoUpload(event, rewardId) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const rw = state.rewards.find(item => item.id === rewardId && item.partnerId === activePartnerId);
+      if (!rw) return;
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = async function () {
+          const maxW = 520;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          rw.photo = canvas.toDataURL('image/jpeg', 0.78);
+          await saveState({ force: true });
+          renderPartnerPortal();
+          showToast('Foto do prêmio atualizada na vitrine!', 'success');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     async function validatePartnerVoucher(e) {
@@ -2336,14 +2709,22 @@
         return;
       }
 
+      const discPct = Number(partner.discountPercent ?? state.config?.partnerDiscountPercent ?? 20);
+      const grossBrl = Number(vch.costBrl || 0);
+      const netPayoutBrl = vch.netPartnerPayoutBrl !== undefined
+        ? Number(vch.netPartnerPayoutBrl)
+        : Number((grossBrl * (1 - discPct / 100)).toFixed(2));
+      const dlluxSpreadBrl = Number((grossBrl - netPayoutBrl).toFixed(2));
+
       vch.status = 'used';
-      state.rewardPoolBrl = Math.max(0, Number((Number(state.rewardPoolBrl) - Number(vch.costBrl)).toFixed(2)));
-      partner.receivableBrl = Number((Number(partner.receivableBrl || 0) + Number(vch.costBrl)).toFixed(2));
+      state.rewardPoolBrl = Math.max(0, Number((Number(state.rewardPoolBrl) - grossBrl).toFixed(2)));
+      partner.receivableBrl = Number((Number(partner.receivableBrl || 0) + netPayoutBrl).toFixed(2));
+      state.adminRevenueBrl = Number((Number(state.adminRevenueBrl || 0) + dlluxSpreadBrl).toFixed(2));
 
       document.getElementById('partner-voucher-code').value = '';
       await saveState({ force: true });
       renderPartnerPortal();
-      showToast(`Voucher ${vch.code} validado! Repasse de ${formatBRL(vch.costBrl)} creditado.`, 'success');
+      showToast(`Voucher ${vch.code} validado! Repasse Pix de ${formatBRL(netPayoutBrl)} creditado.`, 'success');
     }
 
     // =========================================================
@@ -2365,6 +2746,7 @@
           return;
         }
         authenticatedSessionData.adminFullState = data.fullState;
+        if (data.token) setAuthToken(data.token);
         state = {
           ...JSON.parse(JSON.stringify(defaultState)),
           ...data.fullState,
@@ -2390,7 +2772,8 @@
     function logoutAdminPortal() {
       adminAuthenticated = false;
       authenticatedSessionData.adminFullState = null;
-      state.config.adminPin = '';
+      setAuthToken(null);
+      state.config.adminPin = manualPasswordOverrides.adminPin || defaultState.config.adminPin;
       state.config.clubPixKey = '';
       renderAdminPortal();
     }
@@ -2437,14 +2820,14 @@
 
       const storePct = Number(pctInput.value || 10);
       const prepaid = Number(prepaidInput.value || 0);
-      const sample100 = calcPurchaseBreakdown(100, storePct);
+      const sample60 = calcPurchaseBreakdown(60, storePct);
       const maxSalesCapacity = storePct > 0 ? prepaid / (storePct / 100) : 0;
 
       box.innerHTML = `
-        <p class="font-bold text-emerald-300">📊 Simulação em compra de R$ 100,00 (Acordo ${storePct}%):</p>
-        <p>• Repasse da Loja: <strong class="text-white">${formatBRL(sample100.storeRepasseBrl)}</strong> (descontado do saldo pré-pago)</p>
-        <p>• Fatia Dllux (${sample100.admFeePct}%): <strong class="text-amber-300">${formatBRL(sample100.dlluxShareBrl)}</strong> | Fundo Pontos (${sample100.residentSharePct}%): <strong class="text-emerald-300">${formatBRL(sample100.residentPointsValueBrl)}</strong></p>
-        <p>• Morador ganha: <strong class="text-amber-300">${formatPoints(sample100.pointsEarned)} pts</strong> (1 pt = ${formatBRL(sample100.ptVal)}) • Capacidade do saldo: <strong class="text-white">${formatBRL(maxSalesCapacity)}</strong> em vendas</p>
+        <p class="font-bold text-emerald-300">📊 Simulação em R$ 60,00 gastos (Acordo ${storePct}%):</p>
+        <p>• Repasse da Loja: <strong class="text-white">${formatBRL(sample60.storeRepasseBrl)}</strong> (descontado do saldo pré-pago)</p>
+        <p>• Fatia Dllux (${sample60.admFeePct}%): <strong class="text-amber-300">${formatBRL(sample60.dlluxShareBrl)}</strong> | Fundo Pontos (${sample60.residentSharePct}%): <strong class="text-emerald-300">${formatBRL(sample60.residentPointsValueBrl)}</strong></p>
+        <p>• Morador ganha: <strong class="text-amber-300">${formatPoints(sample60.pointsEarned)} pts</strong> (1 pt = R$ 10 gastos) • Capacidade do saldo: <strong class="text-white">${formatBRL(maxSalesCapacity)}</strong> em vendas</p>
       `;
     }
 
@@ -2525,12 +2908,14 @@
     function openNewPartnerModal() {
       populateSectorSelects();
       document.getElementById('new-partner-name').value = '';
+      document.getElementById('new-partner-address').value = '';
       document.getElementById('new-partner-cnpj').value = '';
       document.getElementById('new-partner-whatsapp').value = '';
+      document.getElementById('new-partner-discount').value = String(state.config?.partnerDiscountPercent ?? 20);
       document.getElementById('new-partner-pix').value = '';
       document.getElementById('new-partner-reward-title').value = '';
       document.getElementById('new-partner-reward-cost').value = '';
-      document.getElementById('new-partner-reward-stock').value = '10';
+      document.getElementById('new-partner-reward-stock').value = '20';
       document.getElementById('new-partner-reward-photo').value = '';
       fillAutoPartnerCredentials();
       openModal('modal-new-partner');
@@ -2566,8 +2951,17 @@
       authScreen.classList.add('hidden');
       dashScreen.classList.remove('hidden');
 
+      const admFeePct = Number(state.config?.adminFeePercent ?? 15);
+      const resSharePct = Math.max(0, 100 - admFeePct);
+      const partnerDiscPct = Number(state.config?.partnerDiscountPercent ?? 20);
+
+      document.getElementById('adm-rule-summary-line').textContent = `1 pt = R$ 10,00 gastos • ${resSharePct}% Lastro Morador / ${admFeePct}% Dllux + ${partnerDiscPct}% Parceiro`;
+      document.getElementById('adm-pool-label').textContent = `Fundo de Lastro (${resSharePct}%)`;
+      document.getElementById('adm-revenue-label').textContent = `Receita Líquida Dllux (${admFeePct}% + ${partnerDiscPct}%)`;
+
       document.getElementById('cfg-admin-pin').value = state.config.adminPin;
-      document.getElementById('cfg-admin-fee').value = state.config.adminFeePercent;
+      document.getElementById('cfg-admin-fee').value = admFeePct;
+      document.getElementById('cfg-partner-discount').value = partnerDiscPct;
       document.getElementById('cfg-club-pix-key').value = state.config.clubPixKey || '';
       document.getElementById('cfg-club-pix-name').value = state.config.clubPixName || '';
       populateSectorSelects();
@@ -2576,6 +2970,8 @@
       document.getElementById('adm-revenue-brl').textContent = formatBRL(state.adminRevenueBrl);
       document.getElementById('adm-residents-count').textContent = state.residents.length;
       document.getElementById('adm-network-count').textContent = `${state.stores.length} / ${state.partners.length}`;
+
+      renderAdminFinancialDashboard();
 
       // Solicitações de Recarga Pix das Lojas
       const rechargesList = document.getElementById('adm-recharge-requests-list');
@@ -2631,7 +3027,8 @@
             <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p class="font-bold text-white">${escapeHtml(p.name)} <span class="text-purple-300">(${escapeHtml(p.code)})</span></p>
-                <p class="text-[11px] text-slate-400">Ramo: ${escapeHtml(p.sector || '-')} • CNPJ: ${escapeHtml(p.cnpj || '-')} • WhatsApp: ${escapeHtml(p.whatsapp || '-')}</p>
+                <p class="text-[11px] text-amber-200/85">📍 ${escapeHtml(p.address || 'Endereço não cadastrado')}</p>
+                <p class="text-[11px] text-slate-400">Ramo: ${escapeHtml(p.sector || '-')} • Desconto: ${p.discountPercent ?? partnerDiscPct}% • WhatsApp: ${escapeHtml(p.whatsapp || '-')}</p>
                 <p class="text-[11px] text-slate-400">Pix: ${escapeHtml(p.pixKey || '-')} • A receber: <strong class="text-purple-300">${formatBRL(p.receivableBrl)}</strong></p>
               </div>
               <div class="flex flex-wrap gap-1.5">
@@ -2650,7 +3047,7 @@
             <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p class="font-bold text-white">${escapeHtml(r.name)} ${r.active === false ? '<span class="text-rose-400">(Bloqueado)</span>' : ''}</p>
-                <p class="text-[11px] text-slate-400">CPF: ${escapeHtml(r.cpf)} • WhatsApp: ${escapeHtml(r.phone || '-')} • <strong class="text-amber-300">${formatPoints(r.points)} pts</strong></p>
+                <p class="text-[11px] text-slate-400">CPF: ${escapeHtml(r.cpf || r.cpfMasked || '-')} • WhatsApp: ${escapeHtml(r.phone || '-')} • <strong class="text-amber-300">${formatPoints(r.points)} pts</strong></p>
               </div>
               <div class="flex gap-1.5">
                 <button onclick="openEditResidentModal('${r.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">✏️ Editar</button>
@@ -2667,7 +3064,7 @@
             <div class="p-3 rounded-2xl bg-slate-950/80 border border-white/10 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p class="font-bold text-white">${escapeHtml(rw.title)}</p>
-                <p class="text-[11px] text-slate-400">Custo: ${formatBRL(rw.costBrl)} (${formatPoints(calcPointsForReward(rw.costBrl))} pts) • Estoque: ${rw.stock}</p>
+                <p class="text-[11px] text-slate-400">Vitrine: ${formatBRL(rw.costBrl)} (${formatPoints(calcPointsForReward(rw.costBrl))} pts) • Estoque: ${rw.stock}</p>
               </div>
               <div class="flex gap-1.5">
                 <button onclick="openEditRewardModal('${rw.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 font-bold">✏️ Editar</button>
@@ -2686,6 +3083,154 @@
             </div>
           `).join('')
         : '<p class="text-slate-500">Nenhum aviso publicado.</p>';
+    }
+
+    function renderAdminFinancialDashboard() {
+      const approvedPurchases = (state.purchaseRequests || []).filter(p => p.status === 'approved');
+      const totalGmv = approvedPurchases.reduce((acc, p) => acc + Number(p.amountBrl || 0), 0);
+      const totalPayable = (state.partners || []).reduce((acc, p) => acc + Number(p.receivableBrl || 0), 0);
+
+      const gmvEl = document.getElementById('fin-total-gmv');
+      const payEl = document.getElementById('fin-total-payable');
+      if (gmvEl) gmvEl.textContent = formatBRL(totalGmv);
+      if (payEl) payEl.textContent = formatBRL(totalPayable);
+
+      // 1. Faturamento individual por loja
+      const storesFinBox = document.getElementById('adm-finance-stores-list');
+      if (storesFinBox) {
+        const storeStats = (state.stores || []).map(store => {
+          const storePurchases = approvedPurchases.filter(p => p.storeId === store.id);
+          const salesBrl = storePurchases.reduce((sum, p) => sum + Number(p.amountBrl || 0), 0);
+          let repasseTotal = 0;
+          let dlluxProfit = 0;
+          let poolGenerated = 0;
+
+          storePurchases.forEach(p => {
+            const b = calcPurchaseBreakdown(p.amountBrl, store.cashbackPercent);
+            repasseTotal += Number(p.repasseBrl ?? b.storeRepasseBrl);
+            dlluxProfit += Number(p.dlluxShareBrl ?? b.dlluxShareBrl);
+            poolGenerated += Number(p.poolShareBrl ?? b.residentPointsValueBrl);
+          });
+
+          const rechargedApproved = (state.rechargeRequests || [])
+            .filter(r => r.storeId === store.id && r.status === 'approved')
+            .reduce((sum, r) => sum + Number(r.amountBrl || 0), 0);
+
+          return {
+            store,
+            salesCount: storePurchases.length,
+            salesBrl,
+            repasseTotal,
+            dlluxProfit,
+            poolGenerated,
+            rechargedApproved
+          };
+        }).sort((a, b) => b.salesBrl - a.salesBrl);
+
+        storesFinBox.innerHTML = storeStats.length
+          ? storeStats.map((item, idx) => `
+              <div class="p-3 rounded-2xl bg-slate-900/90 border border-white/10 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="font-extrabold text-white">#${idx + 1} ${escapeHtml(item.store.name)} <span class="text-slate-400 font-normal">(${escapeHtml(item.store.code)})</span></p>
+                  <span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 font-black">${formatBRL(item.salesBrl)}</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5 text-[11px] pt-1 border-t border-white/5">
+                  <div>
+                    <span class="text-slate-400 block">Vendas / Repasse</span>
+                    <strong class="text-white">${item.salesCount}x • ${formatBRL(item.repasseTotal)}</strong>
+                  </div>
+                  <div>
+                    <span class="text-slate-400 block">Lucro Dllux</span>
+                    <strong class="text-amber-300">${formatBRL(item.dlluxProfit)}</strong>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-slate-400 block">Pré-Pago Livre</span>
+                    <strong class="text-emerald-300">${formatBRL(item.store.prepaidBalanceBrl)}</strong>
+                  </div>
+                </div>
+              </div>
+            `).join('')
+          : '<p class="text-slate-500">Nenhuma loja cadastrada para apurar faturamento.</p>';
+      }
+
+      // 2. Contas a pagar aos parceiros
+      const partnersPayBox = document.getElementById('adm-finance-partners-payable');
+      if (partnersPayBox) {
+        const partnerStats = (state.partners || []).map(partner => {
+          const usedVouchers = (state.vouchers || []).filter(v => v.partnerId === partner.id && v.status === 'used');
+          const pendingVouchers = (state.vouchers || []).filter(v => v.partnerId === partner.id && v.status !== 'used');
+          const grossDelivered = usedVouchers.reduce((sum, v) => sum + Number(v.costBrl || 0), 0);
+          const dlluxDiscountEarned = usedVouchers.reduce((sum, v) => {
+            const discPct = Number(partner.discountPercent ?? state.config?.partnerDiscountPercent ?? 20);
+            const net = v.netPartnerPayoutBrl !== undefined
+              ? Number(v.netPartnerPayoutBrl)
+              : Number((Number(v.costBrl || 0) * (1 - discPct / 100)).toFixed(2));
+            return sum + Math.max(0, Number(v.costBrl || 0) - net);
+          }, 0);
+
+          return {
+            partner,
+            usedCount: usedVouchers.length,
+            pendingCount: pendingVouchers.length,
+            grossDelivered,
+            dlluxDiscountEarned,
+            payableNow: Number(partner.receivableBrl || 0)
+          };
+        }).sort((a, b) => b.payableNow - a.payableNow);
+
+        partnersPayBox.innerHTML = partnerStats.length
+          ? partnerStats.map(item => `
+              <div class="p-3 rounded-2xl bg-slate-900/90 border ${item.payableNow > 0 ? 'border-purple-500/40' : 'border-white/10'} space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <p class="font-extrabold text-white">${escapeHtml(item.partner.name)}</p>
+                    <p class="text-[11px] text-slate-400">Chave Pix: <strong class="text-purple-200">${escapeHtml(item.partner.pixKey || 'Não informada')}</strong></p>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-[10px] text-slate-400 block">A Pagar Agora</span>
+                    <span class="text-sm font-black ${item.payableNow > 0 ? 'text-rose-300' : 'text-emerald-300'}">${formatBRL(item.payableNow)}</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-white/5 text-[11px]">
+                  <span class="text-slate-400">Entregues: <strong class="text-white">${item.usedCount}</strong> (${formatBRL(item.grossDelivered)}) • Margem Dllux: <strong class="text-amber-300">${formatBRL(item.dlluxDiscountEarned)}</strong></span>
+                  <div class="flex gap-1.5">
+                    ${item.partner.pixKey ? `<button type="button" onclick="copyPartnerPixKey('${item.partner.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-white font-bold">📋 Pix</button>` : ''}
+                    ${item.payableNow > 0 ? `<button type="button" onclick="adminSettlePartner('${item.partner.id}')" class="px-2.5 py-1 rounded-lg emerald-gradient text-white font-black">✅ Registrar Pix Pago</button>` : '<span class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 font-bold">Em dia</span>'}
+                  </div>
+                </div>
+              </div>
+            `).join('')
+          : '<p class="text-slate-500">Nenhum parceiro cadastrado.</p>';
+      }
+
+      // 3. Histórico de pagamentos efetuados aos parceiros
+      const historyBox = document.getElementById('adm-finance-payout-history');
+      if (historyBox) {
+        const payouts = state.partnerPayoutHistory || [];
+        historyBox.innerHTML = payouts.length
+          ? payouts.slice(0, 10).map(pay => `
+              <div class="px-3 py-2 rounded-xl bg-slate-900/80 border border-white/5 flex items-center justify-between gap-2">
+                <span class="text-slate-200">✅ Pago <strong>${formatBRL(pay.amountBrl)}</strong> para <strong>${escapeHtml(pay.partnerName)}</strong> <span class="text-slate-400">(Pix: ${escapeHtml(pay.pixKey || '-')})</span></span>
+                <span class="text-[10px] text-slate-400">${escapeHtml(pay.date || '')}</span>
+              </div>
+            `).join('')
+          : '<p class="text-slate-500">Nenhum repasse Pix registrado ainda.</p>';
+      }
+    }
+
+    function copyPartnerPixKey(partnerId) {
+      const partner = state.partners.find(p => p.id === partnerId);
+      if (!partner || !partner.pixKey) {
+        showToast('Chave Pix não cadastrada para este parceiro.', 'error');
+        return;
+      }
+      const temp = document.createElement('textarea');
+      temp.value = partner.pixKey;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      temp.remove();
+      showToast(`Chave Pix de ${partner.name} copiada!`, 'success');
     }
 
     function openViewReceiptModal(requestId) {
@@ -2726,18 +3271,10 @@
 
     function populateSectorSelects() {
       const opts = SECTORS.map(s => `<option value="${s}">${s}</option>`).join('');
-      const el1 = document.getElementById('new-reward-sector');
-      const el2 = document.getElementById('edit-reward-sector');
-      const el3 = document.getElementById('new-store-sector');
-      const el4 = document.getElementById('edit-store-sector');
-      const el5 = document.getElementById('new-partner-sector');
-      const el6 = document.getElementById('edit-partner-sector');
-      if (el1) el1.innerHTML = opts;
-      if (el2) el2.innerHTML = opts;
-      if (el3) el3.innerHTML = opts;
-      if (el4) el4.innerHTML = opts;
-      if (el5) el5.innerHTML = opts;
-      if (el6) el6.innerHTML = opts;
+      ['new-reward-sector', 'edit-reward-sector', 'new-store-sector', 'edit-store-sector', 'new-partner-sector', 'edit-partner-sector'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = opts;
+      });
     }
 
     async function adminCreateStore(e) {
@@ -2785,16 +3322,18 @@
         code,
         password,
         portalSlug: 'loja',
-        extraLine: `📊 *Acordo:* ${cashbackPercent}% (75% p/ pontos a R$ 1,50) | *Saldo Inicial:* ${formatBRL(prepaidBalanceBrl)}`
+        extraLine: `📊 *Acordo:* ${cashbackPercent}% (1 pt = R$ 10 gastos) | *Saldo Inicial:* ${formatBRL(prepaidBalanceBrl)}`
       });
     }
 
     async function adminCreatePartner(e) {
       e.preventDefault();
       const name = document.getElementById('new-partner-name').value.trim();
+      const address = document.getElementById('new-partner-address').value.trim();
       const cnpj = document.getElementById('new-partner-cnpj').value.trim();
       const whatsapp = document.getElementById('new-partner-whatsapp').value.trim();
       const sector = document.getElementById('new-partner-sector').value;
+      const discountPercent = Number(document.getElementById('new-partner-discount').value || 20);
       const code = document.getElementById('new-partner-code').value.trim().toUpperCase();
       const password = document.getElementById('new-partner-pass').value.trim();
       const pixKey = document.getElementById('new-partner-pix').value.trim();
@@ -2815,9 +3354,11 @@
         code,
         password,
         name,
+        address,
         cnpj,
         whatsapp,
         sector,
+        discountPercent,
         pixKey,
         receivableBrl: 0,
         active: true
@@ -2904,7 +3445,6 @@
       showToast('Prêmio publicado na vitrine!', 'success');
     }
 
-    // Edição de Loja
     function openEditStoreModal(storeId) {
       const s = state.stores.find(item => item.id === storeId);
       if (!s) return;
@@ -2946,16 +3486,17 @@
       showToast('Loja atualizada!', 'success');
     }
 
-    // Edição de Parceiro
     function openEditPartnerModal(partnerId) {
       const p = state.partners.find(item => item.id === partnerId);
       if (!p) return;
       populateSectorSelects();
       document.getElementById('edit-partner-id').value = p.id;
       document.getElementById('edit-partner-name').value = p.name;
+      document.getElementById('edit-partner-address').value = p.address || '';
       document.getElementById('edit-partner-cnpj').value = p.cnpj || '';
       document.getElementById('edit-partner-whatsapp').value = p.whatsapp || '';
       document.getElementById('edit-partner-sector').value = p.sector || SECTORS[0];
+      document.getElementById('edit-partner-discount').value = p.discountPercent ?? state.config?.partnerDiscountPercent ?? 20;
       document.getElementById('edit-partner-code').value = p.code;
       document.getElementById('edit-partner-pass').value = p.password || p.pin || '1234';
       document.getElementById('edit-partner-pix').value = p.pixKey || '';
@@ -2969,9 +3510,11 @@
       const p = state.partners.find(item => item.id === id);
       if (!p) return;
       p.name = document.getElementById('edit-partner-name').value.trim();
+      p.address = document.getElementById('edit-partner-address').value.trim();
       p.cnpj = document.getElementById('edit-partner-cnpj').value.trim();
       p.whatsapp = document.getElementById('edit-partner-whatsapp').value.trim();
       p.sector = document.getElementById('edit-partner-sector').value;
+      p.discountPercent = Number(document.getElementById('edit-partner-discount').value || 20);
       p.code = document.getElementById('edit-partner-code').value.trim().toUpperCase();
       p.password = document.getElementById('edit-partner-pass').value.trim();
       p.pin = p.password;
@@ -2985,13 +3528,12 @@
       showToast('Parceiro atualizado!', 'success');
     }
 
-    // Edição de Morador
     function openEditResidentModal(residentId) {
       const r = state.residents.find(item => item.id === residentId);
       if (!r) return;
       document.getElementById('edit-res-id').value = r.id;
       document.getElementById('edit-res-name').value = r.name;
-      document.getElementById('edit-res-cpf').value = r.cpf;
+      document.getElementById('edit-res-cpf').value = r.cpf || r.cpfMasked || '';
       document.getElementById('edit-res-phone').value = r.phone || '';
       document.getElementById('edit-res-pass').value = r.password || r.pin || '1234';
       document.getElementById('edit-res-points').value = r.points;
@@ -3023,7 +3565,6 @@
       showToast('Cadastro do morador atualizado!', 'success');
     }
 
-    // Edição de Prêmio
     function openEditRewardModal(rewardId) {
       const rw = state.rewards.find(item => item.id === rewardId);
       if (!rw) return;
@@ -3069,10 +3610,22 @@
     async function adminSettlePartner(partnerId) {
       const partner = state.partners.find(p => p.id === partnerId);
       if (!partner) return;
+      const amountPaid = Number(partner.receivableBrl || 0);
+      if (amountPaid > 0) {
+        if (!Array.isArray(state.partnerPayoutHistory)) state.partnerPayoutHistory = [];
+        state.partnerPayoutHistory.unshift({
+          id: 'pay-' + Date.now(),
+          partnerId: partner.id,
+          partnerName: partner.name,
+          pixKey: partner.pixKey || '-',
+          amountBrl: amountPaid,
+          date: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+        });
+      }
       partner.receivableBrl = 0;
       await saveState({ force: true });
       renderAdminPortal();
-      showToast(`Repasse Pix de ${partner.name} marcado como pago!`, 'success');
+      showToast(`Repasse Pix de ${formatBRL(amountPaid)} para ${partner.name} registrado como pago!`, 'success');
     }
 
     async function adminToggleResident(residentId) {
@@ -3098,23 +3651,28 @@
       manualPasswordOverrides.adminPin = newAdminPin;
       persistPasswordOverrides();
       state.config.adminFeePercent = Number(document.getElementById('cfg-admin-fee').value);
+      state.config.partnerDiscountPercent = Number(document.getElementById('cfg-partner-discount').value || 20);
+      state.config.pointValueBrl = getPointBackingValueBrl();
       state.config.clubPixKey = document.getElementById('cfg-club-pix-key').value.trim();
       state.config.clubPixName = document.getElementById('cfg-club-pix-name').value.trim();
       await saveState({ force: true });
       closeModal('modal-admin-config');
-      showToast('Configurações salvas!', 'success');
+      renderAdminPortal();
+      showToast('Configurações e regras financeiras salvas!', 'success');
     }
 
     async function sendPushBroadcast(e) {
       e.preventDefault();
       const audience = document.getElementById('push-target-audience').value;
       const text = document.getElementById('push-message-text').value.trim();
-      state.pushMessages.unshift({
+      const newMsg = {
         id: 'msg-' + Date.now(),
         audience,
         text,
         date: new Date().toLocaleDateString('pt-BR')
-      });
+      };
+      markPushIdSeen(newMsg.id);
+      state.pushMessages.unshift(newMsg);
       document.getElementById('push-message-text').value = '';
       await saveState({ force: true });
       renderCurrentView();
@@ -3124,6 +3682,11 @@
     function renderPushBanner() {
       const box = document.getElementById('global-push-banner');
       if (!box) return;
+      if (!isCurrentPortalAuthenticated()) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
       const visible = state.pushMessages.filter(m => m.audience === 'all' || m.audience === activeView);
       if (!visible.length) {
         box.classList.add('hidden');
@@ -3183,9 +3746,10 @@
         vouchers: [],
         purchaseRequests: [],
         rechargeRequests: [],
+        partnerPayoutHistory: [],
         pushMessages: []
       };
-      activeResidentId = null;
+      setActiveResidentSession(null);
       activeStoreId = null;
       activePartnerId = null;
       await saveState({ force: true, action: 'reset', reset: true });
@@ -3234,6 +3798,7 @@
     });
 
     window.addEventListener('DOMContentLoaded', async () => {
+      updatePushPermissionButton();
       populateSectorSelects();
       applyInitialRouteFromUrl();
       await loadFromCloudIfAvailable(true);
