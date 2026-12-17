@@ -418,6 +418,162 @@
         </div>
       </div>
     </section>
+
+    <!-- ========================================================= -->
+    <!-- PORTAL 4: MASTER ADM                                      -->
+    <!-- ========================================================= -->
+    <section id="view-admin" class="hidden space-y-6 animate-fade">
+      <!-- LOGIN ADM -->
+      <div id="admin-auth-screen" class="max-w-md mx-auto glass-card rounded-3xl p-6 space-y-5 border border-amber-500/20">
+        <div class="text-center space-y-1">
+          <span class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 text-[11px] font-bold">Painel Master ADM</span>
+          <h2 class="text-xl font-black text-white pt-1">Acesso da Administração</h2>
+          <p class="text-xs text-slate-400">Digite o PIN Master ADM para gerenciar o clube</p>
+        </div>
+
+        <form onsubmit="loginAdminInline(event)" class="space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">PIN Master ADM</label>
+            <div class="relative">
+              <input type="password" id="inline-admin-pin" required placeholder="Digite seu PIN ADM" class="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+              <button type="button" onclick="togglePasswordVisibility('inline-admin-pin', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-slate-400 hover:text-white text-xs font-bold">👁️</button>
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl gold-gradient text-slate-950 font-black text-sm shadow-lg">Entrar no Painel ADM</button>
+        </form>
+      </div>
+
+      <!-- DASHBOARD ADM LOGADO -->
+      <div id="admin-dashboard-screen" class="hidden space-y-6">
+        <div class="glass-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-4 border border-amber-500/20">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 text-[11px] font-bold">🛡️ ADMINISTRAÇÃO GERAL</span>
+            <h2 class="text-lg font-black text-white mt-1">Painel Master ADM — Dllux</h2>
+            <p id="adm-rule-summary-line" class="text-xs text-slate-400">1 pt = R$ 10,00 gastos • 85% Lastro Morador / 15% Dllux + 20% Parceiro</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openModal('modal-admin-config')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white">⚙️ Regras & Backup</button>
+            <button type="button" onclick="logoutAdminPortal()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 text-rose-300 text-xs font-bold">Sair</button>
+          </div>
+        </div>
+
+        <!-- LINKS EXCLUSIVOS -->
+        <div class="glass-card rounded-3xl p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold text-slate-300">🔗 Copiar links isolados dos portais:</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="copyIsolatedPortalLink('morador')" class="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 font-bold">👤 Morador</button>
+            <button type="button" onclick="copyIsolatedPortalLink('loja')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 font-bold">🏪 Loja</button>
+            <button type="button" onclick="copyIsolatedPortalLink('parceiro')" class="px-3 py-1.5 rounded-xl bg-purple-500/20 text-purple-300 font-bold">🎁 Parceiro</button>
+            <button type="button" onclick="copyIsolatedPortalLink('admin')" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 font-bold">🛡️ ADM</button>
+          </div>
+        </div>
+
+        <!-- INDICADORES PRINCIPAIS -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass-card rounded-2xl p-4 border border-emerald-500/20">
+            <p id="adm-pool-label" class="text-[11px] text-slate-400">Fundo de Lastro (85%)</p>
+            <p id="adm-pool-brl" class="text-xl font-black text-emerald-400 mt-1">R$ 0,00</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 border border-amber-500/20">
+            <p id="adm-revenue-label" class="text-[11px] text-slate-400">Receita Líquida Dllux</p>
+            <p id="adm-revenue-brl" class="text-xl font-black text-amber-400 mt-1">R$ 0,00</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 border border-white/10">
+            <p class="text-[11px] text-slate-400">Moradores Cadastrados</p>
+            <p id="adm-residents-count" class="text-xl font-black text-white mt-1">0</p>
+          </div>
+          <div class="glass-card rounded-2xl p-4 border border-white/10">
+            <p class="text-[11px] text-slate-400">Lojas / Parceiros</p>
+            <p id="adm-network-count" class="text-xl font-black text-white mt-1">0 / 0</p>
+          </div>
+        </div>
+
+        <!-- PAINEL FINANCEIRO CONSOLIDADO -->
+        <div class="glass-card rounded-3xl p-5 space-y-4 border border-emerald-500/20">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">📊 Financeiro Consolidado</h3>
+              <p class="text-[11px] text-slate-400">Faturamento por loja e contas a pagar aos parceiros</p>
+            </div>
+            <div class="flex flex-wrap gap-3 text-xs">
+              <span class="px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 font-bold">Vendas Geradas: <strong id="fin-total-gmv">R$ 0,00</strong></span>
+              <span class="px-3 py-1 rounded-xl bg-rose-500/15 text-rose-300 font-bold">A Pagar Parceiros: <strong id="fin-total-payable">R$ 0,00</strong></span>
+            </div>
+          </div>
+          <div class="grid md:grid-cols-2 gap-4 text-xs">
+            <div class="space-y-2">
+              <p class="font-bold text-slate-300">🏪 Faturamento por Loja</p>
+              <div id="adm-finance-stores-list" class="space-y-2"></div>
+            </div>
+            <div class="space-y-2">
+              <p class="font-bold text-slate-300">🎁 Contas a Pagar aos Parceiros</p>
+              <div id="adm-finance-partners-payable" class="space-y-2"></div>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-white/10 space-y-2 text-xs">
+            <p class="font-bold text-slate-300">💸 Histórico de Repasses Pix Pagos</p>
+            <div id="adm-finance-payout-history" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <!-- SOLICITAÇÕES DE RECARGA PIX -->
+        <div class="glass-card rounded-3xl p-5 space-y-3 border border-amber-500/20">
+          <h3 class="text-sm font-extrabold text-white">💳 Solicitações de Recarga Pix das Lojas</h3>
+          <div id="adm-recharge-requests-list" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- LOJAS & PARCEIROS -->
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="glass-card rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-white">🏪 Lojas Conveniadas</h3>
+              <button type="button" onclick="openNewStoreModal()" class="px-3 py-1.5 rounded-xl emerald-gradient text-white text-xs font-black">+ Nova Loja</button>
+            </div>
+            <div id="adm-stores-list" class="space-y-2 text-xs"></div>
+          </div>
+
+          <div class="glass-card rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-white">🎁 Parceiros de Resgate</h3>
+              <button type="button" onclick="openNewPartnerModal()" class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-black">+ Novo Parceiro</button>
+            </div>
+            <div id="adm-partners-list" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- MORADORES & PRÊMIOS -->
+        <div class="grid md:grid-cols-2 gap-4">
+          <div class="glass-card rounded-3xl p-5 space-y-3">
+            <h3 class="text-sm font-extrabold text-white">👥 Moradores Cadastrados</h3>
+            <div id="adm-residents-list" class="space-y-2 text-xs max-h-80 overflow-y-auto"></div>
+          </div>
+
+          <div class="glass-card rounded-3xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-extrabold text-white">🏆 Vitrine de Prêmios</h3>
+              <button type="button" onclick="openNewRewardModal()" class="px-3 py-1.5 rounded-xl gold-gradient text-slate-950 text-xs font-black">+ Novo Prêmio</button>
+            </div>
+            <div id="adm-rewards-list" class="space-y-2 text-xs max-h-80 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- AVISOS PUSH -->
+        <div class="glass-card rounded-3xl p-5 space-y-3">
+          <h3 class="text-sm font-extrabold text-white">📣 Disparar Aviso Push no Clube</h3>
+          <form onsubmit="sendPushBroadcast(event)" class="grid sm:grid-cols-4 gap-2 text-xs">
+            <select id="push-target-audience" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white">
+              <option value="all">Todos</option>
+              <option value="morador">Só Moradores</option>
+              <option value="loja">Só Lojas</option>
+              <option value="parceiro">Só Parceiros</option>
+            </select>
+            <input type="text" id="push-message-text" required placeholder="Escreva o aviso para os usuários logados..." class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+            <button type="submit" class="py-2.5 rounded-xl gold-gradient text-slate-950 font-black">Publicar Aviso</button>
+          </form>
+          <div id="adm-push-history" class="space-y-1.5 text-xs"></div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- ========================================================= -->
