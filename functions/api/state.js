@@ -255,6 +255,8 @@ function mergeSecretsIntoState(incomingState, existingState, passwordOverrides) 
         pin: String(resolvedPass)
       };
     });
+  }
+
   // Preserva imagens de comprovantes apenas enquanto estiverem pendentes (limpa base64 após aprovação/recusa)
   if (Array.isArray(merged.rechargeRequests)) {
     merged.rechargeRequests = merged.rechargeRequests.map(req => {
