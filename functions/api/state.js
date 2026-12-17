@@ -29,13 +29,95 @@ function maskCpf(cpf) {
   return `${d.slice(0, 3)}.***.***-${d.slice(9)}`;
 }
 
+// =========================================================
+// SEGURANÇA: TOKEN HMAC-SHA256 + PROTEÇÃO ANTI-FORÇA BRUTA
+// =========================================================
+const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 dias
+const adminAttempts = new Map(); // ip -> { count, lockedUntil }
+
+async function getSigningKey(env) {
+  const secret = String(env.AUTH_SECRET || 'clube-dllux-vp-solange-hmac-key-v1-configure-AUTH_SECRET');
+  const enc = new TextEncoder();
+  return crypto.subtle.importKey(
+    'raw',
+    enc.encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify']
+  );
+}
+
+function toBase64Url(str) {
+  return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromBase64Url(str) {
+  const pad = str.length % 4 === 0 ? '' : '='.repeat(4 - (str.length % 4));
+  return atob(str.replace(/-/g, '+').replace(/_/g, '/') + pad);
+}
+
+async function createSessionToken(payload, env) {
+  const data = { ...payload, exp: Date.now() + TOKEN_TTL_MS };
+  const encoded = toBase64Url(JSON.stringify(data));
+  const key = await getSigningKey(env);
+  const sigBuf = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(encoded));
+  const sig = toBase64Url(String.fromCharCode(...new Uint8Array(sigBuf)));
+  return `${encoded}.${sig}`;
+}
+
+async function verifySessionToken(request, env) {
+  const authHeader = request.headers.get('Authorization') || '';
+  if (!authHeader.startsWith('Bearer ')) return null;
+  const token = authHeader.slice(7).trim();
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  try {
+    const [encoded, sig] = parts;
+    const key = await getSigningKey(env);
+    const sigBytes = Uint8Array.from(fromBase64Url(sig), c => c.charCodeAt(0));
+    const valid = await crypto.subtle.verify('HMAC', key, sigBytes, new TextEncoder().encode(encoded));
+    if (!valid) return null;
+    const payload = JSON.parse(fromBase64Url(encoded));
+    if (!payload.exp || Date.now() > payload.exp) return null;
+    return payload;
+  } catch (e) {
+    return null;
+  }
+}
+
+function checkAdminRateLimit(request) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const entry = adminAttempts.get(ip);
+  if (!entry) return { allowed: true, ip };
+  if (entry.lockedUntil && Date.now() < entry.lockedUntil) {
+    const secs = Math.ceil((entry.lockedUntil - Date.now()) / 1000);
+    return { allowed: false, ip, retrySeconds: secs };
+  }
+  return { allowed: true, ip };
+}
+
+function registerAdminFailure(ip) {
+  const entry = adminAttempts.get(ip) || { count: 0, lockedUntil: 0 };
+  entry.count += 1;
+  if (entry.count >= 5) {
+    entry.lockedUntil = Date.now() + 5 * 60 * 1000; // Bloqueia por 5 min após 5 erros
+    entry.count = 0;
+  }
+  adminAttempts.set(ip, entry);
+}
+
+function clearAdminFailure(ip) {
+  adminAttempts.delete(ip);
+}
+
 // Remove senhas, PINs, respostas secretas, chaves Pix e comprovantes da resposta pública
 function sanitizePublicState(rawState) {
   const src = JSON.parse(JSON.stringify(rawState || {}));
   return {
     config: {
-      adminFeePercent: src.config?.adminFeePercent ?? 25,
-      pointValueBrl: src.config?.pointValueBrl ?? 1.5
+      adminFeePercent: src.config?.adminFeePercent ?? 15,
+      partnerDiscountPercent: src.config?.partnerDiscountPercent ?? 20,
+      pointValueBrl: src.config?.pointValueBrl ?? 0.85
     },
     rewardPoolBrl: Number(src.rewardPoolBrl || 0),
     adminRevenueBrl: Number(src.adminRevenueBrl || 0),
@@ -173,17 +255,17 @@ function mergeSecretsIntoState(incomingState, existingState, passwordOverrides) 
         pin: String(resolvedPass)
       };
     });
-  }
-
-  // Preserva imagens de comprovantes já gravadas no D1 quando o cliente envia lista sanitizada
+  // Preserva imagens de comprovantes apenas enquanto estiverem pendentes (limpa base64 após aprovação/recusa)
   if (Array.isArray(merged.rechargeRequests)) {
     merged.rechargeRequests = merged.rechargeRequests.map(req => {
       const oldReq = Array.isArray(old.rechargeRequests)
         ? old.rechargeRequests.find(o => o.id === req.id)
         : null;
+      const isFinalized = req.status === 'approved' || req.status === 'rejected';
       return {
         ...req,
-        receiptData: req.receiptData || (oldReq && oldReq.receiptData) || ''
+        receiptData: isFinalized ? '' : (req.receiptData || (oldReq && oldReq.receiptData) || ''),
+        hasReceipt: Boolean(req.receiptData || (oldReq && oldReq.receiptData) || req.hasReceipt)
       };
     });
   }
@@ -252,11 +334,31 @@ export async function onRequestPost({ request, env }) {
       const fullState = existingState || {};
 
       if (role === 'admin') {
-        const expectedPin = String(fullState.config?.adminPin || DEFAULT_SECRETS.adminPin);
-        if (String(body.pin || '').trim() !== expectedPin) {
+        const limit = checkAdminRateLimit(request);
+        if (!limit.allowed) {
+          return new Response(
+            JSON.stringify({ ok: false, error: `Muitas tentativas incorretas. Aguarde ${limit.retrySeconds}s.` }),
+            { status: 429, headers }
+          );
+        }
+        const expectedPin = String(
+          (fullState.config && fullState.config.adminPin) ? fullState.config.adminPin : DEFAULT_SECRETS.adminPin
+        ).trim();
+        const typedPin = String(body.pin || '').trim();
+        if (!typedPin || typedPin !== expectedPin) {
+          registerAdminFailure(limit.ip);
           return new Response(JSON.stringify({ ok: false, error: 'PIN Master ADM incorreto.' }), { status: 401, headers });
         }
-        return new Response(JSON.stringify({ ok: true, fullState }), { headers });
+        clearAdminFailure(limit.ip);
+        const safeAdminState = {
+          ...fullState,
+          config: {
+            ...(fullState.config || {}),
+            adminPin: expectedPin
+          }
+        };
+        const token = await createSessionToken({ role: 'admin', id: 'admin' }, env);
+        return new Response(JSON.stringify({ ok: true, token, fullState: safeAdminState }), { headers });
       }
 
       if (role === 'loja') {
@@ -268,8 +370,10 @@ export async function onRequestPost({ request, env }) {
         if (!store) {
           return new Response(JSON.stringify({ ok: false, error: 'Código ou senha da loja inválidos.' }), { status: 401, headers });
         }
+        const token = await createSessionToken({ role: 'loja', id: store.id, code: store.code }, env);
         return new Response(JSON.stringify({
           ok: true,
+          token,
           store,
           clubPix: {
             clubPixKey: fullState.config?.clubPixKey || '',
@@ -287,7 +391,8 @@ export async function onRequestPost({ request, env }) {
         if (!partner) {
           return new Response(JSON.stringify({ ok: false, error: 'Código ou senha do parceiro inválidos.' }), { status: 401, headers });
         }
-        return new Response(JSON.stringify({ ok: true, partner }), { headers });
+        const token = await createSessionToken({ role: 'parceiro', id: partner.id, code: partner.code }, env);
+        return new Response(JSON.stringify({ ok: true, token, partner }), { headers });
       }
 
       if (role === 'morador') {
@@ -305,7 +410,8 @@ export async function onRequestPost({ request, env }) {
         if (resident.active === false) {
           return new Response(JSON.stringify({ ok: false, error: 'Cadastro bloqueado. Procure a administração.' }), { status: 403, headers });
         }
-        return new Response(JSON.stringify({ ok: true, resident }), { headers });
+        const token = await createSessionToken({ role: 'morador', id: resident.id }, env);
+        return new Response(JSON.stringify({ ok: true, token, resident }), { headers });
       }
 
       if (role === 'morador-recover') {
@@ -330,21 +436,58 @@ export async function onRequestPost({ request, env }) {
         await env.DB.prepare(
           `UPDATE neighborhoods SET state_json = ?1, updated_at = datetime('now') WHERE id = ?2`
         ).bind(JSON.stringify(fullState), neighborhoodId).run();
-        return new Response(JSON.stringify({ ok: true, resident }), { headers });
+        const token = await createSessionToken({ role: 'morador', id: resident.id }, env);
+        return new Response(JSON.stringify({ ok: true, token, resident }), { headers });
       }
 
       return new Response(JSON.stringify({ ok: false, error: 'Perfil de autenticação inválido.' }), { status: 400, headers });
     }
 
-    // 2. PERSISTÊNCIA SEGURA DO ESTADO
+    // 2. PERSISTÊNCIA SEGURA DO ESTADO (EXIGE TOKEN DE SESSÃO)
     const isResetRequest = action === 'reset' || !!body.reset;
     if (!id || !state) {
       return new Response(JSON.stringify({ ok: false, error: 'Dados inválidos' }), { status: 400, headers });
     }
 
+    const session = await verifySessionToken(request, env);
+    if (!session) {
+      return new Response(
+        JSON.stringify({ ok: false, error: 'Sessão inválida ou expirada. Faça login novamente.' }),
+        { status: 401, headers }
+      );
+    }
+
+    // Apenas Master ADM pode zerar cadastros
+    if (isResetRequest && session.role !== 'admin') {
+      return new Response(
+        JSON.stringify({ ok: false, error: 'Apenas o Master ADM pode zerar cadastros.' }),
+        { status: 403, headers }
+      );
+    }
+
     const stateToPersist = isResetRequest
       ? JSON.parse(JSON.stringify(state))
       : mergeSecretsIntoState(state, existingState, passwordOverrides);
+
+    // Trava no servidor: impede saldo pré-pago negativo de lojas ou pontos negativos de moradores
+    if (!isResetRequest && Array.isArray(stateToPersist.stores)) {
+      const invalidStore = stateToPersist.stores.find(s => Number(s.prepaidBalanceBrl || 0) < -0.009);
+      if (invalidStore) {
+        return new Response(
+          JSON.stringify({ ok: false, error: `Saldo pré-pago insuficiente na loja ${invalidStore.name}.` }),
+          { status: 400, headers }
+        );
+      }
+    }
+    if (!isResetRequest && Array.isArray(stateToPersist.residents)) {
+      const invalidRes = stateToPersist.residents.find(r => Number(r.points || 0) < -0.009);
+      if (invalidRes) {
+        return new Response(
+          JSON.stringify({ ok: false, error: `Saldo de pontos insuficiente para ${invalidRes.name}.` }),
+          { status: 400, headers }
+        );
+      }
+    }
 
     await env.DB.prepare(
       `INSERT INTO neighborhoods (id, name, region, sigla, state_json, updated_at)
