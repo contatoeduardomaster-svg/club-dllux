@@ -278,10 +278,15 @@
         <div class="text-center space-y-1">
           <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">Portal Loja / Balcão</span>
           <h2 class="text-xl font-black text-white pt-1">Acesso do Lojista</h2>
-          <p class="text-xs text-slate-400">Entre com o código da loja e senha para pontuar clientes</p>
+          <p class="text-xs text-slate-400">Entre com o código da loja ou crie sua conta em 30 segundos</p>
         </div>
 
-        <form onsubmit="loginStoreInline(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-950 border border-white/10">
+          <button id="tab-store-login" type="button" onclick="setStoreAuthMode('login')" class="py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 transition">Já tenho conta</button>
+          <button id="tab-store-register" type="button" onclick="setStoreAuthMode('register')" class="py-2 rounded-xl text-xs font-bold text-slate-300 transition">Criar minha loja</button>
+        </div>
+
+        <form id="form-store-login" onsubmit="loginStoreInline(event)" class="space-y-3 text-xs">
           <div>
             <label class="block font-bold text-slate-300 mb-1">Código da Loja</label>
             <input type="text" id="inline-store-code" required value="LOJA-VP01" placeholder="Ex: LOJA-VP01" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm uppercase" />
@@ -294,6 +299,39 @@
             </div>
           </div>
           <button type="submit" class="w-full py-3 rounded-xl emerald-gradient text-white font-black text-sm">Acessar Balcão da Loja</button>
+        </form>
+
+        <!-- AUTO-CADASTRO LOJA (10% E R$ 50,00 TRAVADOS NO SERVIDOR) -->
+        <form id="form-store-register" onsubmit="registerStoreAccount(event)" class="hidden space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Nome Fantasia da Loja</label>
+            <input type="text" id="reg-store-name" required placeholder="Ex: Padaria Estrela da Vila" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">CNPJ (ou CPF)</label>
+              <input type="text" id="reg-store-cnpj" required oninput="formatCnpjInput(this)" placeholder="00.000.000/0001-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">WhatsApp</label>
+              <input type="tel" id="reg-store-whatsapp" required oninput="formatPhoneInput(this)" placeholder="(11) 99999-8888" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Ramo / Setor</label>
+            <select id="reg-store-sector" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white"></select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Crie sua Senha</label>
+            <div class="relative">
+              <input type="password" id="reg-store-pass" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+              <button type="button" onclick="togglePasswordVisibility('reg-store-pass', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-slate-400 hover:text-white text-xs font-bold">👁️</button>
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-emerald-200 leading-relaxed">
+            ✅ <strong>Adesão Automática:</strong> taxa padrão de <strong>10% sobre vendas</strong> (sem mensalidade) + <strong>R$ 50,00 de limite inicial de teste</strong> liberado na hora!
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl emerald-gradient text-white font-black text-sm">Criar Minha Loja e Entrar</button>
         </form>
       </div>
 
@@ -360,10 +398,15 @@
         <div class="text-center space-y-1">
           <span class="px-3 py-1 rounded-full bg-purple-500/15 text-purple-300 text-[11px] font-bold">Portal do Parceiro</span>
           <h2 class="text-xl font-black text-white pt-1">Validar Vouchers & Prêmios</h2>
-          <p class="text-xs text-slate-400">Entre com o código do parceiro e senha para dar baixa nos prêmios</p>
+          <p class="text-xs text-slate-400">Entre com o código do parceiro ou cadastre-se grátis na vitrine</p>
         </div>
 
-        <form onsubmit="loginPartnerInline(event)" class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-950 border border-white/10">
+          <button id="tab-partner-login" type="button" onclick="setPartnerAuthMode('login')" class="py-2 rounded-xl text-xs font-extrabold bg-purple-500 text-white transition">Já sou parceiro</button>
+          <button id="tab-partner-register" type="button" onclick="setPartnerAuthMode('register')" class="py-2 rounded-xl text-xs font-bold text-slate-300 transition">Quero ser parceiro</button>
+        </div>
+
+        <form id="form-partner-login" onsubmit="loginPartnerInline(event)" class="space-y-3 text-xs">
           <div>
             <label class="block font-bold text-slate-300 mb-1">Código do Parceiro</label>
             <input type="text" id="inline-partner-code" required placeholder="Ex: PARC-01" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm uppercase" />
@@ -376,6 +419,49 @@
             </div>
           </div>
           <button type="submit" class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-sm">Entrar no Portal Parceiro</button>
+        </form>
+
+        <!-- AUTO-CADASTRO PARCEIRO (20% DE DESCONTO TRAVADO NO SERVIDOR) -->
+        <form id="form-partner-register" onsubmit="registerPartnerAccount(event)" class="hidden space-y-3 text-xs">
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Nome do Estabelecimento</label>
+            <input type="text" id="reg-partner-name" required placeholder="Ex: Lanchonete Sabor do Bairro" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+          </div>
+          <div>
+            <label class="block font-bold text-amber-300 mb-1">📍 Endereço de Retirada do Prêmio</label>
+            <input type="text" id="reg-partner-address" required placeholder="Rua, número e bairro" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">CNPJ (ou CPF)</label>
+              <input type="text" id="reg-partner-cnpj" required oninput="formatCnpjInput(this)" placeholder="00.000.000/0001-00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">WhatsApp</label>
+              <input type="tel" id="reg-partner-whatsapp" required oninput="formatPhoneInput(this)" placeholder="(11) 99999-8888" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">Ramo / Setor</label>
+              <select id="reg-partner-sector" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white"></select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-300 mb-1">Chave Pix</label>
+              <input type="text" id="reg-partner-pix" required placeholder="Para receber" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/10 text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-300 mb-1">Crie sua Senha</label>
+            <div class="relative">
+              <input type="password" id="reg-partner-pass" required minlength="4" placeholder="Mínimo 4 caracteres" class="w-full px-3.5 py-2.5 pr-11 rounded-xl bg-slate-950 border border-white/10 text-white text-sm" />
+              <button type="button" onclick="togglePasswordVisibility('reg-partner-pass', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-slate-400 hover:text-white text-xs font-bold">👁️</button>
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl bg-purple-500/10 border border-purple-500/30 text-[11px] text-purple-200 leading-relaxed">
+            🎁 <strong>Adesão Grátis:</strong> você entra na vitrine com <strong>20% de desconto padrão</strong> sobre o valor do prêmio e recebe via Pix a cada retirada validada.
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-sm">Criar Conta de Parceiro e Entrar</button>
         </form>
       </div>
 
@@ -2425,6 +2511,65 @@
     // =========================================================
     // PORTAL 2: LOJA / BALCÃO
     // =========================================================
+    function setStoreAuthMode(mode) {
+      const loginForm = document.getElementById('form-store-login');
+      const regForm = document.getElementById('form-store-register');
+      const tabLogin = document.getElementById('tab-store-login');
+      const tabReg = document.getElementById('tab-store-register');
+      const isLogin = mode === 'login';
+      if (loginForm) loginForm.classList.toggle('hidden', !isLogin);
+      if (regForm) regForm.classList.toggle('hidden', isLogin);
+      if (tabLogin) {
+        tabLogin.className = isLogin
+          ? 'py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 transition'
+          : 'py-2 rounded-xl text-xs font-bold text-slate-300 transition';
+      }
+      if (tabReg) {
+        tabReg.className = !isLogin
+          ? 'py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 transition'
+          : 'py-2 rounded-xl text-xs font-bold text-slate-300 transition';
+      }
+      if (!isLogin) populateSectorSelects();
+    }
+
+    async function registerStoreAccount(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-store-name').value.trim();
+      const cnpj = document.getElementById('reg-store-cnpj').value.trim();
+      const whatsapp = document.getElementById('reg-store-whatsapp').value.trim();
+      const sector = document.getElementById('reg-store-sector').value;
+      const password = document.getElementById('reg-store-pass').value.trim();
+
+      try {
+        const resp = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'auto-register-store',
+            id: NEIGHBORHOOD_ID,
+            name,
+            cnpj,
+            whatsapp,
+            sector,
+            password
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok || !data.store) {
+          showToast(data.error || 'Não foi possível criar a loja.', 'error');
+          return;
+        }
+        authenticatedSessionData.storePrivate = data.store;
+        if (data.token) setAuthToken(data.token);
+        state.stores.push(data.store);
+        activeStoreId = data.store.id;
+        renderStorePortal();
+        showToast(`Loja criada! Seu código de acesso é ${data.store.code}`, 'success');
+      } catch (err) {
+        showToast('Erro de conexão ao criar loja.', 'error');
+      }
+    }
+
     async function loginStoreInline(e) {
       e.preventDefault();
       const code = document.getElementById('inline-store-code').value.trim().toUpperCase();
@@ -2712,6 +2857,69 @@
     // =========================================================
     // PORTAL 3: PARCEIRO DE RESGATE (COM DESÁGIO 20% PARA DLLUX)
     // =========================================================
+    function setPartnerAuthMode(mode) {
+      const loginForm = document.getElementById('form-partner-login');
+      const regForm = document.getElementById('form-partner-register');
+      const tabLogin = document.getElementById('tab-partner-login');
+      const tabReg = document.getElementById('tab-partner-register');
+      const isLogin = mode === 'login';
+      if (loginForm) loginForm.classList.toggle('hidden', !isLogin);
+      if (regForm) regForm.classList.toggle('hidden', isLogin);
+      if (tabLogin) {
+        tabLogin.className = isLogin
+          ? 'py-2 rounded-xl text-xs font-extrabold bg-purple-500 text-white transition'
+          : 'py-2 rounded-xl text-xs font-bold text-slate-300 transition';
+      }
+      if (tabReg) {
+        tabReg.className = !isLogin
+          ? 'py-2 rounded-xl text-xs font-extrabold bg-purple-500 text-white transition'
+          : 'py-2 rounded-xl text-xs font-bold text-slate-300 transition';
+      }
+      if (!isLogin) populateSectorSelects();
+    }
+
+    async function registerPartnerAccount(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-partner-name').value.trim();
+      const address = document.getElementById('reg-partner-address').value.trim();
+      const cnpj = document.getElementById('reg-partner-cnpj').value.trim();
+      const whatsapp = document.getElementById('reg-partner-whatsapp').value.trim();
+      const sector = document.getElementById('reg-partner-sector').value;
+      const pixKey = document.getElementById('reg-partner-pix').value.trim();
+      const password = document.getElementById('reg-partner-pass').value.trim();
+
+      try {
+        const resp = await fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'auto-register-partner',
+            id: NEIGHBORHOOD_ID,
+            name,
+            address,
+            cnpj,
+            whatsapp,
+            sector,
+            pixKey,
+            password
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok || !data.partner) {
+          showToast(data.error || 'Não foi possível criar o parceiro.', 'error');
+          return;
+        }
+        authenticatedSessionData.partnerPrivate = data.partner;
+        if (data.token) setAuthToken(data.token);
+        state.partners.push(data.partner);
+        activePartnerId = data.partner.id;
+        renderPartnerPortal();
+        showToast(`Parceiro criado! Seu código de acesso é ${data.partner.code}`, 'success');
+      } catch (err) {
+        showToast('Erro de conexão ao criar parceiro.', 'error');
+      }
+    }
+
     async function loginPartnerInline(e) {
       e.preventDefault();
       const code = document.getElementById('inline-partner-code').value.trim().toUpperCase();
@@ -3427,7 +3635,7 @@
 
     function populateSectorSelects() {
       const opts = SECTORS.map(s => `<option value="${s}">${s}</option>`).join('');
-      ['new-reward-sector', 'edit-reward-sector', 'new-store-sector', 'edit-store-sector', 'new-partner-sector', 'edit-partner-sector'].forEach(id => {
+      ['new-reward-sector', 'edit-reward-sector', 'new-store-sector', 'edit-store-sector', 'new-partner-sector', 'edit-partner-sector', 'reg-store-sector', 'reg-partner-sector'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.innerHTML = opts;
       });
